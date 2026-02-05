@@ -1240,11 +1240,22 @@
 
 @media (max-width: 768px) {
   .enterprise-card {
-    padding: 1.25rem;
+    padding: 1rem;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  .enterprise-card-header {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  
+  .enterprise-card-header h3 {
+    font-size: 15px;
   }
 
   .revenue-value {
-    font-size: 1.75rem;
+    font-size: 1.5rem;
   }
 
   .revenue-secondary {
@@ -1255,18 +1266,50 @@
     flex-direction: column;
   }
 
+  .invoice-list, .reminder-list, .expense-list {
+    max-height: 200px;
+    overflow-y: auto;
+  }
+
   .report-options {
     flex-direction: column;
+    gap: 8px;
   }
 
   .report-option {
     flex-direction: row;
     justify-content: center;
+    padding: 10px;
   }
 
   .mini-modal {
     max-width: 100%;
     margin: 0 1rem;
+    padding: 1rem;
+  }
+  
+  /* Multi Portfolio */
+  .portfolio-tabs {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  
+  .portfolio-tab {
+    font-size: 12px;
+    padding: 8px 12px;
+  }
+  
+  /* Tax Calculator */
+  .tax-summary {
+    gap: 8px;
+  }
+  
+  .tax-estimate {
+    padding: 12px;
+  }
+  
+  .tax-estimate-value {
+    font-size: 1.25rem;
   }
 }
 
