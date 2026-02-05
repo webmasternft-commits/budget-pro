@@ -225,8 +225,8 @@ export const PRICING = {
     savings: '2 mois offerts',
     trialDays: 14,
     stripePriceId: {
-      monthly: null, // À configurer après création Stripe
-      annual: null,
+      monthly: 'price_1SxZwwEUgsgx33NQfeFeqAZY',
+      annual: 'price_1SxZyGEUgsgx33NQijxjo8oY',
     },
   },
 };

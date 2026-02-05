@@ -30,8 +30,11 @@ export const authService = {
       const response = await api.get('/auth/trial-status');
       return response.data;
     } catch (error) {
-      console.error('Error getting trial status:', error);
-      // En cas d'erreur, on retourne un objet par défaut
+      // Erreur silencieuse - normal si l'utilisateur n'est pas connecté ou token expiré
+      // Ne pas polluer la console avec ces erreurs attendues
+      if (error.response?.status !== 401) {
+        console.warn('Trial status unavailable');
+      }
       return { success: false, data: null };
     }
   },

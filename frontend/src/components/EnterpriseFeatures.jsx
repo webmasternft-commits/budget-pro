@@ -138,12 +138,26 @@ export const MultiPortfolio = ({ budgetData, onSwitchPortfolio }) => {
 // ============================================
 // SUIVI DU CHIFFRE D'AFFAIRES
 // ============================================
+
+// Helper pour formater les montants
+const formatAmount = (value) => {
+  const num = Number(value) || 0;
+  if (!isFinite(num) || isNaN(num)) return '0';
+  return num.toLocaleString('fr-FR', { maximumFractionDigits: 0 });
+};
+
 export const RevenueTracker = ({ budgetData, allBudgets = [] }) => {
   const [yearlyGoal, setYearlyGoal] = useState(() => {
     const saved = localStorage.getItem('budgetpro_revenue_goal');
-    return saved ? parseFloat(saved) : 50000;
+    const parsed = parseFloat(saved);
+    // Validation : doit être un nombre valide entre 0 et 10 millions
+    if (isNaN(parsed) || parsed < 0 || parsed > 10000000) {
+      return 50000;
+    }
+    return parsed;
   });
   const [showGoalModal, setShowGoalModal] = useState(false);
+  const [goalInput, setGoalInput] = useState(yearlyGoal.toString());
 
   // Calculer le CA à partir des budgets (revenus professionnels)
   const revenueData = useMemo(() => {
@@ -154,12 +168,15 @@ export const RevenueTracker = ({ budgetData, allBudgets = [] }) => {
     let totalYTD = 0;
     const monthlyData = [];
 
-    months.forEach((month, index) => {
+    months.forEach((month) => {
       const budget = allBudgets.find(b => b.month === month && b.year === currentYear);
       let monthRevenue = 0;
       
       if (budget?.data?.revenus) {
-        monthRevenue = budget.data.revenus.reduce((sum, r) => sum + (r.reel || 0), 0);
+        monthRevenue = budget.data.revenus.reduce((sum, r) => {
+          const val = parseFloat(r.reel) || 0;
+          return sum + (isFinite(val) ? val : 0);
+        }, 0);
       }
       
       totalYTD += monthRevenue;
@@ -169,22 +186,36 @@ export const RevenueTracker = ({ budgetData, allBudgets = [] }) => {
     const currentMonth = new Date().getMonth();
     const avgMonthly = currentMonth > 0 ? totalYTD / (currentMonth + 1) : totalYTD;
     const projected = avgMonthly * 12;
-    const progress = (totalYTD / yearlyGoal) * 100;
+    const safeGoal = yearlyGoal > 0 ? yearlyGoal : 1;
+    const progress = Math.min((totalYTD / safeGoal) * 100, 999); // Max 999%
 
-    return { totalYTD, monthlyData, avgMonthly, projected, progress };
+    return { 
+      totalYTD: isFinite(totalYTD) ? totalYTD : 0, 
+      monthlyData, 
+      avgMonthly: isFinite(avgMonthly) ? avgMonthly : 0, 
+      projected: isFinite(projected) ? projected : 0, 
+      progress: isFinite(progress) ? progress : 0 
+    };
   }, [allBudgets, yearlyGoal]);
 
-  const handleSaveGoal = (newGoal) => {
-    setYearlyGoal(newGoal);
-    localStorage.setItem('budgetpro_revenue_goal', newGoal.toString());
+  const handleSaveGoal = () => {
+    const newGoal = parseFloat(goalInput) || 50000;
+    const safeGoal = Math.max(1000, Math.min(newGoal, 10000000)); // Entre 1000 et 10M
+    setYearlyGoal(safeGoal);
+    localStorage.setItem('budgetpro_revenue_goal', safeGoal.toString());
     setShowGoalModal(false);
+  };
+
+  const openGoalModal = () => {
+    setGoalInput(yearlyGoal.toString());
+    setShowGoalModal(true);
   };
 
   return (
     <div className="enterprise-card revenue-tracker">
       <div className="enterprise-card-header">
         <h3><i className="fas fa-chart-line"></i> Chiffre d'Affaires</h3>
-        <button className="btn-settings" onClick={() => setShowGoalModal(true)} title="Modifier l'objectif">
+        <button className="btn-settings" onClick={openGoalModal} title="Modifier l'objectif">
           <i className="fas fa-cog"></i>
         </button>
       </div>
@@ -196,7 +227,7 @@ export const RevenueTracker = ({ budgetData, allBudgets = [] }) => {
       <div className="revenue-stats">
         <div className="revenue-main">
           <span className="revenue-label">CA Année en cours</span>
-          <span className="revenue-value">{revenueData.totalYTD.toLocaleString('fr-FR')} €</span>
+          <span className="revenue-value">{formatAmount(revenueData.totalYTD)} €</span>
         </div>
         
         <div className="revenue-progress-container">
@@ -208,7 +239,7 @@ export const RevenueTracker = ({ budgetData, allBudgets = [] }) => {
           </div>
           <div className="revenue-progress-labels">
             <span>{revenueData.progress.toFixed(0)}% de l'objectif</span>
-            <span>{yearlyGoal.toLocaleString('fr-FR')} €</span>
+            <span>{formatAmount(yearlyGoal)} €</span>
           </div>
         </div>
 
@@ -217,14 +248,14 @@ export const RevenueTracker = ({ budgetData, allBudgets = [] }) => {
             <i className="fas fa-calculator"></i>
             <div>
               <span className="stat-label">Moyenne mensuelle</span>
-              <span className="stat-value">{revenueData.avgMonthly.toLocaleString('fr-FR', { maximumFractionDigits: 0 })} €</span>
+              <span className="stat-value">{formatAmount(revenueData.avgMonthly)} €</span>
             </div>
           </div>
           <div className="revenue-stat">
             <i className="fas fa-forward"></i>
             <div>
               <span className="stat-label">Projection annuelle</span>
-              <span className="stat-value">{revenueData.projected.toLocaleString('fr-FR', { maximumFractionDigits: 0 })} €</span>
+              <span className="stat-value">{formatAmount(revenueData.projected)} €</span>
             </div>
           </div>
         </div>
@@ -232,30 +263,39 @@ export const RevenueTracker = ({ budgetData, allBudgets = [] }) => {
 
       {/* Mini chart */}
       <div className="revenue-mini-chart">
-        {revenueData.monthlyData.slice(0, new Date().getMonth() + 1).map((d, i) => (
-          <div key={i} className="chart-bar-container">
-            <div 
-              className="chart-bar" 
-              style={{ height: `${Math.max((d.revenue / Math.max(...revenueData.monthlyData.map(m => m.revenue), 1)) * 100, 5)}%` }}
-            ></div>
-            <span className="chart-label">{d.month}</span>
-          </div>
-        ))}
+        {revenueData.monthlyData.slice(0, new Date().getMonth() + 1).map((d, i) => {
+          const maxRevenue = Math.max(...revenueData.monthlyData.map(m => m.revenue), 1);
+          const heightPercent = Math.max((d.revenue / maxRevenue) * 100, 5);
+          return (
+            <div key={i} className="chart-bar-container">
+              <div 
+                className="chart-bar" 
+                style={{ height: `${heightPercent}%` }}
+                title={`${d.month}: ${formatAmount(d.revenue)} €`}
+              ></div>
+              <span className="chart-label">{d.month}</span>
+            </div>
+          );
+        })}
       </div>
 
       {showGoalModal && (
         <div className="mini-modal-overlay" onClick={() => setShowGoalModal(false)}>
           <div className="mini-modal" onClick={e => e.stopPropagation()}>
             <h4>Objectif CA annuel</h4>
+            <p className="modal-desc">Définissez votre objectif de chiffre d'affaires pour l'année.</p>
             <input
               type="number"
-              value={yearlyGoal}
-              onChange={e => setYearlyGoal(parseFloat(e.target.value) || 0)}
-              placeholder="Objectif en €"
+              value={goalInput}
+              onChange={e => setGoalInput(e.target.value)}
+              placeholder="Ex: 50000"
+              min="1000"
+              max="10000000"
             />
+            <p className="input-hint">Entre 1 000 € et 10 000 000 €</p>
             <div className="mini-modal-actions">
               <button className="btn-cancel" onClick={() => setShowGoalModal(false)}>Annuler</button>
-              <button className="btn-confirm" onClick={() => handleSaveGoal(yearlyGoal)}>Enregistrer</button>
+              <button className="btn-confirm" onClick={handleSaveGoal}>Enregistrer</button>
             </div>
           </div>
         </div>

@@ -1,11 +1,10 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { useTheme } from '../context/ThemeContext';
+import StaticHeader from '../components/StaticHeader';
 import './StaticPages.css';
 import './LegalPages.css';
 
 const Cookies = () => {
-  const { isDark, toggleTheme } = useTheme();
   const [cookiePreferences, setCookiePreferences] = useState({
     necessary: true,
     analytics: false,
@@ -113,33 +112,7 @@ const Cookies = () => {
 
   return (
     <div className="static-page legal-page">
-      {/* Header */}
-      <header className="static-header">
-        <div className="container">
-          <div className="header-content">
-            <Link to="/" className="logo">
-              <i className="fas fa-chart-line"></i>
-              <span>BudgetPro</span>
-            </Link>
-            <nav className="nav-menu">
-              <Link to="/">Accueil</Link>
-              <Link to="/about">À propos</Link>
-              <Link to="/contact">Contact</Link>
-            </nav>
-            <div className="header-actions">
-              <button 
-                className="btn-icon-landing" 
-                onClick={toggleTheme}
-                aria-label="Changer le thème"
-              >
-                <i className={`fas ${isDark ? 'fa-sun' : 'fa-moon'}`}></i>
-              </button>
-              <Link to="/login" className="btn-secondary">Connexion</Link>
-              <Link to="/register" className="btn-primary">S'inscrire</Link>
-            </div>
-          </div>
-        </div>
-      </header>
+      <StaticHeader />
 
       {/* Hero */}
       <section className="legal-hero">

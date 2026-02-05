@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
-import { useTheme } from '../context/ThemeContext';
+import StaticHeader from '../components/StaticHeader';
 import './StaticPages.css';
 import './ResourcePages.css';
 import './BlogArticle.css';
@@ -1072,33 +1072,7 @@ const BlogArticle = () => {
 
   return (
     <div className="static-page blog-article-page">
-      {/* Header */}
-      <header className="static-header">
-        <div className="container">
-          <div className="header-content">
-            <Link to="/" className="logo">
-              <i className="fas fa-chart-line"></i>
-              <span>BudgetPro</span>
-            </Link>
-            <nav className="nav-menu">
-              <Link to="/blog">Blog</Link>
-              <Link to="/about">À propos</Link>
-              <Link to="/contact">Contact</Link>
-            </nav>
-            <div className="header-actions">
-              <button 
-                className="btn-icon-landing" 
-                onClick={toggleTheme}
-                aria-label="Changer le thème"
-              >
-                <i className={`fas ${isDark ? 'fa-sun' : 'fa-moon'}`}></i>
-              </button>
-              <Link to="/login" className="btn-secondary">Connexion</Link>
-              <Link to="/register" className="btn-primary">S'inscrire</Link>
-            </div>
-          </div>
-        </div>
-      </header>
+      <StaticHeader />
 
       {/* Article Header */}
       <section className="article-header">

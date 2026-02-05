@@ -52,12 +52,12 @@
   --bg-elevated: #ffffff;
   --bg-overlay: rgba(15, 23, 42, 0.5);
   
-  /* Textes - Mode Clair */
+  /* Textes - Mode Clair (WCAG AA compliant - ratio 4.5:1 minimum) */
   --text-primary: #0f172a;
-  --text-secondary: #475569;
-  --text-tertiary: #64748b;
-  --text-muted: #94a3b8;
-  --text-disabled: #cbd5e1;
+  --text-secondary: #334155;
+  --text-tertiary: #475569;
+  --text-muted: #64748b;
+  --text-disabled: #94a3b8;
   --text-inverse: #ffffff;
   --text-on-primary: #ffffff;
   

@@ -273,6 +273,8 @@ const LandingPage = () => {
         </div>
       </div>
 
+      {/* Main Content */}
+      <main id="main-content">
       {/* Hero Section */}
       <section className="hero-section">
         <div className="container">
@@ -501,6 +503,7 @@ const LandingPage = () => {
           </div>
         </div>
       </section>
+      </main>
 
       {/* Footer */}
       <footer className="landing-footer">
@@ -528,7 +531,7 @@ const LandingPage = () => {
               </div>
             </div>
             <div className="footer-col">
-              <h4>Produit</h4>
+              <h3>Produit</h3>
               <ul>
                 <li><a href="#features">Fonctionnalités</a></li>
                 <li><a href="#pricing">Tarifs</a></li>
@@ -537,7 +540,7 @@ const LandingPage = () => {
               </ul>
             </div>
             <div className="footer-col">
-              <h4>Ressources</h4>
+              <h3>Ressources</h3>
               <ul>
                 <li><Link to="/blog">Blog</Link></li>
                 <li><Link to="/about">À propos</Link></li>
@@ -545,7 +548,7 @@ const LandingPage = () => {
               </ul>
             </div>
             <div className="footer-col">
-              <h4>Légal</h4>
+              <h3>Légal</h3>
               <ul>
                 <li><Link to="/terms">CGU</Link></li>
                 <li><Link to="/privacy">Confidentialité</Link></li>

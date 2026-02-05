@@ -68,7 +68,7 @@ export const createCheckoutSession = async (req, res) => {
         plan: plan
       },
       subscription_data: {
-        trial_period_days: plan === 'pro' ? 14 : 0,
+        trial_period_days: (plan === 'pro' || plan === 'enterprise') ? 14 : 0,
         metadata: {
           userId: user.id,
           plan: plan

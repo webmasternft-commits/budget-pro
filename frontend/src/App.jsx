@@ -31,6 +31,9 @@ const Guides = lazy(() => import('./pages/Guides'));
 const Api = lazy(() => import('./pages/Api'));
 const Support = lazy(() => import('./pages/Support'));
 
+// Page 404
+const NotFound = lazy(() => import('./pages/NotFound'));
+
 // Composant de chargement
 const PageLoader = () => (
   <div className="loading-screen">
@@ -138,7 +141,8 @@ function App() {
           <Route path="/api" element={<Api />} />
           <Route path="/support" element={<Support />} />
           
-          <Route path="*" element={<Navigate to="/" />} />
+          {/* Page 404 */}
+          <Route path="*" element={<NotFound />} />
         </Routes>
         <CookieConsent />
       </Suspense>

@@ -63,6 +63,148 @@
   gap: 1rem;
 }
 
+/* Mobile Menu Toggle */
+.static-header .mobile-menu-toggle {
+  display: none;
+  width: 42px;
+  height: 42px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-primary);
+  font-size: 18px;
+  transition: all 0.2s ease;
+}
+
+.static-header .mobile-menu-toggle:hover {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: white;
+}
+
+/* Mobile Navigation */
+.static-mobile-nav {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 9999;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.3s ease;
+}
+
+.static-mobile-nav.open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.static-mobile-nav-content {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 300px;
+  max-width: 85vw;
+  background: var(--bg-primary);
+  padding: 24px;
+  box-shadow: -10px 0 40px rgba(0, 0, 0, 0.15);
+  transform: translateX(100%);
+  transition: transform 0.3s ease;
+  overflow-y: auto;
+}
+
+.static-mobile-nav.open .static-mobile-nav-content {
+  transform: translateX(0);
+}
+
+.static-mobile-nav-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.static-mobile-nav-close {
+  width: 36px;
+  height: 36px;
+  background: var(--bg-secondary);
+  border: none;
+  border-radius: 8px;
+  color: var(--text-primary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.static-mobile-nav-close:hover {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.static-mobile-nav-links {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 30px;
+}
+
+.static-mobile-nav-links a {
+  display: block;
+  padding: 14px 16px;
+  color: var(--text-primary);
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 16px;
+  border-radius: 8px;
+  transition: all 0.2s ease;
+}
+
+.static-mobile-nav-links a:hover,
+.static-mobile-nav-links a.active {
+  background: var(--bg-secondary);
+  color: var(--primary);
+}
+
+.static-mobile-nav-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.static-mobile-nav-actions .btn-primary,
+.static-mobile-nav-actions .btn-secondary {
+  width: 100%;
+  justify-content: center;
+  text-align: center;
+  padding: 12px 16px;
+  border-radius: 8px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.static-mobile-nav-actions .btn-secondary {
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+}
+
+.static-mobile-nav-actions .btn-primary {
+  background: var(--primary);
+  color: white;
+}
+
 /* ========================================
    HERO SECTION
    ======================================== */
@@ -103,7 +245,7 @@
   border-radius: var(--radius-full);
   font-size: 0.875rem;
   font-weight: 500;
-  color: var(--primary);
+  color: #000;
   margin-bottom: 1.5rem;
   box-shadow: var(--shadow-md);
   border: 1px solid var(--border-color);
@@ -1373,7 +1515,19 @@
     display: none;
   }
 
+  .static-header .mobile-menu-toggle {
+    display: flex;
+  }
+
+  .static-mobile-nav {
+    display: block;
+  }
+
   .static-header .header-actions .btn-secondary {
+    display: none;
+  }
+  
+  .static-header .header-actions .btn-primary {
     display: none;
   }
 

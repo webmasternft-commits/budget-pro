@@ -1,10 +1,9 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { useTheme } from '../context/ThemeContext';
+import StaticHeader from '../components/StaticHeader';
 import './StaticPages.css';
 
 const Partners = () => {
-  const { isDark, toggleTheme } = useTheme();
   const [selectedPartnerType, setSelectedPartnerType] = useState(null);
 
   useEffect(() => {
@@ -104,30 +103,7 @@ const Partners = () => {
 
   return (
     <div className="static-page">
-      {/* Header */}
-      <header className="static-header">
-        <div className="container">
-          <div className="header-content">
-            <Link to="/" className="logo">
-              <i className="fas fa-chart-line"></i>
-              <span>BudgetPro</span>
-            </Link>
-            <nav className="nav-menu">
-              <Link to="/#features">Fonctionnalités</Link>
-              <Link to="/#pricing">Tarifs</Link>
-              <Link to="/about">À propos</Link>
-              <Link to="/partners" className="active">Partenaires</Link>
-            </nav>
-            <div className="header-actions">
-              <button className="btn-icon-landing" onClick={toggleTheme}>
-                <i className={`fas fa-${isDark ? 'sun' : 'moon'}`}></i>
-              </button>
-              <Link to="/login" className="btn-secondary">Connexion</Link>
-              <Link to="/register" className="btn-primary">Essai Gratuit</Link>
-            </div>
-          </div>
-        </div>
-      </header>
+      <StaticHeader />
 
       {/* Hero Section */}
       <section className="static-hero">
