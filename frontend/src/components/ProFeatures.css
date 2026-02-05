@@ -1074,6 +1074,44 @@
   .day-total {
     font-size: 8px;
   }
+  
+  /* Cards Pro Features mobile */
+  .savings-goals, .financial-health, .smart-alerts,
+  .gamification, .smart-predictions, .ai-advice,
+  .expense-calendar, .custom-categories {
+    overflow-x: hidden;
+  }
+  
+  .goals-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .goal-card {
+    padding: 14px;
+  }
+  
+  .predictions-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .prediction-card {
+    padding: 14px;
+  }
+  
+  .badges-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  .badge-item {
+    padding: 10px;
+    flex-direction: column;
+    text-align: center;
+    gap: 6px;
+  }
+  
+  .badge-icon {
+    font-size: 24px;
+  }
 }
 
 /* =========================================

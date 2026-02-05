@@ -1286,4 +1286,45 @@
   .date-inputs {
     grid-template-columns: 1fr;
   }
+  
+  /* Enterprise cards mobile */
+  .enterprise-card {
+    padding: 1rem;
+    overflow-x: hidden;
+  }
+  
+  .enterprise-card-header h3 {
+    font-size: 14px;
+  }
+  
+  .revenue-value {
+    font-size: 1.5rem;
+  }
+  
+  .invoice-list, .reminder-list, .expense-list {
+    max-height: 250px;
+    overflow-y: auto;
+  }
+  
+  .invoice-item, .reminder-item, .expense-item {
+    padding: 0.5rem;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  
+  .report-options {
+    gap: 0.5rem;
+  }
+  
+  .report-option {
+    padding: 0.75rem;
+  }
+  
+  .tax-estimate {
+    padding: 1rem;
+  }
+  
+  .tax-estimate-value {
+    font-size: 1.5rem;
+  }
 }
