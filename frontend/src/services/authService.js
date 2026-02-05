@@ -1,0 +1,75 @@
+import api from './api';
+
+const TOKEN_KEY = 'token';
+const USER_KEY = 'user';
+
+export const authService = {
+  async register(data) {
+    const response = await api.post('/auth/register', data);
+    if (response.data?.success && response.data?.data) {
+      this.setSession(response.data.data.token, response.data.data.user);
+    }
+    return response;
+  },
+
+  async login(data) {
+    const response = await api.post('/auth/login', data);
+    if (response.data?.success && response.data?.data) {
+      this.setSession(response.data.data.token, response.data.data.user);
+    }
+    return response;
+  },
+
+  async getProfile() {
+    const response = await api.get('/auth/profile');
+    return response;
+  },
+
+  async getTrialStatus() {
+    try {
+      const response = await api.get('/auth/trial-status');
+      return response.data;
+    } catch (error) {
+      console.error('Error getting trial status:', error);
+      // En cas d'erreur, on retourne un objet par défaut
+      return { success: false, data: null };
+    }
+  },
+
+  // Stocker la session de manière sécurisée
+  setSession(token, user) {
+    if (token) {
+      localStorage.setItem(TOKEN_KEY, token);
+    }
+    if (user) {
+      localStorage.setItem(USER_KEY, JSON.stringify(user));
+    }
+  },
+
+  logout() {
+    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(USER_KEY);
+  },
+
+  getCurrentUser() {
+    try {
+      const userStr = localStorage.getItem(USER_KEY);
+      if (!userStr) return null;
+      return JSON.parse(userStr);
+    } catch (error) {
+      // En cas d'erreur de parsing, nettoyer le storage
+      console.error('Erreur parsing user:', error);
+      this.logout();
+      return null;
+    }
+  },
+
+  getToken() {
+    return localStorage.getItem(TOKEN_KEY);
+  },
+
+  // Vérifier si l'utilisateur est authentifié
+  isAuthenticated() {
+    return !!this.getToken();
+  }
+};

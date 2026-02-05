@@ -1,0 +1,321 @@
+/* ========================================
+   FEATURE GATE STYLES
+   ======================================== */
+
+/* Loading */
+.feature-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.feature-loading-spinner {
+  width: 24px;
+  height: 24px;
+  border: 3px solid var(--border-color);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ========================================
+   UPGRADE PROMPT
+   ======================================== */
+.upgrade-prompt {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-xl);
+  padding: 24px;
+  text-align: center;
+  max-width: 400px;
+  margin: 20px auto;
+}
+
+.upgrade-prompt-icon {
+  width: 60px;
+  height: 60px;
+  margin: 0 auto 16px;
+  background: var(--primary-50);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  color: var(--primary);
+}
+
+.upgrade-prompt-icon.warning {
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+
+.upgrade-prompt-content h4 {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0 0 8px 0;
+}
+
+.upgrade-prompt-content p {
+  color: var(--text-secondary);
+  font-size: 14px;
+  margin: 0 0 12px 0;
+  line-height: 1.5;
+}
+
+.upgrade-prompt-price {
+  font-size: 13px;
+  color: var(--text-tertiary);
+  margin-bottom: 16px;
+}
+
+.upgrade-prompt-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--gradient-primary);
+  color: white;
+  padding: 12px 24px;
+  border-radius: var(--radius-lg);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all var(--transition-fast);
+}
+
+.upgrade-prompt-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-primary);
+}
+
+/* ========================================
+   PLAN BADGES
+   ======================================== */
+.plan-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.plan-badge.small {
+  padding: 2px 8px;
+  font-size: 10px;
+}
+
+.plan-badge.badge-free {
+  background: var(--bg-tertiary);
+  color: var(--text-secondary);
+}
+
+.plan-badge.badge-plus {
+  background: var(--primary-50);
+  color: var(--primary);
+}
+
+.plan-badge.badge-pro {
+  background: linear-gradient(135deg, #f59e0b, #f97316);
+  color: white;
+}
+
+/* ========================================
+   LOCKED FEATURE OVERLAY
+   ======================================== */
+.locked-feature-wrapper {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+}
+
+.locked-feature-content {
+  filter: blur(3px);
+  pointer-events: none;
+  user-select: none;
+}
+
+.locked-feature-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.8);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  backdrop-filter: blur(2px);
+}
+
+[data-theme="dark"] .locked-feature-overlay,
+:root.dark .locked-feature-overlay,
+.dark .locked-feature-overlay {
+  background: rgba(17, 24, 39, 0.85);
+}
+
+.locked-feature-icon {
+  width: 50px;
+  height: 50px;
+  background: var(--bg-primary);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  color: var(--text-secondary);
+  box-shadow: var(--shadow-md);
+}
+
+.locked-feature-overlay p {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin: 0;
+  font-weight: 500;
+}
+
+.locked-feature-btn {
+  background: var(--gradient-primary);
+  color: white;
+  padding: 8px 20px;
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all var(--transition-fast);
+}
+
+.locked-feature-btn:hover {
+  transform: scale(1.05);
+  box-shadow: var(--shadow-primary);
+}
+
+/* ========================================
+   FEATURE BUTTON LOCKED
+   ======================================== */
+.feature-btn-locked {
+  opacity: 0.7;
+  cursor: not-allowed;
+  position: relative;
+}
+
+.feature-btn-locked i {
+  margin-right: 6px;
+  font-size: 12px;
+}
+
+.feature-btn-locked:hover {
+  opacity: 1;
+}
+
+/* ========================================
+   SUBSCRIPTION STATUS BANNER
+   ======================================== */
+.subscription-banner {
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-size: 14px;
+}
+
+.subscription-banner.trial {
+  background: var(--info-bg);
+  color: var(--info);
+  border-bottom: 1px solid var(--info);
+}
+
+.subscription-banner.expiring {
+  background: var(--warning-bg);
+  color: var(--warning);
+  border-bottom: 1px solid var(--warning);
+}
+
+.subscription-banner.expired {
+  background: var(--danger-bg);
+  color: var(--danger);
+  border-bottom: 1px solid var(--danger);
+}
+
+.subscription-banner a {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+/* ========================================
+   UPGRADE CARD (pour dashboard)
+   ======================================== */
+.upgrade-card {
+  background: var(--gradient-primary);
+  border-radius: var(--radius-xl);
+  padding: 24px;
+  color: white;
+  text-align: center;
+}
+
+.upgrade-card h3 {
+  font-size: 18px;
+  font-weight: 700;
+  margin: 0 0 8px 0;
+  color: white;
+}
+
+.upgrade-card p {
+  font-size: 14px;
+  opacity: 0.9;
+  margin: 0 0 16px 0;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.upgrade-card-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: white;
+  color: var(--primary);
+  padding: 10px 20px;
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all var(--transition-fast);
+}
+
+.upgrade-card-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+/* ========================================
+   RESPONSIVE
+   ======================================== */
+@media (max-width: 480px) {
+  .upgrade-prompt {
+    padding: 20px 16px;
+    margin: 16px;
+  }
+
+  .upgrade-prompt-icon {
+    width: 50px;
+    height: 50px;
+    font-size: 20px;
+  }
+
+  .upgrade-prompt-content h4 {
+    font-size: 16px;
+  }
+
+  .locked-feature-icon {
+    width: 40px;
+    height: 40px;
+    font-size: 16px;
+  }
+}

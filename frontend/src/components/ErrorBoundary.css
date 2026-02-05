@@ -1,0 +1,206 @@
+/* ========================================
+   ERROR BOUNDARY
+   ======================================== */
+
+.error-boundary {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: var(--gradient-primary);
+}
+
+[data-theme="dark"] .error-boundary,
+:root.dark .error-boundary,
+.dark .error-boundary {
+  background: var(--bg-body);
+}
+
+/* ========================================
+   ERROR CONTENT
+   ======================================== */
+.error-boundary__content {
+  max-width: 500px;
+  text-align: center;
+  background: var(--bg-primary);
+  padding: 48px 40px;
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-xl);
+  animation: fadeIn 0.5s ease-out;
+  border: 1px solid var(--border-color);
+}
+
+/* ========================================
+   ERROR ICON
+   ======================================== */
+.error-boundary__icon {
+  width: 80px;
+  height: 80px;
+  margin: 0 auto 24px;
+  background: var(--warning-bg);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36px;
+  color: var(--warning);
+}
+
+/* ========================================
+   ERROR TITLE
+   ======================================== */
+.error-boundary__title {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 12px;
+}
+
+/* ========================================
+   ERROR MESSAGE
+   ======================================== */
+.error-boundary__message {
+  color: var(--text-secondary);
+  line-height: 1.6;
+  margin-bottom: 24px;
+}
+
+/* ========================================
+   ERROR DETAILS
+   ======================================== */
+.error-boundary__details {
+  text-align: left;
+  background: var(--bg-tertiary);
+  padding: 16px;
+  border-radius: var(--radius-md);
+  margin-bottom: 24px;
+  font-size: 12px;
+  border: 1px solid var(--border-color);
+}
+
+.error-boundary__details summary {
+  cursor: pointer;
+  color: var(--text-secondary);
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.error-boundary__details summary:hover {
+  color: var(--text-primary);
+}
+
+.error-boundary__details pre {
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: var(--danger);
+  margin-top: 8px;
+  padding: 8px;
+  background: var(--danger-bg);
+  border-radius: var(--radius-sm);
+  font-family: 'Fira Code', 'Monaco', 'Consolas', monospace;
+}
+
+/* ========================================
+   ERROR ACTIONS
+   ======================================== */
+.error-boundary__actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  margin-bottom: 24px;
+}
+
+.error-boundary__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 24px;
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  border: none;
+}
+
+.error-boundary__btn--primary {
+  background: var(--gradient-primary);
+  color: white;
+}
+
+.error-boundary__btn--primary:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-primary);
+}
+
+.error-boundary__btn--secondary {
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+}
+
+.error-boundary__btn--secondary:hover {
+  background: var(--bg-hover);
+}
+
+/* ========================================
+   ERROR SUPPORT
+   ======================================== */
+.error-boundary__support {
+  font-size: 13px;
+  color: var(--text-tertiary);
+}
+
+.error-boundary__support a {
+  color: var(--primary);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.error-boundary__support a:hover {
+  text-decoration: underline;
+}
+
+/* ========================================
+   ANIMATION
+   ======================================== */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ========================================
+   RESPONSIVE
+   ======================================== */
+@media (max-width: 480px) {
+  .error-boundary__content {
+    padding: 32px 24px;
+  }
+
+  .error-boundary__icon {
+    width: 64px;
+    height: 64px;
+    font-size: 28px;
+  }
+
+  .error-boundary__title {
+    font-size: 20px;
+  }
+
+  .error-boundary__actions {
+    flex-direction: column;
+  }
+
+  .error-boundary__btn {
+    width: 100%;
+    justify-content: center;
+  }
+}

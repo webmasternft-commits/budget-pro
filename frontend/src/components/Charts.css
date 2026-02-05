@@ -1,0 +1,354 @@
+/* ========================================
+   DONUT CHART
+   ======================================== */
+
+.donut-chart {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.donut-chart svg {
+  transform: rotate(0deg);
+}
+
+.donut-segment {
+  animation: donutFill 1s ease-out forwards;
+  animation-delay: var(--delay, 0s);
+  opacity: 0;
+}
+
+@keyframes donutFill {
+  from {
+    opacity: 0;
+    stroke-dasharray: 0 1000;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.donut-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  margin-top: -30px;
+}
+
+.donut-total {
+  display: block;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.donut-label {
+  display: block;
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
+
+/* ========================================
+   DONUT LEGEND
+   ======================================== */
+.donut-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+  justify-content: center;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.legend-label {
+  color: var(--text-secondary);
+}
+
+.legend-value {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+/* ========================================
+   BAR CHART
+   ======================================== */
+.bar-chart {
+  width: 100%;
+}
+
+.bar-chart-container {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  padding: 20px 0;
+  border-bottom: 2px solid var(--border-color);
+}
+
+.bar-group {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.bars {
+  display: flex;
+  gap: 4px;
+  align-items: flex-end;
+  height: 100%;
+  width: 100%;
+  justify-content: center;
+}
+
+.bar {
+  width: 20px;
+  min-height: 4px;
+  border-radius: 4px 4px 0 0;
+  position: relative;
+  animation: barGrow 0.6s ease-out forwards;
+  animation-delay: var(--delay, 0s);
+  transform-origin: bottom;
+  transform: scaleY(0);
+}
+
+@keyframes barGrow {
+  to {
+    transform: scaleY(1);
+  }
+}
+
+.bar.prevu {
+  background: var(--gradient-warning);
+}
+
+.bar.reel {
+  background: var(--gradient-primary);
+}
+
+.bar-value {
+  position: absolute;
+  top: -20px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.bar:hover .bar-value {
+  opacity: 1;
+}
+
+.bar-label {
+  font-size: 11px;
+  color: var(--text-secondary);
+  text-align: center;
+  max-width: 60px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ========================================
+   BAR LEGEND
+   ======================================== */
+.bar-legend {
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+  margin-top: 16px;
+}
+
+.bar-legend .legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.bar-legend .legend-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+.bar-legend .legend-dot.prevu {
+  background: var(--gradient-warning);
+}
+
+.bar-legend .legend-dot.reel {
+  background: var(--gradient-primary);
+}
+
+/* ========================================
+   SPARKLINE
+   ======================================== */
+.sparkline {
+  display: block;
+}
+
+/* ========================================
+   PROGRESS RING
+   ======================================== */
+.progress-ring {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.progress-ring-bg {
+  stroke: var(--bg-tertiary);
+}
+
+.progress-ring-fill {
+  transition: stroke-dashoffset 1s ease-out;
+}
+
+.progress-ring-text {
+  position: absolute;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+/* ========================================
+   ENHANCED STAT CARD
+   ======================================== */
+.stat-card-enhanced {
+  background: var(--bg-primary);
+  border-radius: var(--radius-xl);
+  padding: 24px;
+  box-shadow: var(--shadow-md);
+  transition: all var(--transition-normal);
+  border-top: 4px solid var(--card-color, var(--primary));
+  border: 1px solid var(--border-color);
+  border-top: 4px solid var(--card-color, var(--primary));
+}
+
+.stat-card-enhanced:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-lg);
+}
+
+.stat-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 16px;
+}
+
+.stat-card-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-lg);
+  background: var(--card-color, var(--primary));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 20px;
+}
+
+.stat-card-title {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin: 0 0 8px 0;
+  font-weight: 500;
+}
+
+.stat-card-value {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.stat-card-trend {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: var(--radius-full);
+  margin-top: 8px;
+}
+
+.stat-card-trend.up {
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+.stat-card-trend.down {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+/* ========================================
+   RESPONSIVE
+   ======================================== */
+@media (max-width: 768px) {
+  .bar-chart-container {
+    gap: 8px;
+  }
+  
+  .bar {
+    width: 16px;
+  }
+  
+  .bar-label {
+    font-size: 10px;
+    max-width: 40px;
+  }
+  
+  .donut-legend {
+    gap: 8px;
+  }
+  
+  .legend-item {
+    font-size: 11px;
+  }
+
+  .stat-card-enhanced {
+    padding: 20px;
+  }
+
+  .stat-card-value {
+    font-size: 24px;
+  }
+}
+
+@media (max-width: 480px) {
+  .donut-total {
+    font-size: 20px;
+  }
+
+  .stat-card-icon {
+    width: 40px;
+    height: 40px;
+    font-size: 18px;
+  }
+}

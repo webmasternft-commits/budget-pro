@@ -1,0 +1,1546 @@
+import { useState, useEffect, useCallback, useRef, useMemo, lazy, Suspense } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
+import { useSubscription } from '../context/SubscriptionContext';
+import { useToast } from '../components/Toast';
+import { budgetService } from '../services/budgetService';
+import { SubscriptionBadge, SubscriptionBanner, UpgradeCard, LimitCounter } from '../components/SubscriptionStatus';
+import { FeatureGate, LockedFeatureOverlay } from '../components/FeatureGate';
+import { FEATURES } from '../config/subscriptionConfig';
+import { 
+  SavingsGoals, 
+  FinancialHealthScore, 
+  SmartAlerts, 
+  Gamification, 
+  SmartPredictions, 
+  AIAdvice,
+  QuickAddButton,
+  CSVImport,
+  ExpenseCalendar,
+  CustomCategories
+} from '../components/ProFeatures';
+import {
+  MultiPortfolio,
+  RevenueTracker,
+  InvoiceTracker,
+  TaxCalculator,
+  TaxReminders,
+  ExpenseReports,
+  FinancialReports,
+  AccountantShare
+} from '../components/EnterpriseFeatures';
+import Sidebar from '../components/Sidebar';
+import { TrialBanner, TrialExpiredModal } from '../components/TrialBanner';
+import jsPDF from 'jspdf';
+import 'jspdf-autotable';
+import './Dashboard.css';
+import '../components/Sidebar.css';
+import '../components/ProFeatures.css';
+import '../components/EnterpriseFeatures.css';
+import '../components/TrialBanner.css';
+
+// Lazy load des graphiques pour améliorer les performances initiales
+const DonutChart = lazy(() => 
+  import('../components/Charts').then(module => ({ default: module.DonutChart }))
+);
+const BarChart = lazy(() => 
+  import('../components/Charts').then(module => ({ default: module.BarChart }))
+);
+const ProgressRing = lazy(() => 
+  import('../components/Charts').then(module => ({ default: module.ProgressRing }))
+);
+
+// Composant de chargement pour les graphiques
+const ChartLoader = () => (
+  <div className="chart-loader">
+    <div className="chart-loader-spinner"></div>
+    <span>Chargement...</span>
+  </div>
+);
+
+const MONTHS = [
+  'Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin',
+  'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'
+];
+
+const Dashboard = () => {
+  const { user, logout } = useAuth();
+  const { isDark, toggleTheme } = useTheme();
+  const { currentPlan, hasFeature, canUpgrade, getLimits } = useSubscription();
+  const toast = useToast();
+  const navigate = useNavigate();
+  const [currentMonth, setCurrentMonth] = useState(new Date().getMonth());
+  const [currentYear] = useState(new Date().getFullYear());
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState(null);
+  const [showCharts, setShowCharts] = useState(false);
+  const [showExportMenu, setShowExportMenu] = useState(false);
+  const [showProFeatures, setShowProFeatures] = useState(true);
+  const [showEnterpriseFeatures, setShowEnterpriseFeatures] = useState(true);
+  const [allBudgets, setAllBudgets] = useState([]);
+  const [activeSection, setActiveSection] = useState('budget');
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const exportMenuRef = useRef(null);
+  const isInitialMount = useRef(true);
+  
+  // Vérifier si l'utilisateur a Pro ou Enterprise
+  const hasPaidPlan = currentPlan === 'pro' || currentPlan === 'enterprise';
+  const hasEnterprise = currentPlan === 'enterprise';
+  
+  // Charger tous les budgets pour les fonctionnalités Pro/Enterprise
+  const loadAllBudgets = useCallback(async () => {
+    if (!hasPaidPlan) return;
+    try {
+      const response = await budgetService.getAllBudgets();
+      setAllBudgets(response.data?.data?.budgets || []);
+    } catch (err) {
+      console.error('Erreur chargement tous budgets:', err);
+    }
+  }, [currentPlan]);
+
+  useEffect(() => {
+    if (hasPaidPlan) {
+      loadAllBudgets();
+    }
+  }, [hasPaidPlan, loadAllBudgets]);
+
+  // Handler pour ajouter une dépense rapide (Pro feature)
+  const handleQuickAddExpense = useCallback((expense) => {
+    if (!data) return;
+    
+    const newData = { ...data };
+    if (expense.type === 'fixe') {
+      newData.depensesFixes = [
+        ...newData.depensesFixes,
+        { facture: expense.name, prevu: parseFloat(expense.amount), reel: parseFloat(expense.amount) }
+      ];
+    } else {
+      newData.depensesVariables = [
+        ...newData.depensesVariables,
+        { achat: expense.name, prevu: parseFloat(expense.amount), reel: parseFloat(expense.amount) }
+      ];
+    }
+    setData(newData);
+  }, [data]);
+
+  // Handler pour importer des données CSV (Pro feature)
+  const handleCSVImport = useCallback((csvData) => {
+    if (!data) return;
+    
+    const newData = { ...data };
+    csvData.forEach(row => {
+      const amount = parseFloat(row.montant || row.amount || row.debit || row.credit || 0);
+      const label = row.libelle || row.label || row.description || row.nom || 'Import';
+      
+      if (amount > 0) {
+        // C'est probablement un revenu
+        newData.revenus = [
+          ...newData.revenus,
+          { source: label, prevu: amount, reel: amount }
+        ];
+      } else if (amount < 0) {
+        // C'est une dépense
+        newData.depensesVariables = [
+          ...newData.depensesVariables,
+          { achat: label, prevu: Math.abs(amount), reel: Math.abs(amount) }
+        ];
+      }
+    });
+    setData(newData);
+    toast.success(`${csvData.length} transactions importées`);
+  }, [data, toast]);
+
+  // Charger le budget
+  const loadBudget = useCallback(async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      const response = await budgetService.getBudget(MONTHS[currentMonth], currentYear);
+      // response.data contient { success, data: { budget } }
+      setData(response.data.data.budget.data);
+    } catch (err) {
+      console.error('Erreur chargement budget:', err);
+      setError('Impossible de charger le budget. Veuillez réessayer.');
+    } finally {
+      setLoading(false);
+    }
+  }, [currentMonth, currentYear]);
+
+  useEffect(() => {
+    loadBudget();
+  }, [loadBudget]);
+
+  // État pour le feedback de sauvegarde
+  const [saveStatus, setSaveStatus] = useState('idle'); // idle, saving, saved, error
+  const saveTimeoutRef = useRef(null);
+
+  // Sauvegarder le budget
+  const saveBudget = useCallback(async (budgetData) => {
+    if (!budgetData) return;
+    
+    try {
+      setSaving(true);
+      setSaveStatus('saving');
+      await budgetService.saveBudget(MONTHS[currentMonth], currentYear, budgetData);
+      setSaveStatus('saved');
+      
+      // Réinitialiser le status après 3 secondes
+      if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
+      saveTimeoutRef.current = setTimeout(() => {
+        setSaveStatus('idle');
+      }, 3000);
+    } catch (err) {
+      console.error('Erreur sauvegarde:', err);
+      setSaveStatus('error');
+      toast.error('Erreur lors de la sauvegarde');
+      
+      // Réinitialiser après 5 secondes
+      if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
+      saveTimeoutRef.current = setTimeout(() => {
+        setSaveStatus('idle');
+      }, 5000);
+    } finally {
+      setSaving(false);
+    }
+  }, [currentMonth, currentYear, toast]);
+
+  // Cleanup timeout on unmount
+  useEffect(() => {
+    return () => {
+      if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
+    };
+  }, []);
+
+  // Copier le budget du mois précédent
+  const copyPreviousMonth = useCallback(async () => {
+    const prevMonth = currentMonth === 0 ? 11 : currentMonth - 1;
+    const prevYear = currentMonth === 0 ? currentYear - 1 : currentYear;
+    
+    try {
+      const response = await budgetService.getBudget(MONTHS[prevMonth], prevYear);
+      const prevData = response.data.data.budget.data;
+      
+      // Copier les données en réinitialisant les montants réels
+      const copiedData = {
+        revenus: prevData.revenus.map(r => ({ ...r, reel: 0 })),
+        depensesFixes: prevData.depensesFixes.map(d => ({ ...d, reel: 0 })),
+        depensesVariables: prevData.depensesVariables.map(d => ({ ...d, reel: 0 })),
+        epargne: prevData.epargne.map(e => ({ ...e, reel: 0 }))
+      };
+      
+      setData(copiedData);
+      toast.success(`Budget de ${MONTHS[prevMonth]} copié avec succès`);
+    } catch (err) {
+      console.error('Erreur copie budget:', err);
+      toast.error('Impossible de copier le budget précédent');
+    }
+  }, [currentMonth, currentYear, toast]);
+
+  // Auto-save après chaque modification (avec debounce)
+  useEffect(() => {
+    // Ne pas sauvegarder au premier rendu
+    if (isInitialMount.current) {
+      isInitialMount.current = false;
+      return;
+    }
+
+    if (data && !loading) {
+      const timer = setTimeout(() => {
+        saveBudget(data);
+      }, 1000);
+      return () => clearTimeout(timer);
+    }
+  }, [data, loading, saveBudget]);
+
+  const updateData = (section, index, field, value) => {
+    const newData = { ...data };
+    newData[section] = [...newData[section]];
+    newData[section][index] = {
+      ...newData[section][index],
+      [field]: value
+    };
+    setData(newData);
+  };
+
+  const addRow = (section, defaultItem) => {
+    const newData = { ...data };
+    newData[section] = [...newData[section], defaultItem];
+    setData(newData);
+  };
+
+  const deleteRow = (section, index) => {
+    const newData = { ...data };
+    newData[section] = newData[section].filter((_, i) => i !== index);
+    setData(newData);
+  };
+
+  const calculateTotals = () => {
+    if (!data) return { totalRevenus: 0, totalDepenses: 0, totalEpargne: 0, reste: 0 };
+    
+    const totalRevenus = data.revenus.reduce((sum, r) => sum + parseFloat(r.reel || 0), 0);
+    const totalDepensesFixes = data.depensesFixes.reduce((sum, d) => sum + parseFloat(d.reel || 0), 0);
+    const totalDepensesVariables = data.depensesVariables.reduce((sum, d) => sum + parseFloat(d.reel || 0), 0);
+    const totalEpargne = data.epargne.reduce((sum, e) => sum + parseFloat(e.reel || 0), 0);
+    const totalDepenses = totalDepensesFixes + totalDepensesVariables;
+    const reste = totalRevenus - totalDepenses - totalEpargne;
+
+    return { totalRevenus, totalDepenses, totalEpargne, reste };
+  };
+
+  const calculateRecap = () => {
+    if (!data) return {};
+
+    const recap = {
+      revenus: { prevu: 0, reel: 0 },
+      depensesFixes: { prevu: 0, reel: 0 },
+      depensesVariables: { prevu: 0, reel: 0 },
+      epargne: { prevu: 0, reel: 0 }
+    };
+
+    data.revenus.forEach(r => {
+      recap.revenus.prevu += parseFloat(r.prevu || 0);
+      recap.revenus.reel += parseFloat(r.reel || 0);
+    });
+
+    data.depensesFixes.forEach(d => {
+      recap.depensesFixes.prevu += parseFloat(d.prevu || 0);
+      recap.depensesFixes.reel += parseFloat(d.reel || 0);
+    });
+
+    data.depensesVariables.forEach(d => {
+      recap.depensesVariables.prevu += parseFloat(d.prevu || 0);
+      recap.depensesVariables.reel += parseFloat(d.reel || 0);
+    });
+
+    data.epargne.forEach(e => {
+      recap.epargne.prevu += parseFloat(e.prevu || 0);
+      recap.epargne.reel += parseFloat(e.reel || 0);
+    });
+
+    return recap;
+  };
+
+  const handleLogout = () => {
+    logout();
+    navigate('/login');
+  };
+
+  // Fermer le menu d'export quand on clique ailleurs
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (exportMenuRef.current && !exportMenuRef.current.contains(event.target)) {
+        setShowExportMenu(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  // Export CSV
+  const handleExportCSV = () => {
+    if (!data) return;
+    
+    const monthName = MONTHS[currentMonth];
+    const recap = calculateRecap();
+    
+    // Créer le contenu CSV
+    let csvContent = '\uFEFF'; // BOM pour UTF-8
+    csvContent += `Budget ${monthName} ${currentYear}\n\n`;
+    
+    // Revenus
+    csvContent += 'REVENUS\n';
+    csvContent += 'Type,Prévu,Réel\n';
+    data.revenus.forEach(r => {
+      csvContent += `"${r.type}",${r.prevu},${r.reel}\n`;
+    });
+    csvContent += `Total Revenus,${recap.revenus.prevu},${recap.revenus.reel}\n\n`;
+    
+    // Dépenses Fixes
+    csvContent += 'DÉPENSES FIXES\n';
+    csvContent += 'Facture,Prévu,Réel\n';
+    data.depensesFixes.forEach(d => {
+      csvContent += `"${d.facture}",${d.prevu},${d.reel}\n`;
+    });
+    csvContent += `Total Dépenses Fixes,${recap.depensesFixes.prevu},${recap.depensesFixes.reel}\n\n`;
+    
+    // Dépenses Variables
+    csvContent += 'DÉPENSES VARIABLES\n';
+    csvContent += 'Achat,Prévu,Réel\n';
+    data.depensesVariables.forEach(d => {
+      csvContent += `"${d.achat}",${d.prevu},${d.reel}\n`;
+    });
+    csvContent += `Total Dépenses Variables,${recap.depensesVariables.prevu},${recap.depensesVariables.reel}\n\n`;
+    
+    // Épargne
+    csvContent += 'ÉPARGNE\n';
+    csvContent += 'Type,Prévu,Réel\n';
+    data.epargne.forEach(e => {
+      csvContent += `"${e.type}",${e.prevu},${e.reel}\n`;
+    });
+    csvContent += `Total Épargne,${recap.epargne.prevu},${recap.epargne.reel}\n\n`;
+    
+    // Résumé
+    const totals = calculateTotals();
+    csvContent += 'RÉSUMÉ\n';
+    csvContent += `Total Revenus,,${totals.totalRevenus}\n`;
+    csvContent += `Total Dépenses,,${totals.totalDepenses}\n`;
+    csvContent += `Total Épargne,,${totals.totalEpargne}\n`;
+    csvContent += `Reste à dépenser,,${totals.reste}\n`;
+    
+    // Télécharger
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `budget-${monthName}-${currentYear}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+    
+    setShowExportMenu(false);
+    toast.success('Budget exporté en CSV avec succès');
+  };
+
+  // Export PDF
+  const handleExportPDF = () => {
+    if (!data) return;
+    
+    const monthName = MONTHS[currentMonth];
+    const recap = calculateRecap();
+    const totals = calculateTotals();
+    
+    // Créer le document PDF
+    const doc = new jsPDF();
+    const pageWidth = doc.internal.pageSize.getWidth();
+    
+    // Titre
+    doc.setFontSize(22);
+    doc.setTextColor(102, 126, 234); // Couleur primaire
+    doc.text('BudgetPro', pageWidth / 2, 20, { align: 'center' });
+    
+    doc.setFontSize(16);
+    doc.setTextColor(60, 60, 60);
+    doc.text(`Budget ${monthName} ${currentYear}`, pageWidth / 2, 30, { align: 'center' });
+    
+    doc.setFontSize(10);
+    doc.setTextColor(120, 120, 120);
+    doc.text(`Généré le ${new Date().toLocaleDateString('fr-FR')}`, pageWidth / 2, 38, { align: 'center' });
+    
+    let yPos = 50;
+    
+    // Résumé en haut
+    doc.setFillColor(240, 240, 255);
+    doc.roundedRect(14, yPos, pageWidth - 28, 30, 3, 3, 'F');
+    
+    doc.setFontSize(10);
+    doc.setTextColor(60, 60, 60);
+    
+    const summaryItems = [
+      { label: 'Revenus', value: totals.totalRevenus, color: [16, 185, 129] },
+      { label: 'Dépenses', value: totals.totalDepenses, color: [239, 68, 68] },
+      { label: 'Épargne', value: totals.totalEpargne, color: [59, 130, 246] },
+      { label: 'Reste', value: totals.reste, color: totals.reste >= 0 ? [16, 185, 129] : [239, 68, 68] }
+    ];
+    
+    const colWidth = (pageWidth - 28) / 4;
+    summaryItems.forEach((item, i) => {
+      const x = 14 + colWidth * i + colWidth / 2;
+      doc.setTextColor(100, 100, 100);
+      doc.text(item.label, x, yPos + 12, { align: 'center' });
+      doc.setTextColor(...item.color);
+      doc.setFontSize(12);
+      doc.text(`${item.value.toFixed(2)} €`, x, yPos + 22, { align: 'center' });
+      doc.setFontSize(10);
+    });
+    
+    yPos += 40;
+    
+    // Fonction pour créer un tableau
+    const createTable = (title, headers, rows, totalsRow) => {
+      doc.setFontSize(12);
+      doc.setTextColor(102, 126, 234);
+      doc.text(title, 14, yPos);
+      yPos += 5;
+      
+      doc.autoTable({
+        startY: yPos,
+        head: [headers],
+        body: [...rows, totalsRow],
+        theme: 'striped',
+        headStyles: { 
+          fillColor: [102, 126, 234],
+          textColor: 255,
+          fontStyle: 'bold'
+        },
+        footStyles: {
+          fillColor: [240, 240, 240],
+          textColor: [60, 60, 60],
+          fontStyle: 'bold'
+        },
+        alternateRowStyles: { fillColor: [250, 250, 255] },
+        margin: { left: 14, right: 14 },
+        styles: { fontSize: 9 }
+      });
+      
+      yPos = doc.lastAutoTable.finalY + 10;
+    };
+    
+    // Revenus
+    createTable(
+      '💵 Revenus',
+      ['Type', 'Prévu', 'Réel'],
+      data.revenus.map(r => [r.type || '-', `${parseFloat(r.prevu || 0).toFixed(2)} €`, `${parseFloat(r.reel || 0).toFixed(2)} €`]),
+      ['TOTAL', `${recap.revenus.prevu.toFixed(2)} €`, `${recap.revenus.reel.toFixed(2)} €`]
+    );
+    
+    // Vérifier si on a besoin d'une nouvelle page
+    if (yPos > 220) {
+      doc.addPage();
+      yPos = 20;
+    }
+    
+    // Dépenses Fixes
+    createTable(
+      '🏠 Dépenses Fixes',
+      ['Facture', 'Prévu', 'Réel'],
+      data.depensesFixes.map(d => [d.facture || '-', `${parseFloat(d.prevu || 0).toFixed(2)} €`, `${parseFloat(d.reel || 0).toFixed(2)} €`]),
+      ['TOTAL', `${recap.depensesFixes.prevu.toFixed(2)} €`, `${recap.depensesFixes.reel.toFixed(2)} €`]
+    );
+    
+    // Vérifier si on a besoin d'une nouvelle page
+    if (yPos > 220) {
+      doc.addPage();
+      yPos = 20;
+    }
+    
+    // Dépenses Variables
+    createTable(
+      '🛒 Dépenses Variables',
+      ['Achat', 'Prévu', 'Réel'],
+      data.depensesVariables.map(d => [d.achat || '-', `${parseFloat(d.prevu || 0).toFixed(2)} €`, `${parseFloat(d.reel || 0).toFixed(2)} €`]),
+      ['TOTAL', `${recap.depensesVariables.prevu.toFixed(2)} €`, `${recap.depensesVariables.reel.toFixed(2)} €`]
+    );
+    
+    // Vérifier si on a besoin d'une nouvelle page
+    if (yPos > 220) {
+      doc.addPage();
+      yPos = 20;
+    }
+    
+    // Épargne
+    createTable(
+      '🏦 Épargne',
+      ['Type', 'Prévu', 'Réel'],
+      data.epargne.map(e => [e.type || '-', `${parseFloat(e.prevu || 0).toFixed(2)} €`, `${parseFloat(e.reel || 0).toFixed(2)} €`]),
+      ['TOTAL', `${recap.epargne.prevu.toFixed(2)} €`, `${recap.epargne.reel.toFixed(2)} €`]
+    );
+    
+    // Sections Pro - Analytics avancés
+    if (currentPlan === 'pro') {
+      // Nouvelle page pour analytics Pro
+      doc.addPage();
+      yPos = 20;
+      
+      // Titre section Pro
+      doc.setFontSize(16);
+      doc.setTextColor(102, 126, 234);
+      doc.text('📊 Analyse Pro', pageWidth / 2, yPos, { align: 'center' });
+      yPos += 15;
+      
+      // Score de santé financière
+      const savingsRate = totals.totalRevenus > 0 ? (totals.totalEpargne / totals.totalRevenus) * 100 : 0;
+      const fixedExpenseRate = totals.totalRevenus > 0 ? ((recap.depensesFixes?.reel || 0) / totals.totalRevenus) * 100 : 0;
+      let healthScore = 50;
+      healthScore += savingsRate >= 20 ? 20 : savingsRate;
+      healthScore += fixedExpenseRate <= 35 ? 15 : Math.max(0, 15 - (fixedExpenseRate - 35) / 2);
+      healthScore += totals.reste >= 0 ? 15 : Math.max(-15, totals.reste / 100);
+      healthScore = Math.min(100, Math.max(0, Math.round(healthScore)));
+      
+      doc.setFillColor(240, 240, 255);
+      doc.roundedRect(14, yPos, pageWidth - 28, 45, 3, 3, 'F');
+      
+      doc.setFontSize(12);
+      doc.setTextColor(60, 60, 60);
+      doc.text('Score de Santé Financière', 20, yPos + 15);
+      
+      // Score avec couleur conditionnelle
+      const scoreColor = healthScore >= 70 ? [16, 185, 129] : healthScore >= 40 ? [245, 158, 11] : [239, 68, 68];
+      doc.setFontSize(28);
+      doc.setTextColor(...scoreColor);
+      doc.text(`${healthScore}/100`, pageWidth - 40, yPos + 28, { align: 'center' });
+      
+      const scoreLabel = healthScore >= 80 ? 'Excellent' : healthScore >= 60 ? 'Bon' : healthScore >= 40 ? 'Moyen' : 'À améliorer';
+      doc.setFontSize(10);
+      doc.text(scoreLabel, pageWidth - 40, yPos + 38, { align: 'center' });
+      
+      yPos += 55;
+      
+      // Indicateurs clés
+      doc.setFontSize(12);
+      doc.setTextColor(102, 126, 234);
+      doc.text('📈 Indicateurs Clés', 14, yPos);
+      yPos += 8;
+      
+      const indicators = [
+        { label: 'Taux d\'épargne', value: `${savingsRate.toFixed(1)}%`, target: '≥ 20%', ok: savingsRate >= 20 },
+        { label: 'Charges fixes / Revenus', value: `${fixedExpenseRate.toFixed(1)}%`, target: '≤ 35%', ok: fixedExpenseRate <= 35 },
+        { label: 'Solde mensuel', value: `${totals.reste.toFixed(2)} €`, target: '≥ 0 €', ok: totals.reste >= 0 },
+        { label: 'Épargne mensuelle', value: `${totals.totalEpargne.toFixed(2)} €`, target: 'Objectif atteint', ok: totals.totalEpargne > 0 }
+      ];
+      
+      doc.autoTable({
+        startY: yPos,
+        head: [['Indicateur', 'Valeur', 'Objectif', 'Statut']],
+        body: indicators.map(ind => [
+          ind.label,
+          ind.value,
+          ind.target,
+          ind.ok ? '✓ OK' : '⚠ Attention'
+        ]),
+        theme: 'striped',
+        headStyles: { fillColor: [102, 126, 234], textColor: 255 },
+        columnStyles: {
+          3: { textColor: indicators.map(i => i.ok ? [16, 185, 129] : [239, 68, 68]) }
+        },
+        margin: { left: 14, right: 14 },
+        styles: { fontSize: 9 }
+      });
+      
+      yPos = doc.lastAutoTable.finalY + 15;
+      
+      // Conseils personnalisés
+      doc.setFontSize(12);
+      doc.setTextColor(102, 126, 234);
+      doc.text('💡 Conseils Personnalisés', 14, yPos);
+      yPos += 8;
+      
+      const tips = [];
+      if (savingsRate < 20) tips.push('Augmentez votre épargne pour atteindre 20% de vos revenus.');
+      if (fixedExpenseRate > 35) tips.push('Réduisez vos charges fixes qui dépassent 35% de vos revenus.');
+      if (totals.reste < 0) tips.push('Attention au déficit ! Revoyez vos dépenses variables.');
+      if (totals.totalEpargne === 0) tips.push('Mettez en place une épargne automatique même petite.');
+      if (tips.length === 0) tips.push('Félicitations ! Votre budget est bien équilibré. Continuez ainsi !');
+      
+      doc.setFontSize(9);
+      doc.setTextColor(60, 60, 60);
+      tips.forEach((tip, i) => {
+        doc.text(`• ${tip}`, 16, yPos + (i * 6));
+      });
+      
+      yPos += tips.length * 6 + 15;
+      
+      // Répartition des dépenses par catégorie
+      if (yPos < 200) {
+        doc.setFontSize(12);
+        doc.setTextColor(102, 126, 234);
+        doc.text('🏷️ Répartition par Type', 14, yPos);
+        yPos += 8;
+        
+        const totalDep = totals.totalDepenses || 1;
+        const repartition = [
+          { cat: 'Dépenses Fixes', montant: recap.depensesFixes?.reel || 0 },
+          { cat: 'Dépenses Variables', montant: recap.depensesVariables?.reel || 0 }
+        ];
+        
+        doc.autoTable({
+          startY: yPos,
+          head: [['Catégorie', 'Montant', '% du Total']],
+          body: repartition.map(r => [
+            r.cat,
+            `${r.montant.toFixed(2)} €`,
+            `${((r.montant / totalDep) * 100).toFixed(1)}%`
+          ]),
+          theme: 'striped',
+          headStyles: { fillColor: [102, 126, 234], textColor: 255 },
+          margin: { left: 14, right: 14 },
+          styles: { fontSize: 9 }
+        });
+      }
+    }
+    
+    // Footer
+    const pageCount = doc.internal.getNumberOfPages();
+    for (let i = 1; i <= pageCount; i++) {
+      doc.setPage(i);
+      doc.setFontSize(8);
+      doc.setTextColor(150, 150, 150);
+      doc.text(
+        `BudgetPro${currentPlan === 'pro' ? ' Pro' : ''} - Page ${i}/${pageCount}`,
+        pageWidth / 2,
+        doc.internal.pageSize.getHeight() - 10,
+        { align: 'center' }
+      );
+    }
+    
+    // Télécharger
+    doc.save(`budget-${monthName}-${currentYear}${currentPlan === 'pro' ? '-pro' : ''}.pdf`);
+    
+    setShowExportMenu(false);
+    toast.success('Budget exporté en PDF avec succès');
+  };
+
+  // Export JSON (ancien export)
+  const handleExportJSON = async () => {
+    try {
+      const response = await budgetService.exportBudgets();
+      const dataStr = JSON.stringify(response.data.data.budgets, null, 2);
+      const dataBlob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(dataBlob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `budgets-export-${new Date().toISOString().split('T')[0]}.json`;
+      link.click();
+      URL.revokeObjectURL(url);
+      setShowExportMenu(false);
+      toast.success('Export téléchargé avec succès');
+    } catch (err) {
+      console.error('Erreur export:', err);
+      toast.error('Erreur lors de l\'export');
+    }
+  };
+
+  // Données pour les graphiques
+  const chartData = useMemo(() => {
+    if (!data) return { donut: [], bar: [] };
+    
+    const recap = calculateRecap();
+    
+    const donutData = [
+      { label: 'Dépenses Fixes', value: recap.depensesFixes?.reel || 0, color: '#ef4444' },
+      { label: 'Dépenses Variables', value: recap.depensesVariables?.reel || 0, color: '#f59e0b' },
+      { label: 'Épargne', value: recap.epargne?.reel || 0, color: '#10b981' }
+    ].filter(d => d.value > 0);
+    
+    const barData = [
+      { label: 'Revenus', prevu: recap.revenus?.prevu || 0, reel: recap.revenus?.reel || 0 },
+      { label: 'Dép. Fixes', prevu: recap.depensesFixes?.prevu || 0, reel: recap.depensesFixes?.reel || 0 },
+      { label: 'Dép. Var.', prevu: recap.depensesVariables?.prevu || 0, reel: recap.depensesVariables?.reel || 0 },
+      { label: 'Épargne', prevu: recap.epargne?.prevu || 0, reel: recap.epargne?.reel || 0 }
+    ];
+    
+    return { donut: donutData, bar: barData };
+  }, [data]);
+
+  // Affichage en cas d'erreur de chargement
+  if (error && !data) {
+    return (
+      <div className="loading-screen">
+        <div className="error-icon">⚠️</div>
+        <p className="error-message">{error}</p>
+        <button className="btn btn-primary" onClick={loadBudget}>
+          Réessayer
+        </button>
+      </div>
+    );
+  }
+
+  if (loading) {
+    return (
+      <div className="loading-screen">
+        <div className="loader-spinner"></div>
+        <p>Chargement de votre budget...</p>
+      </div>
+    );
+  }
+
+  const totals = calculateTotals();
+  const recap = calculateRecap();
+  const budgetPercent = totals.totalRevenus > 0 
+    ? Math.min((totals.totalDepenses / totals.totalRevenus) * 100, 100) 
+    : 0;
+
+  // Handler pour changer de section via sidebar
+  const handleSectionChange = (section) => {
+    setActiveSection(section);
+    if (section === 'charts') {
+      setShowCharts(true);
+    } else if (section === 'pro-features') {
+      setShowProFeatures(true);
+    } else if (section === 'enterprise-features') {
+      setShowEnterpriseFeatures(true);
+    }
+  };
+
+  // Handler pour ouvrir le menu export
+  const handleOpenExport = () => {
+    setShowExportMenu(!showExportMenu);
+  };
+
+  return (
+    <div className="dashboard-layout">
+      {/* Sidebar Desktop */}
+      <Sidebar 
+        activeSection={activeSection}
+        onSectionChange={handleSectionChange}
+        onExport={handleOpenExport}
+        isMobileMenuOpen={isMobileMenuOpen}
+        setIsMobileMenuOpen={setIsMobileMenuOpen}
+      />
+
+      {/* Main Content */}
+      <div className="dashboard-main">
+        {/* Mobile Header */}
+        <header className="mobile-header">
+          <button 
+            className="btn-menu-toggle"
+            onClick={() => setIsMobileMenuOpen(true)}
+          >
+            <i className="fas fa-bars"></i>
+          </button>
+          <div className="mobile-header-title">
+            <i className="fas fa-chart-line"></i>
+            <span>BudgetPro</span>
+          </div>
+          <div className="mobile-header-actions">
+            <SubscriptionBadge />
+          </div>
+        </header>
+
+        {/* Subscription Banner */}
+        <SubscriptionBanner />
+
+        {/* Trial Banner - Affiche les jours restants d'essai */}
+        <TrialBanner />
+
+        {/* Top Bar Desktop */}
+        <div className="dashboard-topbar">
+          <div className="topbar-left">
+            <h1 className="page-title">
+              {activeSection === 'budget' && 'Mon Budget'}
+              {activeSection === 'charts' && 'Graphiques'}
+              {activeSection === 'pro-features' && 'Fonctionnalités Pro'}
+              {activeSection === 'enterprise-features' && 'Espace Entreprise'}
+            </h1>
+            <p className="page-subtitle">{MONTHS[currentMonth]} {currentYear}</p>
+          </div>
+          <div className="topbar-right">
+            {canUpgrade && (
+              <button 
+                className="btn-upgrade-header"
+                onClick={() => navigate('/#pricing')}
+                title="Passer au plan supérieur"
+              >
+                <i className="fas fa-rocket"></i>
+                <span>Upgrade</span>
+              </button>
+            )}
+            <div className="export-menu-container" ref={exportMenuRef}>
+              <button 
+                className="btn-icon" 
+                onClick={() => setShowExportMenu(!showExportMenu)} 
+                title="Exporter"
+              >
+                <i className="fas fa-download"></i>
+              </button>
+              {showExportMenu && (
+                <div className="export-menu">
+                  <div className="export-menu-header">
+                    <i className="fas fa-file-export"></i>
+                    Exporter le budget
+                  </div>
+                  <button className="export-menu-item" onClick={handleExportPDF}>
+                    <i className="fas fa-file-pdf"></i>
+                    <div className="export-menu-item-info">
+                      <span className="export-menu-item-title">PDF</span>
+                      <span className="export-menu-item-desc">Document formaté</span>
+                    </div>
+                  </button>
+                  <button className="export-menu-item" onClick={handleExportCSV}>
+                    <i className="fas fa-file-csv"></i>
+                    <div className="export-menu-item-info">
+                      <span className="export-menu-item-title">CSV</span>
+                      <span className="export-menu-item-desc">Compatible Excel</span>
+                    </div>
+                  </button>
+                  <button className="export-menu-item" onClick={handleExportJSON}>
+                    <i className="fas fa-file-code"></i>
+                    <div className="export-menu-item-info">
+                      <span className="export-menu-item-title">JSON</span>
+                      <span className="export-menu-item-desc">Tous les budgets</span>
+                    </div>
+                  </button>
+                </div>
+              )}
+            </div>
+            {hasPaidPlan && (
+              <CSVImport onImport={handleCSVImport} />
+            )}
+          </div>
+        </div>
+
+        {/* Save Status Indicator */}
+        <div className={`save-indicator ${saveStatus}`}>
+          {saveStatus === 'saving' && (
+            <>
+              <i className="fas fa-sync fa-spin"></i>
+              <span>Sauvegarde en cours...</span>
+            </>
+          )}
+          {saveStatus === 'saved' && (
+            <>
+              <i className="fas fa-check-circle"></i>
+              <span>Modifications sauvegardées</span>
+            </>
+          )}
+          {saveStatus === 'error' && (
+            <>
+              <i className="fas fa-exclamation-circle"></i>
+              <span>Erreur de sauvegarde - Réessayez</span>
+            </>
+          )}
+        </div>
+
+        {/* Content Container */}
+        <div className="dashboard-content">
+
+      {/* Stats Cards - Toujours visibles sauf en mode pro-features ou enterprise-features uniquement */}
+      {(activeSection === 'budget' || activeSection === 'charts') && (
+      <div className="stats-grid">
+        <div className="stat-card revenus">
+          <div className="stat-header">
+            <div className="stat-label">Revenus Total</div>
+            <div className="stat-icon">
+              <i className="fas fa-wallet"></i>
+            </div>
+          </div>
+          <div className="stat-value">{totals.totalRevenus.toFixed(2)} €</div>
+          <div className="stat-trend trend-up">
+            <i className="fas fa-arrow-up"></i>
+            <span>Réel</span>
+          </div>
+        </div>
+
+        <div className="stat-card depenses">
+          <div className="stat-header">
+            <div className="stat-label">Dépenses Total</div>
+            <div className="stat-icon">
+              <i className="fas fa-credit-card"></i>
+            </div>
+          </div>
+          <div className="stat-value">{totals.totalDepenses.toFixed(2)} €</div>
+          <div className="stat-trend trend-down">
+            <i className="fas fa-arrow-down"></i>
+            <span>Réel</span>
+          </div>
+        </div>
+
+        <div className="stat-card epargne">
+          <div className="stat-header">
+            <div className="stat-label">Épargne Total</div>
+            <div className="stat-icon">
+              <i className="fas fa-piggy-bank"></i>
+            </div>
+          </div>
+          <div className="stat-value">{totals.totalEpargne.toFixed(2)} €</div>
+          <div className="stat-trend trend-up">
+            <i className="fas fa-arrow-up"></i>
+            <span>Économies</span>
+          </div>
+        </div>
+
+        <div className={`stat-card reste ${totals.reste >= 0 ? 'positive' : 'negative'}`}>
+          <div className="stat-header">
+            <div className="stat-label">Reste à Dépenser</div>
+            <div className="stat-icon">
+              <i className="fas fa-coins"></i>
+            </div>
+          </div>
+          <div className="stat-value">{totals.reste.toFixed(2)} €</div>
+          <div className={`stat-trend ${totals.reste >= 0 ? 'trend-up' : 'trend-down'}`}>
+            <i className={`fas fa-${totals.reste >= 0 ? 'arrow-up' : 'arrow-down'}`}></i>
+            <span>{totals.reste >= 0 ? 'Excédent' : 'Déficit'}</span>
+          </div>
+        </div>
+      </div>
+      )}
+
+      {/* Charts Section - visible en mode budget ou charts */}
+      {(activeSection === 'budget' || activeSection === 'charts') && showCharts && (
+        <div className="charts-section">
+          <div className="charts-grid">
+            {/* Graphiques de base - disponibles pour tous */}
+            <div className="chart-card">
+              <h3>Répartition des Dépenses</h3>
+              {chartData.donut.length > 0 ? (
+                <Suspense fallback={<ChartLoader />}>
+                  <DonutChart data={chartData.donut} size={220} />
+                </Suspense>
+              ) : (
+                <p className="no-data">Aucune dépense enregistrée</p>
+              )}
+            </div>
+            <div className="chart-card">
+              <h3>Prévu vs Réel</h3>
+              <Suspense fallback={<ChartLoader />}>
+                <BarChart data={chartData.bar} height={180} />
+              </Suspense>
+            </div>
+            
+            {/* Graphiques avancés - nécessitent plan Plus ou Pro */}
+            <FeatureGate 
+              feature={FEATURES.CHARTS_ADVANCED}
+              fallback={
+                <LockedFeatureOverlay feature={FEATURES.CHARTS_ADVANCED}>
+                  <div className="chart-card budget-gauge">
+                    <h3>Utilisation du Budget</h3>
+                    <div className="gauge-container">
+                      <Suspense fallback={<ChartLoader />}>
+                        <ProgressRing percentage={budgetPercent} size={120} strokeWidth={12} />
+                      </Suspense>
+                      <p className="gauge-label">Analysez vos dépenses</p>
+                    </div>
+                  </div>
+                </LockedFeatureOverlay>
+              }
+            >
+              <div className="chart-card budget-gauge">
+                <h3>Utilisation du Budget</h3>
+                <div className="gauge-container">
+                  <Suspense fallback={<ChartLoader />}>
+                    <ProgressRing percentage={budgetPercent} size={120} strokeWidth={12} />
+                  </Suspense>
+                  <p className="gauge-label">
+                    {budgetPercent > 90 ? '⚠️ Attention !' : 
+                     budgetPercent > 70 ? '👀 Vigilance' : 
+                     '✅ Bon budget'}
+                  </p>
+                </div>
+              </div>
+            </FeatureGate>
+          </div>
+        </div>
+      )}
+
+      {/* Budget Section - visible uniquement en mode budget */}
+      {activeSection === 'budget' && (
+      <>
+      {/* Tabs */}
+      <div className="tabs-container">
+        <div className="tabs-scroll">
+          {MONTHS.map((month, index) => (
+            <button
+              key={month}
+              className={`tab ${currentMonth === index ? 'active' : ''}`}
+              onClick={() => setCurrentMonth(index)}
+            >
+              {month}
+            </button>
+          ))}
+        </div>
+        <button 
+          className="btn-copy-budget" 
+          onClick={copyPreviousMonth}
+          title="Copier le budget du mois précédent"
+        >
+          <i className="fas fa-copy"></i>
+          Copier mois précédent
+        </button>
+      </div>
+
+      {/* Content */}
+      <div className="content">
+        {/* Progress Bar */}
+        <div className="budget-progress">
+          <div className="progress-label">
+            <span>Budget utilisé</span>
+            <span>{budgetPercent.toFixed(0)}%</span>
+          </div>
+          <div className="progress-bar-bg">
+            <div 
+              className="progress-bar-fill" 
+              style={{ 
+                width: `${budgetPercent}%`,
+                background: budgetPercent > 90 ? 'linear-gradient(90deg, #ef4444, #dc2626)' :
+                           budgetPercent > 70 ? 'linear-gradient(90deg, #f59e0b, #d97706)' :
+                           'linear-gradient(90deg, #10b981, #34d399)'
+              }}
+            ></div>
+          </div>
+        </div>
+
+        {/* Récapitulatif */}
+        <div className="section">
+          <div className="section-header">
+            <h2 className="section-title">
+              <div className="section-icon">
+                <i className="fas fa-chart-pie"></i>
+              </div>
+              Récapitulatif
+            </h2>
+          </div>
+          <div className="recap-cards">
+            {Object.entries(recap).map(([key, value]) => (
+              <div className="recap-card" key={key}>
+                <div className="recap-label">
+                  {key === 'revenus' ? '💵 Revenus' :
+                   key === 'depensesFixes' ? '🏠 Dépenses Fixes' :
+                   key === 'depensesVariables' ? '🛒 Dépenses Variables' :
+                   '🏦 Épargne'}
+                </div>
+                <div className="recap-values">
+                  <div className="recap-amount prevu">
+                    <div className="recap-amount-label">Prévu</div>
+                    <div className="recap-amount-value">{value.prevu.toFixed(2)} €</div>
+                  </div>
+                  <div className="recap-amount reel">
+                    <div className="recap-amount-label">Réel</div>
+                    <div className="recap-amount-value">{value.reel.toFixed(2)} €</div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Revenus */}
+        <div className="section">
+          <div className="section-header">
+            <h2 className="section-title">
+              <div className="section-icon">
+                <i className="fas fa-wallet"></i>
+              </div>
+              Revenus
+            </h2>
+          </div>
+          <div className="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Type</th>
+                  <th>Prévu</th>
+                  <th>Réel</th>
+                  <th style={{ width: '50px' }}></th>
+                </tr>
+              </thead>
+              <tbody>
+                {data?.revenus?.map((revenu, index) => (
+                  <tr key={index}>
+                    <td>
+                      <input
+                        type="text"
+                        value={revenu.type}
+                        onChange={(e) => updateData('revenus', index, 'type', e.target.value)}
+                      />
+                    </td>
+                    <td>
+                      <input
+                        type="number"
+                        value={revenu.prevu}
+                        onChange={(e) => updateData('revenus', index, 'prevu', e.target.value)}
+                      />
+                    </td>
+                    <td>
+                      <input
+                        type="number"
+                        value={revenu.reel}
+                        onChange={(e) => updateData('revenus', index, 'reel', e.target.value)}
+                      />
+                    </td>
+                    <td>
+                      {data.revenus.length > 1 && (
+                        <button
+                          className="btn btn-delete"
+                          onClick={() => deleteRow('revenus', index)}
+                        >
+                          <i className="fas fa-trash"></i>
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+                <tr className="total-row">
+                  <td><strong>TOTAL</strong></td>
+                  <td></td>
+                  <td><strong>{data?.revenus?.reduce((sum, r) => sum + parseFloat(r.reel || 0), 0).toFixed(2)} €</strong></td>
+                  <td></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <button
+            className="btn btn-add"
+            onClick={() => addRow('revenus', { type: '', prevu: 0, reel: 0 })}
+          >
+            <i className="fas fa-plus"></i>
+            Ajouter un revenu
+          </button>
+        </div>
+
+        {/* Dépenses Fixes */}
+        <div className="section">
+          <div className="section-header">
+            <h2 className="section-title">
+              <div className="section-icon">
+                <i className="fas fa-home"></i>
+              </div>
+              Dépenses Fixes
+            </h2>
+          </div>
+          <div className="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Facture</th>
+                  <th>Prévu</th>
+                  <th>Réel</th>
+                  <th style={{ width: '50px' }}></th>
+                </tr>
+              </thead>
+              <tbody>
+                {data?.depensesFixes?.map((depense, index) => (
+                  <tr key={index}>
+                    <td>
+                      <input
+                        type="text"
+                        value={depense.facture}
+                        onChange={(e) => updateData('depensesFixes', index, 'facture', e.target.value)}
+                      />
+                    </td>
+                    <td>
+                      <input
+                        type="number"
+                        value={depense.prevu}
+                        onChange={(e) => updateData('depensesFixes', index, 'prevu', e.target.value)}
+                      />
+                    </td>
+                    <td>
+                      <input
+                        type="number"
+                        value={depense.reel}
+                        onChange={(e) => updateData('depensesFixes', index, 'reel', e.target.value)}
+                      />
+                    </td>
+                    <td>
+                      {data.depensesFixes.length > 1 && (
+                        <button
+                          className="btn btn-delete"
+                          onClick={() => deleteRow('depensesFixes', index)}
+                        >
+                          <i className="fas fa-trash"></i>
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+                <tr className="total-row">
+                  <td><strong>TOTAL</strong></td>
+                  <td></td>
+                  <td><strong>{data?.depensesFixes?.reduce((sum, d) => sum + parseFloat(d.reel || 0), 0).toFixed(2)} €</strong></td>
+                  <td></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <button
+            className="btn btn-add"
+            onClick={() => addRow('depensesFixes', { facture: '', prevu: 0, reel: 0 })}
+          >
+            <i className="fas fa-plus"></i>
+            Ajouter une dépense fixe
+          </button>
+        </div>
+
+        {/* Dépenses Variables */}
+        <div className="section">
+          <div className="section-header">
+            <h2 className="section-title">
+              <div className="section-icon">
+                <i className="fas fa-shopping-cart"></i>
+              </div>
+              Dépenses Variables
+            </h2>
+          </div>
+          <div className="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Achats</th>
+                  <th>Prévu</th>
+                  <th>Réel</th>
+                  <th style={{ width: '50px' }}></th>
+                </tr>
+              </thead>
+              <tbody>
+                {data?.depensesVariables?.map((depense, index) => (
+                  <tr key={index}>
+                    <td>
+                      <input
+                        type="text"
+                        value={depense.achat}
+                        onChange={(e) => updateData('depensesVariables', index, 'achat', e.target.value)}
+                      />
+                    </td>
+                    <td>
+                      <input
+                        type="number"
+                        value={depense.prevu}
+                        onChange={(e) => updateData('depensesVariables', index, 'prevu', e.target.value)}
+                      />
+                    </td>
+                    <td>
+                      <input
+                        type="number"
+                        value={depense.reel}
+                        onChange={(e) => updateData('depensesVariables', index, 'reel', e.target.value)}
+                      />
+                    </td>
+                    <td>
+                      {data.depensesVariables.length > 1 && (
+                        <button
+                          className="btn btn-delete"
+                          onClick={() => deleteRow('depensesVariables', index)}
+                        >
+                          <i className="fas fa-trash"></i>
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+                <tr className="total-row">
+                  <td><strong>TOTAL</strong></td>
+                  <td></td>
+                  <td><strong>{data?.depensesVariables?.reduce((sum, d) => sum + parseFloat(d.reel || 0), 0).toFixed(2)} €</strong></td>
+                  <td></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <button
+            className="btn btn-add"
+            onClick={() => addRow('depensesVariables', { achat: '', prevu: 0, reel: 0 })}
+          >
+            <i className="fas fa-plus"></i>
+            Ajouter une dépense variable
+          </button>
+        </div>
+
+        {/* Épargne */}
+        <div className="section">
+          <div className="section-header">
+            <h2 className="section-title">
+              <div className="section-icon">
+                <i className="fas fa-piggy-bank"></i>
+              </div>
+              Épargne
+            </h2>
+          </div>
+          <div className="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Type</th>
+                  <th>Prévu</th>
+                  <th>Réel</th>
+                  <th style={{ width: '50px' }}></th>
+                </tr>
+              </thead>
+              <tbody>
+                {data?.epargne?.map((epargne, index) => (
+                  <tr key={index}>
+                    <td>
+                      <input
+                        type="text"
+                        value={epargne.type}
+                        onChange={(e) => updateData('epargne', index, 'type', e.target.value)}
+                      />
+                    </td>
+                    <td>
+                      <input
+                        type="number"
+                        value={epargne.prevu}
+                        onChange={(e) => updateData('epargne', index, 'prevu', e.target.value)}
+                      />
+                    </td>
+                    <td>
+                      <input
+                        type="number"
+                        value={epargne.reel}
+                        onChange={(e) => updateData('epargne', index, 'reel', e.target.value)}
+                      />
+                    </td>
+                    <td>
+                      {data.epargne.length > 1 && (
+                        <button
+                          className="btn btn-delete"
+                          onClick={() => deleteRow('epargne', index)}
+                        >
+                          <i className="fas fa-trash"></i>
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+                <tr className="total-row">
+                  <td><strong>TOTAL</strong></td>
+                  <td></td>
+                  <td><strong>{data?.epargne?.reduce((sum, e) => sum + parseFloat(e.reel || 0), 0).toFixed(2)} €</strong></td>
+                  <td></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <button
+            className="btn btn-add"
+            onClick={() => addRow('epargne', { type: '', prevu: 0, reel: 0 })}
+          >
+            <i className="fas fa-plus"></i>
+            Ajouter une épargne
+          </button>
+        </div>
+      </div>{/* End content div */}
+      </>
+      )}
+      {/* Fin section Budget */}
+
+        {/* Pro Features Section - visible en mode budget ou pro-features pour les Pro/Enterprise */}
+        {hasPaidPlan && (activeSection === 'budget' || activeSection === 'pro-features') && (
+          <div className="pro-features-section">
+            <div className="pro-features-header" onClick={() => setShowProFeatures(!showProFeatures)}>
+              <h2>
+                <i className="fas fa-crown"></i>
+                Fonctionnalités Pro
+              </h2>
+              <button className="btn-toggle-pro">
+                <i className={`fas fa-chevron-${showProFeatures ? 'up' : 'down'}`}></i>
+              </button>
+            </div>
+            
+            {showProFeatures && (
+              <div className="pro-features-grid">
+                {/* Score de santé financière */}
+                <FinancialHealthScore budgetData={data} allBudgets={allBudgets} />
+                
+                {/* Alertes intelligentes */}
+                <SmartAlerts budgetData={data} allBudgets={allBudgets} />
+                
+                {/* Objectifs d'épargne */}
+                <SavingsGoals budgetData={data} allBudgets={allBudgets} />
+                
+                {/* Catégories personnalisées */}
+                <CustomCategories budgetData={data} />
+                
+                {/* Calendrier des dépenses */}
+                <ExpenseCalendar budgetData={data} allBudgets={allBudgets} />
+                
+                {/* Gamification */}
+                <Gamification budgetData={data} allBudgets={allBudgets} />
+                
+                {/* Prévisions */}
+                <SmartPredictions budgetData={data} allBudgets={allBudgets} />
+                
+                {/* Conseils IA */}
+                <AIAdvice budgetData={data} allBudgets={allBudgets} />
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Enterprise Features Section - visible en mode budget ou enterprise-features pour les Enterprise */}
+        {hasEnterprise && (activeSection === 'budget' || activeSection === 'enterprise-features') && (
+          <div className="enterprise-features-section">
+            <div className="enterprise-features-header" onClick={() => setShowEnterpriseFeatures(!showEnterpriseFeatures)}>
+              <h2>
+                <i className="fas fa-briefcase"></i>
+                Fonctionnalités Entreprise
+              </h2>
+              <span className="enterprise-badge">INDÉPENDANTS</span>
+              <button className="btn-toggle-enterprise">
+                <i className={`fas fa-chevron-${showEnterpriseFeatures ? 'up' : 'down'}`}></i>
+              </button>
+            </div>
+            
+            {showEnterpriseFeatures && (
+              <div className="enterprise-features-grid">
+                {/* Multi-portefeuille */}
+                <MultiPortfolio budgetData={data} />
+                
+                {/* Suivi CA */}
+                <RevenueTracker budgetData={data} allBudgets={allBudgets} />
+                
+                {/* Gestion factures */}
+                <InvoiceTracker />
+                
+                {/* Calculateur charges */}
+                <TaxCalculator />
+                
+                {/* Rappels fiscaux */}
+                <TaxReminders />
+                
+                {/* Notes de frais */}
+                <ExpenseReports />
+                
+                {/* Rapports financiers */}
+                <FinancialReports budgetData={data} allBudgets={allBudgets} />
+                
+                {/* Partage comptable */}
+                <AccountantShare />
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Upgrade Card - affiché si l'utilisateur peut upgrader */}
+        {canUpgrade && activeSection === 'budget' && (
+          <div className="upgrade-section">
+            <UpgradeCard />
+          </div>
+        )}
+
+        {/* Bouton saisie rapide - Pro/Enterprise */}
+        {hasPaidPlan && activeSection === 'budget' && (
+          <QuickAddButton onAddExpense={handleQuickAddExpense} />
+        )}
+
+        </div>{/* End dashboard-content */}
+
+        {/* Bottom Navigation Mobile */}
+        <nav className="bottom-nav">
+          <button 
+            className={`bottom-nav-item ${activeSection === 'budget' ? 'active' : ''}`}
+            onClick={() => handleSectionChange('budget')}
+          >
+            <i className="fas fa-home"></i>
+            <span>Budget</span>
+          </button>
+          <button 
+            className={`bottom-nav-item ${activeSection === 'charts' ? 'active' : ''}`}
+            onClick={() => handleSectionChange('charts')}
+          >
+            <i className="fas fa-chart-pie"></i>
+            <span>Graphiques</span>
+          </button>
+          <button 
+            className="bottom-nav-item"
+            onClick={() => navigate('/statistics')}
+          >
+            <i className="fas fa-chart-bar"></i>
+            <span>Stats</span>
+          </button>
+          {hasPaidPlan && (
+            <button 
+              className={`bottom-nav-item ${activeSection === 'pro-features' ? 'active' : ''}`}
+              onClick={() => handleSectionChange('pro-features')}
+            >
+              <i className="fas fa-star"></i>
+              <span>Pro</span>
+            </button>
+          )}
+          <button 
+            className="bottom-nav-item"
+            onClick={() => setIsMobileMenuOpen(true)}
+          >
+            <i className="fas fa-ellipsis-h"></i>
+            <span>Plus</span>
+          </button>
+        </nav>
+      </div>{/* End dashboard-main */}
+
+      {/* Modal bloquant quand l'essai est expiré */}
+      <TrialExpiredModal />
+    </div>
+  );
+};
+
+export default Dashboard;

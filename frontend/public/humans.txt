@@ -1,0 +1,190 @@
+/* TEAM */
+    Company: BudgetPro SAS
+    Site: https://budgetpro.fr
+    Location: Paris, France
+    Founded: 2024
+
+    Role: Founder & CEO
+    Contact: contact [at] budgetpro.fr
+
+    Role: Lead Developer
+    From: France
+    Twitter: @budgetpro
+    GitHub: github.com/budgetpro
+
+    Role: UX/UI Designer
+    From: France
+    Focus: User Experience, Accessibility
+
+    Role: Backend Developer
+    From: France
+    Focus: API, Security, Performance
+
+/* THANKS */
+    
+    React - facebook.github.io/react
+    For providing the incredible UI framework
+    
+    Vite - vitejs.dev
+    For lightning-fast build tool
+    
+    Node.js - nodejs.org
+    For server-side JavaScript runtime
+    
+    Express.js - expressjs.com
+    For minimal and flexible web framework
+    
+    PostgreSQL - postgresql.org
+    For powerful open source database
+    
+    Prisma - prisma.io
+    For next-generation ORM
+    
+    Supabase - supabase.com
+    For open source Firebase alternative
+    
+    Stripe - stripe.com
+    For secure payment processing
+    
+    Vercel - vercel.com
+    For seamless frontend deployment
+    
+    Railway - railway.app
+    For hassle-free backend hosting
+    
+    Recharts - recharts.org
+    For beautiful React charts
+    
+    Font Awesome - fontawesome.com
+    For comprehensive icon library
+    
+    React Router - reactrouter.com
+    For declarative routing
+    
+    Axios - axios-http.com
+    For promise-based HTTP client
+    
+    bcrypt - github.com/kelektiv/node.bcrypt.js
+    For password hashing
+    
+    JSON Web Tokens - jwt.io
+    For secure authentication
+
+/* SITE */
+    Last update: 2026-02-05
+    Language: French (fr-FR)
+    Doctype: HTML5
+    Standards: HTML5, CSS3, ES2022, WCAG 2.1
+    Components: React 18, Vite 5
+    IDE: Cursor AI, VS Code
+    Design System: Custom CSS Variables
+    
+    Public Pages:
+    - Home: /
+    - About: /about
+    - Careers: /careers
+    - Contact: /contact
+    - Partners: /partners
+    - Demo: /demo
+    - Login: /login
+    - Register: /register
+    
+    Resource Pages:
+    - Blog: /blog
+    - Blog Articles: /blog/:slug
+    - Guides: /guides
+    - API Documentation: /api
+    - Support: /support
+    
+    Legal Pages:
+    - Terms of Service: /terms
+    - Privacy Policy: /privacy
+    - Cookie Policy: /cookies
+    - Legal Notice: /legal
+    
+    Blog Articles:
+    - /blog/economiser-500-euros-par-mois
+    - /blog/regle-50-30-20-guide-complet
+    - /blog/investir-2026-meilleures-opportunites
+    - /blog/10-erreurs-premier-salaire
+    - /blog/budgetpro-objectifs-epargne-automatiques
+    - /blog/creer-fonds-urgence-6-mois
+    - /blog/budget-courses-reduire-facture-30-pourcent
+    - /blog/inflation-2026-proteger-pouvoir-achat
+    - /blog/pea-vs-assurance-vie-que-choisir
+    
+/* ACCESSIBILITY */
+    WCAG Level: AA
+    Screen Reader: Tested with NVDA, VoiceOver
+    Keyboard Navigation: Full support
+    Color Contrast: WCAG 2.1 compliant
+    Focus Indicators: Visible on all interactive elements
+    Skip Links: Available
+    ARIA Labels: Comprehensive coverage
+
+/* PERFORMANCE */
+    Target Lighthouse Score: 95+
+    Core Web Vitals: Optimized
+    - LCP (Largest Contentful Paint): < 2.5s
+    - FID (First Input Delay): < 100ms
+    - CLS (Cumulative Layout Shift): < 0.1
+    Image Optimization: WebP, lazy loading
+    Code Splitting: Dynamic imports
+    Caching: Service Worker + CDN
+
+/* SECURITY */
+    HTTPS: Enforced (TLS 1.3)
+    CSP: Content Security Policy enabled
+    HSTS: HTTP Strict Transport Security
+    XSS Protection: Sanitized inputs
+    CSRF Protection: Token-based
+    Rate Limiting: API endpoints protected
+    Security Headers: All recommended headers
+    Vulnerability Reporting: security@budgetpro.fr
+
+/* SEO */
+    Schema.org: JSON-LD structured data
+    Open Graph: Full implementation
+    Twitter Cards: Summary large image
+    Sitemap: XML sitemap available
+    Robots.txt: Optimized for crawlers
+    Canonical URLs: Implemented
+    Meta Tags: Comprehensive coverage
+    Mobile: Fully responsive
+
+/* AI & LLM */
+    LLMs.txt: Available at /llms.txt
+    AI Plugin: /.well-known/ai-plugin.json
+    Crawling: Allowed for major AI bots
+    Training: Permitted for improvement
+    Contact: ai@budgetpro.fr
+
+/* LEGAL */
+    Privacy Policy: /privacy
+    Terms of Service: /terms
+    Cookie Policy: /cookies
+    GDPR Compliant: Yes
+    Data Location: European Union
+    DPO Contact: dpo@budgetpro.fr
+
+/* CONTACT */
+    General: contact@budgetpro.fr
+    Support: support@budgetpro.fr
+    Security: security@budgetpro.fr
+    Press: press@budgetpro.fr
+    AI/LLM: ai@budgetpro.fr
+    Partnerships: partners@budgetpro.fr
+
+/* SOCIAL */
+    Twitter: twitter.com/budgetpro
+    Facebook: facebook.com/budgetpro
+    LinkedIn: linkedin.com/company/budgetpro
+    Instagram: instagram.com/budgetpro
+    GitHub: github.com/budgetpro
+
+/* COPYRIGHT */
+    © 2024-2026 BudgetPro SAS
+    All rights reserved.
+    Made with ❤️ in France
+
+/* humanstxt.org */

@@ -1,0 +1,364 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml"
+        xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9
+                            http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd">
+  
+  <!-- ==========================================
+       MAIN PAGES
+       ========================================== -->
+  
+  <!-- Homepage / Landing Page -->
+  <url>
+    <loc>https://budgetpro.fr/</loc>
+    <lastmod>2026-02-05</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://budgetpro.fr/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://budgetpro.fr/"/>
+    <image:image>
+      <image:loc>https://budgetpro.fr/og-image.jpg</image:loc>
+      <image:title>BudgetPro - Application de Gestion de Budget</image:title>
+      <image:caption>Tableau de bord BudgetPro montrant les fonctionnalités de suivi de budget</image:caption>
+    </image:image>
+  </url>
+  
+  <!-- ==========================================
+       AUTHENTICATION PAGES
+       ========================================== -->
+  
+  <!-- Login -->
+  <url>
+    <loc>https://budgetpro.fr/login</loc>
+    <lastmod>2026-02-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://budgetpro.fr/login"/>
+  </url>
+  
+  <!-- Register -->
+  <url>
+    <loc>https://budgetpro.fr/register</loc>
+    <lastmod>2026-02-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://budgetpro.fr/register"/>
+  </url>
+  
+  <!-- ==========================================
+       PUBLIC INFORMATION PAGES
+       ========================================== -->
+  
+  <!-- Demo Page -->
+  <url>
+    <loc>https://budgetpro.fr/demo</loc>
+    <lastmod>2026-02-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://budgetpro.fr/demo"/>
+    <image:image>
+      <image:loc>https://budgetpro.fr/screenshots/demo.png</image:loc>
+      <image:title>Démo BudgetPro</image:title>
+      <image:caption>Essayez BudgetPro gratuitement avec notre démo interactive</image:caption>
+    </image:image>
+  </url>
+  
+  <!-- Pricing Page -->
+  <url>
+    <loc>https://budgetpro.fr/pricing</loc>
+    <lastmod>2026-02-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://budgetpro.fr/pricing"/>
+  </url>
+  
+  <!-- Features Page -->
+  <url>
+    <loc>https://budgetpro.fr/features</loc>
+    <lastmod>2026-02-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://budgetpro.fr/features"/>
+    <image:image>
+      <image:loc>https://budgetpro.fr/screenshots/features.png</image:loc>
+      <image:title>Fonctionnalités BudgetPro</image:title>
+      <image:caption>Découvrez toutes les fonctionnalités de BudgetPro</image:caption>
+    </image:image>
+  </url>
+  
+  <!-- About Page -->
+  <url>
+    <loc>https://budgetpro.fr/about</loc>
+    <lastmod>2026-02-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://budgetpro.fr/about"/>
+    <image:image>
+      <image:loc>https://budgetpro.fr/images/team-budgetpro.jpg</image:loc>
+      <image:title>Équipe BudgetPro</image:title>
+      <image:caption>Découvrez l'histoire et l'équipe derrière BudgetPro</image:caption>
+    </image:image>
+  </url>
+  
+  <!-- Careers Page -->
+  <url>
+    <loc>https://budgetpro.fr/careers</loc>
+    <lastmod>2026-02-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://budgetpro.fr/careers"/>
+    <image:image>
+      <image:loc>https://budgetpro.fr/images/careers-budgetpro.jpg</image:loc>
+      <image:title>Carrières BudgetPro</image:title>
+      <image:caption>Rejoignez l'équipe BudgetPro - Offres d'emploi</image:caption>
+    </image:image>
+  </url>
+  
+  <!-- Contact Page -->
+  <url>
+    <loc>https://budgetpro.fr/contact</loc>
+    <lastmod>2026-02-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://budgetpro.fr/contact"/>
+  </url>
+  
+  <!-- Partners Page -->
+  <url>
+    <loc>https://budgetpro.fr/partners</loc>
+    <lastmod>2026-02-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://budgetpro.fr/partners"/>
+    <image:image>
+      <image:loc>https://budgetpro.fr/images/partners-budgetpro.jpg</image:loc>
+      <image:title>Partenaires BudgetPro</image:title>
+      <image:caption>Devenez partenaire BudgetPro - Programmes d'affiliation et intégration</image:caption>
+    </image:image>
+  </url>
+  
+  <!-- ==========================================
+       SUPPORT & HELP PAGES
+       ========================================== -->
+  
+  <!-- FAQ Page -->
+  <url>
+    <loc>https://budgetpro.fr/faq</loc>
+    <lastmod>2026-02-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://budgetpro.fr/faq"/>
+  </url>
+  
+  <!-- Help Center -->
+  <url>
+    <loc>https://budgetpro.fr/help</loc>
+    <lastmod>2026-02-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://budgetpro.fr/help"/>
+  </url>
+  
+  <!-- ==========================================
+       LEGAL PAGES
+       ========================================== -->
+  
+  <!-- Terms of Service (CGU) -->
+  <url>
+    <loc>https://budgetpro.fr/terms</loc>
+    <lastmod>2026-02-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://budgetpro.fr/terms"/>
+  </url>
+  
+  <!-- Privacy Policy (Confidentialité) -->
+  <url>
+    <loc>https://budgetpro.fr/privacy</loc>
+    <lastmod>2026-02-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://budgetpro.fr/privacy"/>
+  </url>
+  
+  <!-- Cookie Policy (Cookies) -->
+  <url>
+    <loc>https://budgetpro.fr/cookies</loc>
+    <lastmod>2026-02-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.4</priority>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://budgetpro.fr/cookies"/>
+  </url>
+  
+  <!-- Mentions Légales -->
+  <url>
+    <loc>https://budgetpro.fr/legal</loc>
+    <lastmod>2026-02-05</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.4</priority>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://budgetpro.fr/legal"/>
+  </url>
+  
+  <!-- ==========================================
+       BLOG / CONTENT PAGES
+       ========================================== -->
+  
+  <!-- Blog Index -->
+  <url>
+    <loc>https://budgetpro.fr/blog</loc>
+    <lastmod>2026-02-05</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://budgetpro.fr/blog"/>
+  </url>
+  
+  <!-- Blog Articles -->
+  <url>
+    <loc>https://budgetpro.fr/blog/economiser-500-euros-par-mois</loc>
+    <lastmod>2026-02-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://images.unsplash.com/photo-1579621970563-ebec7560ff3e?w=1200</image:loc>
+      <image:title>Comment économiser 500€ par mois</image:title>
+    </image:image>
+  </url>
+  
+  <url>
+    <loc>https://budgetpro.fr/blog/regle-50-30-20-guide-complet</loc>
+    <lastmod>2026-01-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=1200</image:loc>
+      <image:title>La règle 50/30/20 : Guide complet</image:title>
+    </image:image>
+  </url>
+  
+  <url>
+    <loc>https://budgetpro.fr/blog/investir-2026-meilleures-opportunites</loc>
+    <lastmod>2026-01-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=1200</image:loc>
+      <image:title>Investir en 2026 : Les meilleures opportunités</image:title>
+    </image:image>
+  </url>
+  
+  <url>
+    <loc>https://budgetpro.fr/blog/10-erreurs-premier-salaire</loc>
+    <lastmod>2026-01-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=1200</image:loc>
+      <image:title>10 erreurs à éviter avec son premier salaire</image:title>
+    </image:image>
+  </url>
+  
+  <url>
+    <loc>https://budgetpro.fr/blog/budgetpro-objectifs-epargne-automatiques</loc>
+    <lastmod>2026-01-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://images.unsplash.com/photo-1553729459-efe14ef6055d?w=1200</image:loc>
+      <image:title>BudgetPro lance les objectifs d'épargne automatiques</image:title>
+    </image:image>
+  </url>
+  
+  <url>
+    <loc>https://budgetpro.fr/blog/creer-fonds-urgence-6-mois</loc>
+    <lastmod>2026-01-20</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://images.unsplash.com/photo-1633158829585-23ba8f7c8caf?w=1200</image:loc>
+      <image:title>Comment créer un fonds d'urgence en 6 mois</image:title>
+    </image:image>
+  </url>
+  
+  <url>
+    <loc>https://budgetpro.fr/blog/budget-courses-reduire-facture-30-pourcent</loc>
+    <lastmod>2026-01-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://images.unsplash.com/photo-1542838132-92c53300491e?w=1200</image:loc>
+      <image:title>Budget courses : réduire sa facture de 30%</image:title>
+    </image:image>
+  </url>
+  
+  <url>
+    <loc>https://budgetpro.fr/blog/inflation-2026-proteger-pouvoir-achat</loc>
+    <lastmod>2026-01-15</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=1200</image:loc>
+      <image:title>L'inflation en 2026 : protéger son pouvoir d'achat</image:title>
+    </image:image>
+  </url>
+  
+  <url>
+    <loc>https://budgetpro.fr/blog/pea-vs-assurance-vie-que-choisir</loc>
+    <lastmod>2026-01-12</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=1200</image:loc>
+      <image:title>PEA vs Assurance-vie : que choisir ?</image:title>
+    </image:image>
+  </url>
+  
+  <!-- Guides -->
+  <url>
+    <loc>https://budgetpro.fr/guides</loc>
+    <lastmod>2026-02-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://budgetpro.fr/guides"/>
+  </url>
+  
+  <!-- API Documentation -->
+  <url>
+    <loc>https://budgetpro.fr/api</loc>
+    <lastmod>2026-02-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://budgetpro.fr/api"/>
+  </url>
+  
+  <!-- Support / Help Center -->
+  <url>
+    <loc>https://budgetpro.fr/support</loc>
+    <lastmod>2026-02-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://budgetpro.fr/support"/>
+  </url>
+  
+  <!-- ==========================================
+       SPECIAL FILES (for AI & Tools)
+       ========================================== -->
+  
+  <!-- LLMs.txt (AI Context) -->
+  <url>
+    <loc>https://budgetpro.fr/llms.txt</loc>
+    <lastmod>2026-02-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  
+  <!-- Humans.txt -->
+  <url>
+    <loc>https://budgetpro.fr/humans.txt</loc>
+    <lastmod>2026-02-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.3</priority>
+  </url>
+
+</urlset>

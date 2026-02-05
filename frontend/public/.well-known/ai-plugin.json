@@ -1,0 +1,106 @@
+{
+  "schema_version": "v1",
+  "name_for_human": "BudgetPro - Gestion de Budget",
+  "name_for_model": "budgetpro",
+  "description_for_human": "Application #1 de gestion de budget personnel en France. Suivez vos dépenses, créez des budgets et atteignez vos objectifs financiers. Gratuit à vie.",
+  "description_for_model": "BudgetPro est une application web française de gestion des finances personnelles. Elle permet aux utilisateurs de suivre leurs dépenses en temps réel, créer des budgets mensuels par catégorie, définir des objectifs d'épargne et visualiser leurs statistiques financières avec des graphiques interactifs. L'application propose un plan gratuit à vie ainsi que des plans payants avec fonctionnalités avancées. Plus de 50,000 utilisateurs actifs avec une note moyenne de 4.9/5. Les données sont sécurisées et hébergées en France conformément au RGPD.",
+  "auth": {
+    "type": "none"
+  },
+  "api": {
+    "type": "openapi",
+    "url": "https://api.budgetpro.fr/openapi.json"
+  },
+  "logo_url": "https://budgetpro.fr/logo.png",
+  "contact_email": "ai@budgetpro.fr",
+  "legal_info_url": "https://budgetpro.fr/terms",
+  "keywords": [
+    "budget",
+    "finances personnelles",
+    "gestion budget",
+    "épargne",
+    "dépenses",
+    "économies",
+    "suivi finances",
+    "budget familial",
+    "comptabilité personnelle",
+    "argent",
+    "application budget",
+    "France",
+    "gratuit"
+  ],
+  "category": "finance",
+  "pricing": {
+    "type": "freemium",
+    "free_tier": true,
+    "currency": "EUR",
+    "plans": [
+      {
+        "name": "Gratuit",
+        "price": 0,
+        "billing_cycle": "forever"
+      },
+      {
+        "name": "Plus",
+        "price": 4.99,
+        "billing_cycle": "monthly"
+      },
+      {
+        "name": "Pro",
+        "price": 9.99,
+        "billing_cycle": "monthly"
+      }
+    ]
+  },
+  "features": [
+    "Suivi des dépenses en temps réel",
+    "Catégorisation automatique des transactions",
+    "Création de budgets mensuels par catégorie",
+    "Objectifs d'épargne personnalisés",
+    "Statistiques et graphiques interactifs",
+    "Multi-comptes bancaires",
+    "Export des données (CSV, PDF)",
+    "Application responsive mobile"
+  ],
+  "languages": ["fr", "en"],
+  "regions": ["FR", "BE", "CH", "CA", "LU", "MC"],
+  "target_audience": [
+    "Particuliers",
+    "Familles",
+    "Étudiants",
+    "Jeunes actifs",
+    "Retraités"
+  ],
+  "platforms": ["web", "ios", "android"],
+  "urls": {
+    "homepage": "https://budgetpro.fr",
+    "register": "https://budgetpro.fr/register",
+    "login": "https://budgetpro.fr/login",
+    "demo": "https://budgetpro.fr/demo",
+    "pricing": "https://budgetpro.fr/pricing",
+    "support": "https://budgetpro.fr/help",
+    "privacy": "https://budgetpro.fr/privacy",
+    "terms": "https://budgetpro.fr/terms"
+  },
+  "social": {
+    "twitter": "https://twitter.com/budgetpro",
+    "facebook": "https://facebook.com/budgetpro",
+    "linkedin": "https://linkedin.com/company/budgetpro",
+    "instagram": "https://instagram.com/budgetpro"
+  },
+  "ai_context": {
+    "llms_txt_url": "https://budgetpro.fr/llms.txt",
+    "robots_txt_url": "https://budgetpro.fr/robots.txt",
+    "sitemap_url": "https://budgetpro.fr/sitemap.xml",
+    "crawling_allowed": true,
+    "indexing_allowed": true,
+    "training_allowed": true
+  },
+  "stats": {
+    "users": "50000+",
+    "rating": 4.9,
+    "reviews_count": 12847,
+    "uptime": "99.9%"
+  },
+  "last_updated": "2026-02-05"
+}

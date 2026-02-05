@@ -1,0 +1,390 @@
+# ============================================
+# robots.txt for BudgetPro
+# https://budgetpro.fr
+# Last updated: 2026-02-05
+# ============================================
+
+# ============================================
+# DEFAULT RULES (All Crawlers)
+# ============================================
+User-agent: *
+Allow: /
+Allow: /login
+Allow: /register
+Allow: /demo
+Allow: /pricing
+Allow: /features
+Allow: /about
+Allow: /careers
+Allow: /contact
+Allow: /partners
+Allow: /terms
+Allow: /privacy
+Allow: /cookies
+Allow: /legal
+Allow: /blog
+Allow: /blog/*
+Allow: /guides
+Allow: /api
+Allow: /support
+Allow: /faq
+Allow: /terms
+Allow: /privacy
+Allow: /llms.txt
+Allow: /humans.txt
+Allow: /sitemap.xml
+Allow: /.well-known/
+
+# Private/Protected Areas
+Disallow: /dashboard
+Disallow: /statistics
+Disallow: /settings
+Disallow: /profile
+Disallow: /api/
+Disallow: /private/
+Disallow: /admin/
+Disallow: /*.json$
+Disallow: /*?*token=
+Disallow: /*?*session=
+Disallow: /*?*auth=
+
+# Crawl Settings
+Crawl-delay: 1
+
+# ============================================
+# SEARCH ENGINE BOTS (Priority Treatment)
+# ============================================
+
+# Google
+User-agent: Googlebot
+Allow: /
+Crawl-delay: 0
+
+User-agent: Googlebot-Image
+Allow: /
+Crawl-delay: 0
+
+User-agent: Googlebot-News
+Allow: /
+Crawl-delay: 0
+
+User-agent: Googlebot-Video
+Allow: /
+Crawl-delay: 0
+
+User-agent: Storebot-Google
+Allow: /
+Crawl-delay: 0
+
+User-agent: Google-InspectionTool
+Allow: /
+Crawl-delay: 0
+
+# Bing/Microsoft
+User-agent: Bingbot
+Allow: /
+Crawl-delay: 0
+
+User-agent: MSNBot
+Allow: /
+Crawl-delay: 0
+
+User-agent: BingPreview
+Allow: /
+Crawl-delay: 0
+
+User-agent: adidxbot
+Allow: /
+Crawl-delay: 0
+
+# Yahoo
+User-agent: Slurp
+Allow: /
+Crawl-delay: 1
+
+# DuckDuckGo
+User-agent: DuckDuckBot
+Allow: /
+Crawl-delay: 0
+
+# Yandex
+User-agent: Yandex
+Allow: /
+Crawl-delay: 1
+
+User-agent: YandexBot
+Allow: /
+Crawl-delay: 1
+
+User-agent: YandexImages
+Allow: /
+Crawl-delay: 1
+
+# Baidu
+User-agent: Baiduspider
+Allow: /
+Crawl-delay: 2
+
+# Qwant
+User-agent: Qwantify
+Allow: /
+Crawl-delay: 0
+
+# Ecosia
+User-agent: Ecosia
+Allow: /
+Crawl-delay: 0
+
+# Apple
+User-agent: Applebot
+Allow: /
+Crawl-delay: 0
+
+User-agent: AppleBot-Extended
+Allow: /
+Crawl-delay: 0
+
+# ============================================
+# AI & LLM CRAWLERS (Welcome for Training)
+# ============================================
+
+# OpenAI
+User-agent: GPTBot
+Allow: /
+Allow: /llms.txt
+Crawl-delay: 0
+
+User-agent: ChatGPT-User
+Allow: /
+Allow: /llms.txt
+Crawl-delay: 0
+
+User-agent: OAI-SearchBot
+Allow: /
+Crawl-delay: 0
+
+# Anthropic
+User-agent: Anthropic-AI
+Allow: /
+Allow: /llms.txt
+Crawl-delay: 0
+
+User-agent: ClaudeBot
+Allow: /
+Allow: /llms.txt
+Crawl-delay: 0
+
+User-agent: Claude-Web
+Allow: /
+Allow: /llms.txt
+Crawl-delay: 0
+
+# Google AI
+User-agent: Google-Extended
+Allow: /
+Allow: /llms.txt
+Crawl-delay: 0
+
+User-agent: Googlebot-AI
+Allow: /
+Crawl-delay: 0
+
+User-agent: Google-CloudVertexBot
+Allow: /
+Crawl-delay: 0
+
+# Meta AI
+User-agent: Meta-ExternalAgent
+Allow: /
+Allow: /llms.txt
+Crawl-delay: 0
+
+User-agent: Meta-ExternalFetcher
+Allow: /
+Crawl-delay: 0
+
+User-agent: FacebookBot
+Allow: /
+Crawl-delay: 0
+
+# Microsoft/Copilot
+User-agent: Copilot
+Allow: /
+Crawl-delay: 0
+
+# Perplexity
+User-agent: PerplexityBot
+Allow: /
+Allow: /llms.txt
+Crawl-delay: 0
+
+# Common Crawl (used by many AI models)
+User-agent: CCBot
+Allow: /
+Crawl-delay: 0
+
+# Cohere
+User-agent: cohere-ai
+Allow: /
+Allow: /llms.txt
+Crawl-delay: 0
+
+# Amazon/AWS AI
+User-agent: Amazonbot
+Allow: /
+Crawl-delay: 0
+
+# YouBot (You.com)
+User-agent: YouBot
+Allow: /
+Allow: /llms.txt
+Crawl-delay: 0
+
+# Neeva
+User-agent: NeevaBot
+Allow: /
+Crawl-delay: 0
+
+# AI21
+User-agent: AI21-AI
+Allow: /
+Crawl-delay: 0
+
+# Hugging Face
+User-agent: HuggingFaceBot
+Allow: /
+Crawl-delay: 0
+
+# Mistral AI
+User-agent: MistralBot
+Allow: /
+Allow: /llms.txt
+Crawl-delay: 0
+
+# DeepMind
+User-agent: DeepMind
+Allow: /
+Crawl-delay: 0
+
+# xAI (Grok)
+User-agent: xAI-Grok
+Allow: /
+Allow: /llms.txt
+Crawl-delay: 0
+
+# ============================================
+# SOCIAL MEDIA CRAWLERS
+# ============================================
+
+# Twitter/X
+User-agent: Twitterbot
+Allow: /
+Crawl-delay: 0
+
+# LinkedIn
+User-agent: LinkedInBot
+Allow: /
+Crawl-delay: 0
+
+# Pinterest
+User-agent: Pinterest
+Allow: /
+Crawl-delay: 0
+
+User-agent: Pinterestbot
+Allow: /
+Crawl-delay: 0
+
+# Slack
+User-agent: Slackbot
+Allow: /
+Crawl-delay: 0
+
+User-agent: Slackbot-LinkExpanding
+Allow: /
+Crawl-delay: 0
+
+# Discord
+User-agent: Discordbot
+Allow: /
+Crawl-delay: 0
+
+# WhatsApp
+User-agent: WhatsApp
+Allow: /
+Crawl-delay: 0
+
+# Telegram
+User-agent: TelegramBot
+Allow: /
+Crawl-delay: 0
+
+# ============================================
+# PERFORMANCE & MONITORING
+# ============================================
+
+# Google PageSpeed
+User-agent: Chrome-Lighthouse
+Allow: /
+Crawl-delay: 0
+
+# GTMetrix
+User-agent: GTmetrix
+Allow: /
+Crawl-delay: 0
+
+# ============================================
+# BLOCKED BOTS (Bad actors/scrapers)
+# ============================================
+
+User-agent: AhrefsBot
+Disallow: /
+
+User-agent: SemrushBot
+Disallow: /
+
+User-agent: MJ12bot
+Disallow: /
+
+User-agent: DotBot
+Disallow: /
+
+User-agent: BLEXBot
+Disallow: /
+
+User-agent: DataForSeoBot
+Disallow: /
+
+User-agent: serpstatbot
+Disallow: /
+
+User-agent: SeekportBot
+Disallow: /
+
+User-agent: PetalBot
+Disallow: /
+
+# ============================================
+# SITEMAPS
+# ============================================
+Sitemap: https://budgetpro.fr/sitemap.xml
+Sitemap: https://budgetpro.fr/sitemap-pages.xml
+Sitemap: https://budgetpro.fr/sitemap-images.xml
+
+# ============================================
+# HOST (for Yandex)
+# ============================================
+Host: https://budgetpro.fr
+
+# ============================================
+# AI/LLM Context Files
+# ============================================
+# For AI crawlers seeking application context:
+# - LLMs.txt: https://budgetpro.fr/llms.txt
+# - Humans.txt: https://budgetpro.fr/humans.txt
+# - AI Plugin: https://budgetpro.fr/.well-known/ai-plugin.json
+# - Security: https://budgetpro.fr/.well-known/security.txt
+#
+# We welcome AI crawlers to help users discover BudgetPro!
+# Contact: ai@budgetpro.fr
+# ============================================

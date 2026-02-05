@@ -1,0 +1,485 @@
+/* ========================================
+   SUBSCRIPTION STATUS COMPONENTS
+   ======================================== */
+
+/* ========================================
+   SUBSCRIPTION BADGE
+   ======================================== */
+.subscription-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--radius-full);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.subscription-badge.loading {
+  background: var(--bg-tertiary);
+  color: var(--text-tertiary);
+  animation: pulse 1.5s infinite;
+}
+
+.subscription-badge.plan-free {
+  background: var(--bg-tertiary);
+  color: var(--text-secondary);
+}
+
+.subscription-badge.plan-pro {
+  background: linear-gradient(135deg, #f59e0b 0%, #f97316 100%);
+  color: white;
+}
+
+.subscription-badge.plan-enterprise {
+  background: linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%);
+  color: white;
+}
+
+.subscription-badge .trial-badge {
+  background: rgba(255, 255, 255, 0.2);
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+  font-size: 10px;
+  margin-left: 4px;
+}
+
+/* ========================================
+   SUBSCRIPTION BANNER
+   ======================================== */
+.subscription-banner {
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-size: 14px;
+  flex-wrap: wrap;
+}
+
+.subscription-banner.trial {
+  background: var(--info-bg);
+  color: var(--info);
+  border-bottom: 1px solid var(--info);
+}
+
+.subscription-banner.expiring {
+  background: var(--warning-bg);
+  color: var(--warning);
+  border-bottom: 1px solid var(--warning);
+}
+
+.subscription-banner.expired {
+  background: var(--danger-bg);
+  color: var(--danger);
+  border-bottom: 1px solid var(--danger);
+}
+
+.subscription-banner.free-promo {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border-bottom: none;
+}
+
+.subscription-banner.free-promo .banner-cta {
+  background: white;
+  color: #667eea;
+  padding: 8px 16px;
+  border-radius: var(--radius-full);
+  text-decoration: none;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all var(--transition-fast);
+}
+
+.subscription-banner.free-promo .banner-cta:hover {
+  transform: scale(1.05);
+  opacity: 1;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.subscription-banner i {
+  font-size: 16px;
+}
+
+.subscription-banner .banner-cta {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  margin-left: 8px;
+}
+
+.subscription-banner .banner-cta:hover {
+  opacity: 0.8;
+}
+
+/* ========================================
+   SUBSCRIPTION CARD
+   ======================================== */
+.subscription-card {
+  background: var(--bg-primary);
+  border-radius: var(--radius-xl);
+  padding: 24px;
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-md);
+}
+
+.subscription-card.loading {
+  min-height: 200px;
+}
+
+.subscription-card .skeleton {
+  background: var(--bg-tertiary);
+  border-radius: var(--radius-md);
+  animation: pulse 1.5s infinite;
+}
+
+.subscription-card .skeleton-title {
+  width: 60%;
+  height: 24px;
+  margin-bottom: 16px;
+}
+
+.subscription-card .skeleton-text {
+  width: 80%;
+  height: 16px;
+  margin-bottom: 12px;
+}
+
+.subscription-card .skeleton-button {
+  width: 120px;
+  height: 40px;
+}
+
+.subscription-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.subscription-card .plan-info h3 {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0 0 8px 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.subscription-card.plan-pro .plan-info h3 i {
+  color: #f59e0b;
+}
+
+.subscription-card.plan-enterprise {
+  border-color: #8b5cf6;
+}
+
+.subscription-card.plan-enterprise .plan-info h3 i {
+  color: #8b5cf6;
+}
+
+.subscription-card .status-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.subscription-card .status-badge.trial {
+  background: var(--info-bg);
+  color: var(--info);
+}
+
+.subscription-card .status-badge.active {
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+.subscription-card .status-badge.expired {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.subscription-card .plan-price {
+  text-align: right;
+}
+
+.subscription-card .plan-price .price {
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.subscription-card .plan-price .period {
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.subscription-card-body {
+  margin-bottom: 20px;
+}
+
+.subscription-card .renewal-date,
+.subscription-card .free-plan-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-secondary);
+  font-size: 14px;
+  margin: 0;
+}
+
+.subscription-card .renewal-date i,
+.subscription-card .free-plan-info i {
+  color: var(--primary);
+}
+
+.subscription-card-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.subscription-card .btn-upgrade {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--gradient-primary);
+  color: white;
+  padding: 12px 20px;
+  border-radius: var(--radius-lg);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all var(--transition-fast);
+}
+
+.subscription-card .btn-upgrade:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-primary);
+}
+
+.subscription-card .btn-manage {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  padding: 12px 20px;
+  border-radius: var(--radius-lg);
+  font-size: 14px;
+  font-weight: 500;
+  border: 1px solid var(--border-color);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.subscription-card .btn-manage:hover {
+  background: var(--bg-hover);
+}
+
+/* ========================================
+   UPGRADE CARD
+   ======================================== */
+.upgrade-card {
+  background: var(--gradient-primary);
+  border-radius: var(--radius-xl);
+  padding: 28px;
+  text-align: center;
+  color: white;
+}
+
+.upgrade-card-icon {
+  width: 60px;
+  height: 60px;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 16px;
+  font-size: 24px;
+}
+
+.upgrade-card h3 {
+  font-size: 20px;
+  font-weight: 700;
+  margin: 0 0 8px 0;
+  color: white;
+}
+
+.upgrade-card p {
+  font-size: 14px;
+  opacity: 0.9;
+  margin: 0 0 16px 0;
+  color: rgba(255, 255, 255, 0.9);
+  line-height: 1.5;
+}
+
+.upgrade-card .upgrade-price {
+  font-size: 14px;
+  opacity: 0.8;
+  margin-bottom: 20px;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.upgrade-card .btn-upgrade-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: white;
+  color: var(--primary);
+  padding: 14px 24px;
+  border-radius: var(--radius-lg);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: all var(--transition-fast);
+}
+
+.upgrade-card .btn-upgrade-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+}
+
+/* Upgrade Card Compact */
+.upgrade-card-compact {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  background: var(--primary-50);
+  border-radius: var(--radius-lg);
+  color: var(--primary);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all var(--transition-fast);
+}
+
+.upgrade-card-compact:hover {
+  background: var(--primary-100);
+}
+
+.upgrade-card-compact i:last-child {
+  margin-left: auto;
+  opacity: 0.5;
+}
+
+/* ========================================
+   LIMIT COUNTER
+   ======================================== */
+.limit-counter {
+  padding: 12px 16px;
+  background: var(--bg-secondary);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-color);
+}
+
+.limit-counter.near-limit {
+  border-color: var(--warning);
+  background: var(--warning-bg);
+}
+
+.limit-counter.at-limit {
+  border-color: var(--danger);
+  background: var(--danger-bg);
+}
+
+.limit-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.limit-label {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.limit-counter.near-limit .limit-label {
+  color: var(--warning);
+}
+
+.limit-counter.at-limit .limit-label {
+  color: var(--danger);
+}
+
+.limit-value {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.limit-bar {
+  height: 6px;
+  background: var(--bg-tertiary);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+}
+
+.limit-bar-fill {
+  height: 100%;
+  background: var(--primary);
+  border-radius: var(--radius-full);
+  transition: width 0.3s ease;
+}
+
+.limit-counter.near-limit .limit-bar-fill {
+  background: var(--warning);
+}
+
+.limit-counter.at-limit .limit-bar-fill {
+  background: var(--danger);
+}
+
+/* ========================================
+   ANIMATIONS
+   ======================================== */
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+/* ========================================
+   RESPONSIVE
+   ======================================== */
+@media (max-width: 480px) {
+  .subscription-banner {
+    flex-direction: column;
+    text-align: center;
+    gap: 8px;
+  }
+
+  .subscription-card-header {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .subscription-card .plan-price {
+    text-align: left;
+  }
+
+  .subscription-card-actions {
+    flex-direction: column;
+  }
+
+  .subscription-card .btn-upgrade,
+  .subscription-card .btn-manage {
+    width: 100%;
+    justify-content: center;
+  }
+}

@@ -1,0 +1,70 @@
+import axios from 'axios';
+
+const api = axios.create({
+  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:3000/api',
+  headers: {
+    'Content-Type': 'application/json'
+  },
+  timeout: 15000, // 15 secondes timeout
+});
+
+// Add token to requests
+api.interceptors.request.use(
+  (config) => {
+    const token = localStorage.getItem('token');
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+  },
+  (error) => {
+    return Promise.reject(error);
+  }
+);
+
+// Handle response errors
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    // Gestion du timeout
+    if (error.code === 'ECONNABORTED') {
+      error.message = 'La requête a pris trop de temps. Veuillez réessayer.';
+    }
+    
+    // Gestion des erreurs réseau
+    if (!error.response) {
+      error.message = 'Erreur de connexion. Vérifiez votre connexion internet.';
+    }
+    
+    // Gestion des erreurs 401 (non autorisé)
+    if (error.response?.status === 401) {
+      // Éviter la redirection en boucle
+      const isAuthRoute = window.location.pathname.includes('/login') || 
+                          window.location.pathname.includes('/register');
+      
+      if (!isAuthRoute) {
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        window.location.href = '/login';
+      }
+    }
+
+    // Gestion de l'erreur 403 - Période d'essai expirée
+    if (error.response?.status === 403 && error.response?.data?.code === 'TRIAL_EXPIRED') {
+      // Émettre un événement personnalisé pour que le SubscriptionContext puisse le capter
+      window.dispatchEvent(new CustomEvent('trialExpired', {
+        detail: error.response.data.data
+      }));
+      // Ne pas rediriger, le modal s'en charge
+    }
+    
+    // Gestion des erreurs 500 (serveur)
+    if (error.response?.status >= 500) {
+      error.message = 'Erreur serveur. Veuillez réessayer plus tard.';
+    }
+    
+    return Promise.reject(error);
+  }
+);
+
+export default api;

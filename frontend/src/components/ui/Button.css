@@ -1,0 +1,133 @@
+/* ========================================
+   UI BUTTON COMPONENT
+   ======================================== */
+
+.ui-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: inherit;
+  font-weight: 600;
+  border: none;
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+  transition: all var(--transition-normal);
+  position: relative;
+  overflow: hidden;
+  text-decoration: none;
+}
+
+.ui-button:active {
+  transform: scale(0.98);
+}
+
+/* ========================================
+   VARIANTS
+   ======================================== */
+
+/* Primary */
+.ui-button--primary {
+  background: var(--gradient-primary);
+  color: var(--text-on-primary);
+  box-shadow: var(--shadow-primary);
+}
+
+.ui-button--primary:hover {
+  background: var(--gradient-primary-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 40px rgba(99, 102, 241, 0.4);
+}
+
+/* Secondary */
+.ui-button--secondary {
+  background: transparent;
+  color: var(--primary);
+  border: 2px solid var(--primary);
+}
+
+.ui-button--secondary:hover {
+  background: var(--primary);
+  color: var(--text-on-primary);
+}
+
+/* Ghost */
+.ui-button--ghost {
+  background: transparent;
+  color: var(--text-primary);
+}
+
+.ui-button--ghost:hover {
+  background: var(--bg-hover);
+}
+
+/* Danger */
+.ui-button--danger {
+  background: var(--gradient-danger);
+  color: var(--text-on-primary);
+  box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
+}
+
+.ui-button--danger:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(239, 68, 68, 0.4);
+}
+
+/* Success */
+.ui-button--success {
+  background: var(--gradient-success);
+  color: var(--text-on-primary);
+  box-shadow: 0 4px 15px rgba(34, 197, 94, 0.3);
+}
+
+.ui-button--success:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(34, 197, 94, 0.4);
+}
+
+/* ========================================
+   SIZES
+   ======================================== */
+.ui-button--small {
+  padding: 8px 16px;
+  font-size: var(--font-sm);
+}
+
+.ui-button--medium {
+  padding: 12px 24px;
+  font-size: var(--font-base);
+}
+
+.ui-button--large {
+  padding: 16px 32px;
+  font-size: var(--font-lg);
+}
+
+/* ========================================
+   MODIFIERS
+   ======================================== */
+.ui-button--full-width {
+  width: 100%;
+}
+
+.ui-button--loading {
+  pointer-events: none;
+  opacity: 0.8;
+}
+
+.ui-button__spinner {
+  display: flex;
+  align-items: center;
+}
+
+.ui-button--disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.ui-button__icon {
+  display: flex;
+  align-items: center;
+  font-size: 1em;
+}

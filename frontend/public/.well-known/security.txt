@@ -1,0 +1,11 @@
+# Security Policy for BudgetPro
+# https://securitytxt.org/
+
+Contact: mailto:security@budgetpro.fr
+Expires: 2027-02-05T00:00:00.000Z
+Preferred-Languages: fr, en
+Canonical: https://budgetpro.fr/.well-known/security.txt
+Policy: https://budgetpro.fr/security-policy
+
+# If you discover a security vulnerability, please report it to the contact above.
+# We appreciate responsible disclosure and will acknowledge your contribution.

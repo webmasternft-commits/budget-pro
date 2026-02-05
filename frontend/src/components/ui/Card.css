@@ -1,0 +1,107 @@
+/* ========================================
+   UI CARD COMPONENT
+   ======================================== */
+
+.ui-card {
+  background: var(--bg-card);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-md);
+  transition: all var(--transition-normal);
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+}
+
+/* ========================================
+   PADDING VARIANTS
+   ======================================== */
+.ui-card--padding-none {
+  padding: 0;
+}
+
+.ui-card--padding-small {
+  padding: 16px;
+}
+
+.ui-card--padding-medium {
+  padding: 24px;
+}
+
+.ui-card--padding-large {
+  padding: 32px;
+}
+
+/* ========================================
+   STYLE VARIANTS
+   ======================================== */
+.ui-card--default {
+  /* Default styles already applied */
+}
+
+.ui-card--elevated {
+  box-shadow: var(--shadow-xl);
+  border: none;
+}
+
+.ui-card--outlined {
+  box-shadow: none;
+  border: 2px solid var(--border-color);
+}
+
+.ui-card--gradient {
+  background: var(--gradient-primary);
+  color: var(--text-on-primary);
+  border: none;
+}
+
+.ui-card--gradient .ui-card__header,
+.ui-card--gradient .ui-card__footer {
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.ui-card--glass {
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+:root.dark .ui-card--glass,
+[data-theme="dark"] .ui-card--glass {
+  background: rgba(30, 41, 59, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* ========================================
+   MODIFIERS
+   ======================================== */
+.ui-card--hover:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-xl);
+}
+
+.ui-card--clickable {
+  cursor: pointer;
+}
+
+.ui-card--clickable:active {
+  transform: scale(0.99);
+}
+
+/* ========================================
+   CARD SECTIONS
+   ======================================== */
+.ui-card__header {
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border-color);
+  margin-bottom: 16px;
+}
+
+.ui-card__body {
+  flex: 1;
+}
+
+.ui-card__footer {
+  padding-top: 16px;
+  border-top: 1px solid var(--border-color);
+  margin-top: 16px;
+}
