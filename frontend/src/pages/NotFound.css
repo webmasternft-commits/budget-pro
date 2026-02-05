@@ -8,6 +8,10 @@
   overflow: hidden;
 }
 
+.not-found-page.dark {
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+}
+
 .not-found-container {
   width: 100%;
   max-width: 800px;
@@ -61,6 +65,20 @@
   right: 10%;
   color: #ec4899;
   animation-delay: 4.5s;
+}
+
+.float-element.calculator {
+  top: 40%;
+  left: 5%;
+  color: #3b82f6;
+  animation-delay: 2s;
+}
+
+.float-element.receipt {
+  top: 50%;
+  right: 5%;
+  color: #14b8a6;
+  animation-delay: 5s;
 }
 
 @keyframes float {
@@ -188,49 +206,91 @@
   box-shadow: 0 8px 25px rgba(139, 92, 246, 0.3);
 }
 
-/* Tips section */
-.not-found-tips {
-  background: white;
-  border-radius: 16px;
-  padding: 1.5rem 2rem;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-  text-align: left;
-  max-width: 400px;
-  margin: 0 auto;
+/* Search/Quick Links section */
+.not-found-search {
+  margin-bottom: 2rem;
 }
 
-.not-found-tips p {
+.search-label {
+  font-size: 0.9rem;
+  color: #64748b;
+  margin-bottom: 1rem;
+}
+
+.not-found-page.dark .search-label {
+  color: #94a3b8;
+}
+
+.quick-links {
   display: flex;
+  gap: 0.75rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.quick-link {
+  display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  font-weight: 600;
-  color: #1e293b;
-  margin-bottom: 0.75rem;
+  padding: 0.6rem 1.2rem;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 50px;
+  color: #475569;
+  font-size: 0.85rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: all 0.2s ease;
 }
 
-.not-found-tips p i {
-  color: #f59e0b;
+.not-found-page.dark .quick-link {
+  background: #334155;
+  border-color: #475569;
+  color: #e2e8f0;
 }
 
-.not-found-tips ul {
-  list-style: none;
-  padding: 0;
-  margin: 0;
+.quick-link:hover {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border-color: transparent;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
 }
 
-.not-found-tips li {
-  padding: 0.5rem 0;
-  padding-left: 1.5rem;
-  position: relative;
+.quick-link i {
+  font-size: 0.8rem;
+}
+
+/* Go back button */
+.btn-go-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.5rem;
+  background: transparent;
+  border: none;
   color: #64748b;
-  font-size: 0.95rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
 }
 
-.not-found-tips li::before {
-  content: '→';
-  position: absolute;
-  left: 0;
-  color: var(--primary);
+.not-found-page.dark .btn-go-back {
+  color: #94a3b8;
+}
+
+.btn-go-back:hover {
+  color: #667eea;
+  transform: translateX(-4px);
+}
+
+.btn-go-back i {
+  transition: transform 0.2s ease;
+}
+
+.btn-go-back:hover i {
+  transform: translateX(-4px);
 }
 
 /* Wave decoration */
@@ -315,35 +375,53 @@
   }
 }
 
-/* Dark mode support */
+/* Dark mode support - class based */
+.not-found-page.dark .not-found-title {
+  color: #f1f5f9;
+}
+
+.not-found-page.dark .not-found-description {
+  color: #94a3b8;
+}
+
+.not-found-page.dark .btn-dashboard {
+  background: #334155;
+  border-color: #667eea;
+  color: #e2e8f0;
+}
+
+.not-found-page.dark .btn-dashboard:hover {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+}
+
+/* Also support prefers-color-scheme for users without JS */
 @media (prefers-color-scheme: dark) {
-  .not-found-page {
+  .not-found-page:not(.dark) {
     background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
   }
 
-  .not-found-title {
+  .not-found-page:not(.dark) .not-found-title {
     color: #f1f5f9;
   }
 
-  .not-found-description {
+  .not-found-page:not(.dark) .not-found-description {
     color: #94a3b8;
   }
 
-  .not-found-tips {
-    background: #1e293b;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+  .not-found-page:not(.dark) .btn-dashboard {
+    background: #334155;
+    border-color: #667eea;
   }
 
-  .not-found-tips p {
-    color: #f1f5f9;
+  .not-found-page:not(.dark) .quick-link {
+    background: #334155;
+    border-color: #475569;
+    color: #e2e8f0;
   }
 
-  .not-found-tips li {
+  .not-found-page:not(.dark) .search-label,
+  .not-found-page:not(.dark) .btn-go-back {
     color: #94a3b8;
-  }
-
-  .btn-dashboard {
-    background: #1e293b;
-    border-color: var(--primary);
   }
 }
