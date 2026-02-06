@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import StaticHeader from '../components/StaticHeader';
+import { useTheme } from '../context/ThemeContext';
 import './StaticPages.css';
 import './ResourcePages.css';
 import './BlogArticle.css';
@@ -1045,19 +1046,92 @@ const BlogArticle = () => {
   const navigate = useNavigate();
   const { isDark, toggleTheme } = useTheme();
   const [article, setArticle] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [relatedArticles, setRelatedArticles] = useState([]);
 
   useEffect(() => {
-    window.scrollTo(0, 0);
-    const foundArticle = blogArticles.find(a => a.slug === slug);
-    if (foundArticle) {
-      setArticle(foundArticle);
-      document.title = `${foundArticle.title} - BudgetPro Blog`;
-    } else {
-      navigate('/blog');
-    }
+    const loadArticle = async () => {
+      setLoading(true);
+      window.scrollTo(0, 0);
+      
+      try {
+        // D'abord essayer de charger depuis l'API
+        const { default: blogService } = await import('../services/blogService');
+        const response = await blogService.getPostBySlug(slug);
+        
+        if (response.success && response.data?.post) {
+          const post = response.data.post;
+          setArticle({
+            ...post,
+            date: formatArticleDate(post.publishedAt),
+            author: post.author || 'BudgetPro',
+            authorRole: post.authorRole || 'Équipe éditoriale',
+            authorBio: post.authorBio || 'Cet article a été rédigé par l\'équipe BudgetPro pour vous aider à mieux gérer vos finances.',
+            image: post.coverImage || post.image,
+            readTime: `${post.readTime || 5} min`
+          });
+          document.title = `${post.metaTitle || post.title} - BudgetPro Blog`;
+          
+          // Charger les articles liés depuis l'API
+          try {
+            const relatedResponse = await blogService.getPostsByCategory(post.category, { limit: 3 });
+            if (relatedResponse.success && relatedResponse.data?.posts) {
+              const related = relatedResponse.data.posts
+                .filter(p => p.id !== post.id)
+                .slice(0, 3)
+                .map(p => ({
+                  ...p,
+                  date: formatArticleDate(p.publishedAt),
+                  image: p.coverImage || p.image
+                }));
+              setRelatedArticles(related);
+            }
+          } catch (e) {
+            console.log('Erreur articles liés:', e);
+          }
+        } else {
+          throw new Error('Article non trouvé dans API');
+        }
+      } catch (apiError) {
+        // Fallback: chercher dans les articles statiques
+        console.log('Fallback vers articles statiques:', apiError.message);
+        const foundArticle = blogArticles.find(a => a.slug === slug);
+        if (foundArticle) {
+          setArticle(foundArticle);
+          document.title = `${foundArticle.title} - BudgetPro Blog`;
+          
+          // Articles liés statiques
+          const related = blogArticles
+            .filter(a => a.id !== foundArticle.id && a.category === foundArticle.category)
+            .slice(0, 3);
+          setRelatedArticles(related);
+        } else {
+          navigate('/blog');
+        }
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadArticle();
   }, [slug, navigate]);
 
-  if (!article) {
+  // Fonction pour formater la date
+  const formatArticleDate = (dateStr) => {
+    if (!dateStr) return '';
+    try {
+      const date = new Date(dateStr);
+      return date.toLocaleDateString('fr-FR', { 
+        day: 'numeric', 
+        month: 'long', 
+        year: 'numeric' 
+      });
+    } catch {
+      return dateStr;
+    }
+  };
+
+  if (loading || !article) {
     return (
       <div className="loading-screen">
         <div className="loader-spinner"></div>
@@ -1065,10 +1139,6 @@ const BlogArticle = () => {
       </div>
     );
   }
-
-  const relatedArticles = blogArticles
-    .filter(a => a.id !== article.id && a.category === article.category)
-    .slice(0, 3);
 
   return (
     <div className="static-page blog-article-page">
@@ -1100,11 +1170,13 @@ const BlogArticle = () => {
       </section>
 
       {/* Article Image */}
-      <section className="article-hero-image">
-        <div className="container">
-          <img src={article.image} alt={article.title} />
-        </div>
-      </section>
+      {article.image && (
+        <section className="article-hero-image">
+          <div className="container">
+            <img src={article.image} alt={article.title} />
+          </div>
+        </section>
+      )}
 
       {/* Article Content */}
       <section className="article-content">
@@ -1157,12 +1229,18 @@ const BlogArticle = () => {
             <h3>Articles similaires</h3>
             <div className="related-grid">
               {relatedArticles.map((related) => (
-                <Link to={`/blog/${related.slug}`} className="related-card" key={related.id}>
-                  <img src={related.image} alt={related.title} />
+                <Link to={`/blog/${related.slug}`} className="related-card" key={related.id || related.slug}>
+                  {related.image ? (
+                    <img src={related.image} alt={related.title} />
+                  ) : (
+                    <div className="placeholder-image">
+                      <i className="fas fa-file-alt"></i>
+                    </div>
+                  )}
                   <div className="related-content">
                     <span className="related-category">{related.category}</span>
                     <h4>{related.title}</h4>
-                    <span className="related-date">{related.date}</span>
+                    <span className="related-date">{related.date || formatArticleDate(related.publishedAt)}</span>
                   </div>
                 </Link>
               ))}

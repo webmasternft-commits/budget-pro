@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useTheme } from '../context/ThemeContext';
 import PricingCard from '../components/PricingCard';
 import { PRICING_DISPLAY, PRICING } from '../config/subscriptionConfig';
+import blogService from '../services/blogService';
 import './LandingPage.css';
 
 // Hook pour animation au scroll
@@ -38,9 +39,28 @@ const LandingPage = () => {
   const [faqOpen, setFaqOpen] = useState(null);
   const [isAnnual, setIsAnnual] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [blogPosts, setBlogPosts] = useState([]);
+  const [loadingBlog, setLoadingBlog] = useState(true);
   
   // Activer les animations au scroll
   useScrollAnimation();
+
+  // Charger les articles du blog
+  useEffect(() => {
+    const loadBlogPosts = async () => {
+      try {
+        const response = await blogService.getAllPosts({ limit: 3 });
+        if (response.success && response.data?.posts) {
+          setBlogPosts(response.data.posts);
+        }
+      } catch (error) {
+        console.log('Erreur chargement articles:', error);
+      } finally {
+        setLoadingBlog(false);
+      }
+    };
+    loadBlogPosts();
+  }, []);
 
   const toggleFaq = (index) => {
     setFaqOpen(faqOpen === index ? null : index);
@@ -216,7 +236,7 @@ const LandingPage = () => {
             <nav className="nav-menu">
               <a href="#features">Fonctionnalités</a>
               <a href="#pricing">Tarifs</a>
-              <a href="#testimonials">Témoignages</a>
+              <Link to="/blog">Blog</Link>
               <a href="#faq">FAQ</a>
             </nav>
             <div className="header-actions">
@@ -257,7 +277,7 @@ const LandingPage = () => {
           <nav className="mobile-nav-links">
             <a href="#features" onClick={closeMobileMenu}>Fonctionnalités</a>
             <a href="#pricing" onClick={closeMobileMenu}>Tarifs</a>
-            <a href="#testimonials" onClick={closeMobileMenu}>Témoignages</a>
+            <Link to="/blog" onClick={closeMobileMenu}>Blog</Link>
             <a href="#faq" onClick={closeMobileMenu}>FAQ</a>
           </nav>
           <div className="mobile-nav-actions">
@@ -461,6 +481,52 @@ const LandingPage = () => {
           </div>
         </div>
       </section>
+
+      {/* Blog/Tips Section */}
+      {blogPosts.length > 0 && (
+        <section id="blog" className="blog-section">
+          <div className="container">
+            <div className="section-header animate-on-scroll">
+              <span className="section-badge">
+                <i className="fas fa-lightbulb"></i> Astuces
+              </span>
+              <h2>Conseils pour mieux gérer votre argent</h2>
+              <p>Découvrez nos derniers articles pour optimiser vos finances</p>
+            </div>
+            <div className="blog-grid">
+              {blogPosts.map((post) => (
+                <Link to={`/blog/${post.slug}`} className="blog-card animate-on-scroll" key={post.id}>
+                  <div className="blog-card-image">
+                    {post.coverImage ? (
+                      <img src={post.coverImage} alt={post.title} loading="lazy" />
+                    ) : (
+                      <div className="blog-card-placeholder">
+                        <i className="fas fa-newspaper"></i>
+                      </div>
+                    )}
+                    <span className="blog-card-category">{post.category}</span>
+                  </div>
+                  <div className="blog-card-content">
+                    <h3>{post.title}</h3>
+                    <p>{post.excerpt}</p>
+                    <div className="blog-card-meta">
+                      <span><i className="fas fa-clock"></i> {post.readTime || 5} min</span>
+                      <span className="blog-card-link">
+                        Lire <i className="fas fa-arrow-right"></i>
+                      </span>
+                    </div>
+                  </div>
+                </Link>
+              ))}
+            </div>
+            <div className="blog-cta animate-on-scroll">
+              <Link to="/blog" className="btn-secondary btn-large">
+                <i className="fas fa-th-large"></i> Voir tous les articles
+              </Link>
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* FAQ Section */}
       <section id="faq" className="faq-section">

@@ -1,39 +1,101 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import StaticHeader from '../components/StaticHeader';
-import { blogArticles } from './BlogArticle';
+import { blogArticles as staticArticles } from './BlogArticle';
+import blogService from '../services/blogService';
 import './StaticPages.css';
-import './ResourcePages.css';
+import './Blog.css';
 
 const Blog = () => {
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [posts, setPosts] = useState([]);
+  const [featuredPost, setFeaturedPost] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [hasMore, setHasMore] = useState(true);
+  const [offset, setOffset] = useState(0);
+  const LIMIT = 12;
+
+  const categories = [
+    { id: 'all', name: 'Tous', icon: 'fa-th-large' },
+    { id: 'budget', name: 'Budget', icon: 'fa-wallet' },
+    { id: 'epargne', name: 'Épargne', icon: 'fa-piggy-bank' },
+    { id: 'astuces', name: 'Astuces', icon: 'fa-lightbulb' },
+    { id: 'investissement', name: 'Investissement', icon: 'fa-chart-line' },
+    { id: 'dettes', name: 'Dettes', icon: 'fa-credit-card' },
+    { id: 'revenus', name: 'Revenus', icon: 'fa-coins' },
+    { id: 'fiscalite', name: 'Fiscalité', icon: 'fa-file-invoice-dollar' },
+    { id: 'organisation', name: 'Organisation', icon: 'fa-tasks' }
+  ];
+
+  const loadPosts = useCallback(async (reset = false) => {
+    try {
+      if (reset) {
+        setLoading(true);
+        setOffset(0);
+      } else {
+        setLoadingMore(true);
+      }
+
+      const currentOffset = reset ? 0 : offset;
+      const params = {
+        limit: LIMIT,
+        offset: currentOffset,
+        ...(selectedCategory !== 'all' && { category: selectedCategory })
+      };
+
+      const response = await blogService.getAllPosts(params);
+      
+      if (response.success && response.data?.posts && response.data.posts.length > 0) {
+        const newPosts = response.data.posts;
+        
+        if (reset) {
+          const featured = newPosts.find(p => p.featured) || newPosts[0];
+          setFeaturedPost(featured);
+          setPosts(newPosts.filter(p => p.id !== featured.id));
+        } else {
+          setPosts(prev => [...prev, ...newPosts]);
+        }
+        
+        setHasMore(response.data.hasMore);
+        setOffset(currentOffset + newPosts.length);
+      } else {
+        // Fallback vers les articles statiques
+        const staticFeatured = staticArticles.find(a => a.featured) || staticArticles[0];
+        setFeaturedPost(staticFeatured);
+        setPosts(staticArticles.filter(a => a.id !== staticFeatured.id));
+        setHasMore(false);
+      }
+    } catch (error) {
+      console.error('Erreur chargement articles:', error);
+      const staticFeatured = staticArticles.find(a => a.featured) || staticArticles[0];
+      setFeaturedPost(staticFeatured);
+      setPosts(staticArticles.filter(a => a.id !== staticFeatured.id));
+      setHasMore(false);
+    } finally {
+      setLoading(false);
+      setLoadingMore(false);
+    }
+  }, [selectedCategory, offset]);
 
   useEffect(() => {
     window.scrollTo(0, 0);
     document.title = 'Blog - BudgetPro | Conseils Finance et Budget';
-  }, []);
+    loadPosts(true);
+  }, [selectedCategory]);
 
-  const categories = [
-    { id: 'all', name: 'Tous les articles', icon: 'fa-th-large' },
-    { id: 'budget', name: 'Budget', icon: 'fa-wallet' },
-    { id: 'epargne', name: 'Épargne', icon: 'fa-piggy-bank' },
-    { id: 'investissement', name: 'Investissement', icon: 'fa-chart-line' },
-    { id: 'conseils', name: 'Conseils', icon: 'fa-lightbulb' },
-    { id: 'actualites', name: 'Actualités', icon: 'fa-newspaper' }
-  ];
-
-  // Article à la une
-  const featuredPost = blogArticles.find(a => a.featured) || blogArticles[0];
-  
-  // Autres articles (sans le featured)
-  const posts = blogArticles.filter(a => a.id !== featuredPost.id);
+  const handleLoadMore = () => {
+    if (!loadingMore && hasMore) {
+      loadPosts(false);
+    }
+  };
 
   const filteredPosts = posts.filter(post => {
-    const matchesCategory = selectedCategory === 'all' || post.category === selectedCategory;
-    const matchesSearch = post.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                          post.excerpt.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesCategory && matchesSearch;
+    if (!searchQuery) return true;
+    const query = searchQuery.toLowerCase();
+    return post.title?.toLowerCase().includes(query) ||
+           post.excerpt?.toLowerCase().includes(query);
   });
 
   const getCategoryName = (categoryId) => {
@@ -41,23 +103,39 @@ const Blog = () => {
     return cat ? cat.name : categoryId;
   };
 
+  const formatDate = (dateStr) => {
+    if (!dateStr) return '';
+    try {
+      const date = new Date(dateStr);
+      return date.toLocaleDateString('fr-FR', { 
+        day: 'numeric', 
+        month: 'short', 
+        year: 'numeric' 
+      });
+    } catch {
+      return dateStr;
+    }
+  };
+
+  const getImage = (post) => post.coverImage || post.image;
+
   return (
-    <div className="static-page resource-page">
+    <div className="static-page blog-page">
       <StaticHeader />
 
-      {/* Hero */}
-      <section className="resource-hero">
+      {/* Hero Section */}
+      <section className="blog-hero">
         <div className="container">
-          <div className="resource-hero-content">
+          <div className="blog-hero-content">
             <span className="hero-badge">
-              <i className="fas fa-blog"></i> Blog
+              <i className="fas fa-blog"></i> Blog BudgetPro
             </span>
-            <h1>Conseils et actualités finance</h1>
+            <h1>Conseils et astuces finances</h1>
             <p>
-              Découvrez nos articles pour mieux gérer votre argent, épargner plus 
-              et atteindre vos objectifs financiers.
+              Des articles pratiques pour mieux gérer votre budget, 
+              épargner plus et atteindre vos objectifs financiers.
             </p>
-            <div className="search-bar">
+            <div className="blog-search">
               <i className="fas fa-search"></i>
               <input 
                 type="text" 
@@ -70,98 +148,141 @@ const Blog = () => {
         </div>
       </section>
 
-      {/* Featured Post */}
-      <section className="featured-post-section">
+      {/* Featured Article */}
+      <section className="featured-section">
         <div className="container">
-          <Link to={`/blog/${featuredPost.slug}`} className="featured-post">
-            <div className="featured-image">
-              <img src={featuredPost.image} alt={featuredPost.title} />
-              <span className="featured-badge">À la une</span>
-            </div>
-            <div className="featured-content">
-              <span className="post-category">{getCategoryName(featuredPost.category)}</span>
-              <h2>{featuredPost.title}</h2>
-              <p>{featuredPost.excerpt}</p>
-              <div className="post-meta">
-                <div className="author-info">
-                  <div className="author-avatar">
-                    <i className="fas fa-user"></i>
+          {loading ? (
+            <div className="skeleton skeleton-featured"></div>
+          ) : featuredPost && (
+            <Link to={`/blog/${featuredPost.slug}`} className="featured-article">
+              <div className="featured-image">
+                {getImage(featuredPost) ? (
+                  <img src={getImage(featuredPost)} alt={featuredPost.title} />
+                ) : (
+                  <div className="placeholder-img">
+                    <i className="fas fa-newspaper"></i>
                   </div>
-                  <div>
-                    <span className="author-name">{featuredPost.author}</span>
-                    <span className="author-role">{featuredPost.authorRole}</span>
-                  </div>
-                </div>
-                <div className="post-stats">
-                  <span><i className="fas fa-calendar"></i> {featuredPost.date}</span>
-                  <span><i className="fas fa-clock"></i> {featuredPost.readTime}</span>
-                </div>
+                )}
+                <span className="featured-label">À la une</span>
               </div>
-              <span className="btn-primary">
-                <i className="fas fa-arrow-right"></i> Lire l'article
-              </span>
-            </div>
-          </Link>
+              <div className="featured-content">
+                <span className="featured-category">
+                  <i className={`fas ${categories.find(c => c.id === featuredPost.category)?.icon || 'fa-tag'}`}></i>
+                  {getCategoryName(featuredPost.category)}
+                </span>
+                <h2>{featuredPost.title}</h2>
+                <p>{featuredPost.excerpt}</p>
+                <div className="featured-meta">
+                  <div className="featured-author">
+                    <div className="featured-author-avatar">
+                      <i className="fas fa-feather-alt"></i>
+                    </div>
+                    <div className="featured-author-info">
+                      <span className="featured-author-name">{featuredPost.author || 'BudgetPro'}</span>
+                      <span className="featured-author-role">Équipe éditoriale</span>
+                    </div>
+                  </div>
+                  <div className="featured-stats">
+                    <span><i className="fas fa-calendar-alt"></i> {formatDate(featuredPost.publishedAt || featuredPost.date)}</span>
+                    <span><i className="fas fa-clock"></i> {featuredPost.readTime || 5} min</span>
+                  </div>
+                </div>
+                <span className="featured-cta">
+                  Lire l'article <i className="fas fa-arrow-right"></i>
+                </span>
+              </div>
+            </Link>
+          )}
         </div>
       </section>
 
-      {/* Categories */}
+      {/* Categories Filter */}
       <section className="categories-section">
         <div className="container">
-          <div className="categories-filter">
+          <div className="categories-wrapper">
             {categories.map((cat) => (
               <button
                 key={cat.id}
-                className={`category-btn ${selectedCategory === cat.id ? 'active' : ''}`}
+                className={`category-chip ${selectedCategory === cat.id ? 'active' : ''}`}
                 onClick={() => setSelectedCategory(cat.id)}
               >
                 <i className={`fas ${cat.icon}`}></i>
-                <span>{cat.name}</span>
+                {cat.name}
               </button>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Posts Grid */}
-      <section className="posts-section">
+      {/* Articles Grid */}
+      <section className="articles-section">
         <div className="container">
-          <div className="posts-grid">
-            {filteredPosts.map((post) => (
-              <Link to={`/blog/${post.slug}`} className="post-card" key={post.id}>
-                <div className="post-image">
-                  <img src={post.image} alt={post.title} />
-                </div>
-                <div className="post-content">
-                  <span className="post-category">{getCategoryName(post.category)}</span>
-                  <h3>{post.title}</h3>
-                  <p>{post.excerpt}</p>
-                  <div className="post-footer">
-                    <span className="post-author">
-                      <i className="fas fa-user"></i> {post.author}
-                    </span>
-                    <span className="post-date">
-                      <i className="fas fa-clock"></i> {post.readTime}
-                    </span>
-                  </div>
-                </div>
-              </Link>
-            ))}
-          </div>
-
-          {filteredPosts.length === 0 && (
-            <div className="no-results">
-              <i className="fas fa-search"></i>
-              <h3>Aucun article trouvé</h3>
-              <p>Essayez de modifier vos critères de recherche.</p>
+          {loading ? (
+            <div className="articles-grid">
+              {[1, 2, 3, 4, 5, 6].map((i) => (
+                <div className="skeleton skeleton-card" key={i}></div>
+              ))}
             </div>
-          )}
+          ) : (
+            <>
+              {filteredPosts.length > 0 ? (
+                <div className="articles-grid">
+                  {filteredPosts.map((post) => (
+                    <Link to={`/blog/${post.slug}`} className="article-card" key={post.id}>
+                      <div className="article-card-image">
+                        {getImage(post) ? (
+                          <img src={getImage(post)} alt={post.title} />
+                        ) : (
+                          <div className="placeholder-img">
+                            <i className="fas fa-file-alt"></i>
+                          </div>
+                        )}
+                        <span className="article-card-category">{getCategoryName(post.category)}</span>
+                      </div>
+                      <div className="article-card-body">
+                        <h3 className="article-card-title">{post.title}</h3>
+                        <p className="article-card-excerpt">{post.excerpt}</p>
+                        <div className="article-card-footer">
+                          <span className="article-card-author">
+                            <i className="fas fa-feather-alt"></i> {post.author || 'BudgetPro'}
+                          </span>
+                          <span className="article-card-read">
+                            <i className="fas fa-clock"></i> {post.readTime || 5} min
+                          </span>
+                        </div>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              ) : (
+                <div className="empty-state">
+                  <i className="fas fa-search"></i>
+                  <h3>Aucun article trouvé</h3>
+                  <p>Essayez de modifier vos critères de recherche ou de sélectionner une autre catégorie.</p>
+                </div>
+              )}
 
-          <div className="load-more">
-            <button className="btn-secondary btn-large">
-              <i className="fas fa-plus"></i> Charger plus d'articles
-            </button>
-          </div>
+              {hasMore && !searchQuery && filteredPosts.length > 0 && (
+                <div className="load-more-section">
+                  <button 
+                    className="load-more-btn"
+                    onClick={handleLoadMore}
+                    disabled={loadingMore}
+                  >
+                    {loadingMore ? (
+                      <>
+                        <i className="fas fa-spinner fa-spin"></i> Chargement...
+                      </>
+                    ) : (
+                      <>
+                        <i className="fas fa-plus"></i> Voir plus d'articles
+                      </>
+                    )}
+                  </button>
+                </div>
+              )}
+            </>
+          )}
         </div>
       </section>
 
@@ -169,14 +290,12 @@ const Blog = () => {
       <section className="newsletter-section">
         <div className="container">
           <div className="newsletter-card">
-            <div className="newsletter-content">
-              <i className="fas fa-envelope-open-text"></i>
-              <h3>Restez informé</h3>
-              <p>Recevez nos meilleurs conseils finance directement dans votre boîte mail.</p>
-            </div>
+            <i className="fas fa-envelope-open-text"></i>
+            <h3>Ne manquez aucun conseil</h3>
+            <p>Recevez nos meilleurs articles directement dans votre boîte mail.</p>
             <form className="newsletter-form" onSubmit={(e) => e.preventDefault()}>
-              <input type="email" placeholder="Votre adresse email" required />
-              <button type="submit" className="btn-primary">
+              <input type="email" placeholder="Votre email" required />
+              <button type="submit">
                 <i className="fas fa-paper-plane"></i> S'abonner
               </button>
             </form>
@@ -195,8 +314,7 @@ const Blog = () => {
             <div className="footer-links">
               <Link to="/blog">Blog</Link>
               <Link to="/guides">Guides</Link>
-              <Link to="/api">API</Link>
-              <Link to="/support">Support</Link>
+              <Link to="/about">À propos</Link>
               <Link to="/contact">Contact</Link>
             </div>
             <p className="footer-copyright">© 2026 BudgetPro. Tous droits réservés.</p>
