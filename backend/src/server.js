@@ -31,6 +31,23 @@ app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', message: 'BudgetPro API is running' });
 });
 
+// Test DB connection
+app.get('/api/test-db', async (req, res) => {
+  try {
+    const { PrismaClient } = await import('@prisma/client');
+    const testPrisma = new PrismaClient();
+    const count = await testPrisma.budget.count();
+    await testPrisma.$disconnect();
+    res.json({ success: true, budgetCount: count });
+  } catch (error) {
+    res.status(500).json({ 
+      success: false, 
+      error: error.message,
+      stack: error.stack 
+    });
+  }
+});
+
 app.get('/health', (req, res) => {
   res.json({ status: 'ok', message: 'BudgetPro API is running' });
 });
