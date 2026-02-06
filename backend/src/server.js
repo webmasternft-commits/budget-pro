@@ -57,8 +57,14 @@ app.use(cors({
       callback(null, true); // Permettre toutes les origines pour l'instant
     }
   },
-  credentials: true
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS', 'PATCH'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'Accept'],
+  exposedHeaders: ['Content-Range', 'X-Content-Range']
 }));
+
+// Handle preflight OPTIONS requests
+app.options('*', cors());
 
 // Stripe webhook needs raw body (before express.json())
 app.post('/api/stripe/webhook', express.raw({ type: 'application/json' }), handleWebhook);
