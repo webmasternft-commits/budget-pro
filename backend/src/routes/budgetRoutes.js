@@ -29,12 +29,14 @@ const checkBudgetLimit = async (req, res, next) => {
   try {
     const { month, year } = req.params;
     const yearInt = parseInt(year);
+    const portfolioId = req.query.portfolioId || req.body?.portfolioId || 'personal';
     
     // Vérifier si le budget existe déjà (mise à jour)
     const existingBudget = await prisma.budget.findUnique({
       where: {
-        userId_month_year: {
+        userId_portfolioId_month_year: {
           userId: req.userId,
+          portfolioId,
           month,
           year: yearInt
         }
