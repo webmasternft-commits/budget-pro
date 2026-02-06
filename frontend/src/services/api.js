@@ -1,11 +1,10 @@
 import axios from 'axios';
 
-// URL API en production
-const API_URL = import.meta.env.VITE_API_URL || 
-  (import.meta.env.PROD ? 'https://budgetpro-api.vercel.app/api' : 'http://localhost:3000/api');
+// URL API - toujours utiliser la production sauf si explicitement défini
+const API_URL = import.meta.env.VITE_API_URL || 'https://budgetpro-api.vercel.app/api';
 
 const api = axios.create({
-  baseURL: API_URL.trim(), // trim pour enlever les éventuels espaces/newlines
+  baseURL: API_URL.trim(),
   headers: {
     'Content-Type': 'application/json'
   },
