@@ -924,13 +924,21 @@
 }
 
 .blog-card {
-  background: var(--bg-secondary);
-  border-radius: var(--radius-xl);
+  background: #ffffff;
+  border-radius: 16px;
   overflow: hidden;
   text-decoration: none;
-  color: inherit;
-  transition: transform var(--transition-normal), box-shadow var(--transition-normal);
-  border: 1px solid var(--border-color);
+  color: #1a1a2e;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  border: 1px solid #e2e8f0;
+  display: flex;
+  flex-direction: column;
+}
+
+[data-theme="dark"] .blog-card {
+  background: #1e293b;
+  border-color: #334155;
+  color: #f8fafc;
 }
 
 .blog-card:hover {
@@ -941,7 +949,9 @@
 .blog-card-image {
   position: relative;
   height: 180px;
+  min-height: 180px;
   overflow: hidden;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
 }
 
 .blog-card-image img {
@@ -949,6 +959,7 @@
   height: 100%;
   object-fit: cover;
   transition: transform 0.4s ease;
+  display: block;
 }
 
 .blog-card:hover .blog-card-image img {
@@ -979,12 +990,13 @@
   left: 12px;
   padding: 6px 12px;
   background: rgba(255, 255, 255, 0.95);
-  color: var(--primary-color);
+  color: #667eea;
   font-size: 0.6875rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.5px;
   border-radius: 50px;
+  z-index: 2;
 }
 
 .blog-card-content {
@@ -994,7 +1006,7 @@
 .blog-card-content h3 {
   font-size: 1.0625rem;
   font-weight: 700;
-  color: var(--text-primary);
+  color: #1a1a2e;
   margin-bottom: 0.75rem;
   line-height: 1.4;
   display: -webkit-box;
@@ -1003,9 +1015,13 @@
   overflow: hidden;
 }
 
+[data-theme="dark"] .blog-card-content h3 {
+  color: #f8fafc;
+}
+
 .blog-card-content p {
   font-size: 0.9375rem;
-  color: var(--text-secondary);
+  color: #475569;
   line-height: 1.6;
   margin-bottom: 1rem;
   display: -webkit-box;
@@ -1014,20 +1030,32 @@
   overflow: hidden;
 }
 
+[data-theme="dark"] .blog-card-content p {
+  color: #cbd5e1;
+}
+
 .blog-card-meta {
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding-top: 1rem;
-  border-top: 1px solid var(--border-color);
+  border-top: 1px solid #e2e8f0;
+}
+
+[data-theme="dark"] .blog-card-meta {
+  border-color: #475569;
 }
 
 .blog-card-meta span {
   font-size: 0.8125rem;
-  color: var(--text-muted);
+  color: #64748b;
   display: flex;
   align-items: center;
   gap: 6px;
+}
+
+[data-theme="dark"] .blog-card-meta span {
+  color: #94a3b8;
 }
 
 .blog-card-link {
