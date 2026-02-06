@@ -164,7 +164,9 @@ const Dashboard = () => {
       setError(null);
       const response = await budgetService.getBudget(MONTHS[currentMonth], currentYear, activePortfolio);
       // response.data contient { success, data: { budget } }
-      setData(response.data.data.budget.data);
+      const budgetData = response.data.data.budget.data;
+      setData(budgetData);
+      lastSavedDataRef.current = JSON.stringify(budgetData); // Marquer comme sauvegardé
     } catch (err) {
       console.error('Erreur chargement budget:', err);
       // Message d'erreur plus précis
@@ -199,6 +201,7 @@ const Dashboard = () => {
   const saveTimeoutRef = useRef(null);
   const lastSaveAttemptRef = useRef(0);
   const errorCountRef = useRef(0);
+  const lastSavedDataRef = useRef(null); // Pour éviter les sauvegardes en boucle
 
   // Sauvegarder le budget
   const saveBudget = useCallback(async (budgetData) => {
@@ -367,14 +370,22 @@ const Dashboard = () => {
     // Ne pas sauvegarder au premier rendu
     if (isInitialMount.current) {
       isInitialMount.current = false;
+      lastSavedDataRef.current = JSON.stringify(data);
       return;
     }
 
     // Ne pas sauvegarder si en cours de sauvegarde ou en erreur
     if (data && !loading && saveStatus !== 'saving' && saveStatus !== 'error') {
+      // Comparer avec les dernières données sauvegardées pour éviter la boucle
+      const currentDataStr = JSON.stringify(data);
+      if (currentDataStr === lastSavedDataRef.current) {
+        return; // Données identiques, pas besoin de sauvegarder
+      }
+      
       const timer = setTimeout(() => {
+        lastSavedDataRef.current = currentDataStr;
         saveBudget(data);
-      }, 1500); // Augmenté à 1.5s pour plus de stabilité
+      }, 1500);
       return () => clearTimeout(timer);
     }
   }, [data, loading, saveBudget, saveStatus]);
