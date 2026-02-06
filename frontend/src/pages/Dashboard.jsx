@@ -167,7 +167,17 @@ const Dashboard = () => {
       setData(response.data.data.budget.data);
     } catch (err) {
       console.error('Erreur chargement budget:', err);
-      setError('Impossible de charger le budget. Veuillez réessayer.');
+      // Message d'erreur plus précis
+      const errorMsg = err.response?.data?.message || err.message || 'Erreur inconnue';
+      if (err.response?.status === 401) {
+        setError('Session expirée. Veuillez vous reconnecter.');
+      } else if (err.response?.status === 403) {
+        setError('Accès refusé. ' + errorMsg);
+      } else if (!err.response) {
+        setError('Erreur de connexion au serveur. Vérifiez votre connexion internet.');
+      } else {
+        setError(`Impossible de charger le budget: ${errorMsg}`);
+      }
     } finally {
       setLoading(false);
     }
