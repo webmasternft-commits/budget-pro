@@ -19,6 +19,22 @@
     {
       "path": "/api/blog/cron/generate?secret=${CRON_SECRET}",
       "schedule": "0 10 * * *"
+    },
+    {
+      "path": "/api/social/cron/publish-blog?secret=${CRON_SECRET}",
+      "schedule": "15 10 * * *"
+    },
+    {
+      "path": "/api/social/cron/publish?secret=${CRON_SECRET}",
+      "schedule": "0 9 * * *"
+    },
+    {
+      "path": "/api/social/cron/publish?secret=${CRON_SECRET}",
+      "schedule": "0 12 * * *"
+    },
+    {
+      "path": "/api/social/cron/publish?secret=${CRON_SECRET}",
+      "schedule": "0 18 * * *"
     }
   ]
 }
