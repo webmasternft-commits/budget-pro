@@ -16,10 +16,20 @@ const parseYear = (yearStr) => {
   return year;
 };
 
-// Get budget for specific month/year
+// Validation du portfolioId
+const validatePortfolioId = (portfolioId) => {
+  if (!portfolioId || typeof portfolioId !== 'string') {
+    return 'personal';
+  }
+  // Sanitize: only allow alphanumeric, underscore, dash
+  return portfolioId.replace(/[^a-zA-Z0-9_-]/g, '').substring(0, 50) || 'personal';
+};
+
+// Get budget for specific month/year (with optional portfolio)
 export const getBudget = async (req, res) => {
   try {
     const { month, year: yearStr } = req.params;
+    const portfolioId = validatePortfolioId(req.query.portfolioId || req.body?.portfolioId);
     const userId = req.userId;
     
     const year = parseYear(yearStr);
@@ -32,8 +42,9 @@ export const getBudget = async (req, res) => {
 
     let budget = await prisma.budget.findUnique({
       where: {
-        userId_month_year: {
+        userId_portfolioId_month_year: {
           userId,
+          portfolioId,
           month,
           year
         }
@@ -45,6 +56,7 @@ export const getBudget = async (req, res) => {
       budget = await prisma.budget.create({
         data: {
           userId,
+          portfolioId,
           month,
           year,
           data: {
@@ -71,11 +83,12 @@ export const getBudget = async (req, res) => {
   }
 };
 
-// Save/Update budget
+// Save/Update budget (with optional portfolio)
 export const saveBudget = async (req, res) => {
   try {
     const { month, year: yearStr } = req.params;
-    const { data } = req.body;
+    const { data, portfolioId: bodyPortfolioId } = req.body;
+    const portfolioId = validatePortfolioId(req.query.portfolioId || bodyPortfolioId);
     const userId = req.userId;
     
     const year = parseYear(yearStr);
@@ -88,8 +101,9 @@ export const saveBudget = async (req, res) => {
 
     const budget = await prisma.budget.upsert({
       where: {
-        userId_month_year: {
+        userId_portfolioId_month_year: {
           userId,
+          portfolioId,
           month,
           year
         }
@@ -99,6 +113,7 @@ export const saveBudget = async (req, res) => {
       },
       create: {
         userId,
+        portfolioId,
         month,
         year,
         data
@@ -120,13 +135,20 @@ export const saveBudget = async (req, res) => {
   }
 };
 
-// Get all budgets for user
+// Get all budgets for user (with optional portfolio filter)
 export const getAllBudgets = async (req, res) => {
   try {
     const userId = req.userId;
+    const portfolioId = req.query.portfolioId;
+    
+    // Build where clause
+    const whereClause = { userId };
+    if (portfolioId) {
+      whereClause.portfolioId = validatePortfolioId(portfolioId);
+    }
 
     const budgets = await prisma.budget.findMany({
-      where: { userId },
+      where: whereClause,
       orderBy: [
         { year: 'desc' }
       ]
@@ -152,10 +174,11 @@ export const getAllBudgets = async (req, res) => {
   }
 };
 
-// Delete budget
+// Delete budget (with optional portfolio)
 export const deleteBudget = async (req, res) => {
   try {
     const { month, year: yearStr } = req.params;
+    const portfolioId = validatePortfolioId(req.query.portfolioId || req.body?.portfolioId);
     const userId = req.userId;
     
     const year = parseYear(yearStr);
@@ -168,8 +191,9 @@ export const deleteBudget = async (req, res) => {
 
     await prisma.budget.delete({
       where: {
-        userId_month_year: {
+        userId_portfolioId_month_year: {
           userId,
+          portfolioId,
           month,
           year
         }

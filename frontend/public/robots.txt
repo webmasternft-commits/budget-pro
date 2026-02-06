@@ -368,6 +368,7 @@ Disallow: /
 # SITEMAPS
 # ============================================
 Sitemap: https://budgetpro.fr/sitemap.xml
+Sitemap: https://api.budgetpro.fr/api/blog/sitemap.xml
 Sitemap: https://budgetpro.fr/sitemap-pages.xml
 Sitemap: https://budgetpro.fr/sitemap-images.xml
 

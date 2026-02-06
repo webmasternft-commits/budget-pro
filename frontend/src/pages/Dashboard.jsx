@@ -35,10 +35,13 @@ import { TrialBanner, TrialExpiredModal } from '../components/TrialBanner';
 import jsPDF from 'jspdf';
 import 'jspdf-autotable';
 import './Dashboard.css';
+import './Statistics.css';
 import '../components/Sidebar.css';
 import '../components/ProFeatures.css';
 import '../components/EnterpriseFeatures.css';
 import '../components/TrialBanner.css';
+import BankImport from '../components/BankImport';
+import '../components/BankImport.css';
 
 // Lazy load des graphiques pour améliorer les performances initiales
 const DonutChart = lazy(() => 
@@ -83,6 +86,10 @@ const Dashboard = () => {
   const [allBudgets, setAllBudgets] = useState([]);
   const [activeSection, setActiveSection] = useState('budget');
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
+  const [activePortfolio, setActivePortfolio] = useState(() => {
+    return localStorage.getItem('budgetpro_active_portfolio') || 'personal';
+  });
   const exportMenuRef = useRef(null);
   const isInitialMount = useRef(true);
   
@@ -90,22 +97,19 @@ const Dashboard = () => {
   const hasPaidPlan = currentPlan === 'pro' || currentPlan === 'enterprise';
   const hasEnterprise = currentPlan === 'enterprise';
   
-  // Charger tous les budgets pour les fonctionnalités Pro/Enterprise
+  // Charger tous les budgets pour les statistiques et fonctionnalités Pro/Enterprise
   const loadAllBudgets = useCallback(async () => {
-    if (!hasPaidPlan) return;
     try {
-      const response = await budgetService.getAllBudgets();
-      setAllBudgets(response.data?.data?.budgets || []);
+      const response = await budgetService.getAllBudgets(activePortfolio);
+      setAllBudgets(response.data?.data?.budgets || response.data?.budgets || []);
     } catch (err) {
       console.error('Erreur chargement tous budgets:', err);
     }
-  }, [currentPlan]);
+  }, [activePortfolio]);
 
   useEffect(() => {
-    if (hasPaidPlan) {
-      loadAllBudgets();
-    }
-  }, [hasPaidPlan, loadAllBudgets]);
+    loadAllBudgets();
+  }, [loadAllBudgets]);
 
   // Handler pour ajouter une dépense rapide (Pro feature)
   const handleQuickAddExpense = useCallback((expense) => {
@@ -158,7 +162,7 @@ const Dashboard = () => {
     try {
       setLoading(true);
       setError(null);
-      const response = await budgetService.getBudget(MONTHS[currentMonth], currentYear);
+      const response = await budgetService.getBudget(MONTHS[currentMonth], currentYear, activePortfolio);
       // response.data contient { success, data: { budget } }
       setData(response.data.data.budget.data);
     } catch (err) {
@@ -167,11 +171,18 @@ const Dashboard = () => {
     } finally {
       setLoading(false);
     }
-  }, [currentMonth, currentYear]);
+  }, [currentMonth, currentYear, activePortfolio]);
 
   useEffect(() => {
     loadBudget();
   }, [loadBudget]);
+
+  // Gérer le changement de portefeuille
+  const handlePortfolioChange = useCallback((portfolioId) => {
+    setActivePortfolio(portfolioId);
+    localStorage.setItem('budgetpro_active_portfolio', portfolioId);
+    // Le rechargement se fait automatiquement via les dépendances de useEffect
+  }, []);
 
   // État pour le feedback de sauvegarde
   const [saveStatus, setSaveStatus] = useState('idle'); // idle, saving, saved, error
@@ -184,7 +195,7 @@ const Dashboard = () => {
     try {
       setSaving(true);
       setSaveStatus('saving');
-      await budgetService.saveBudget(MONTHS[currentMonth], currentYear, budgetData);
+      await budgetService.saveBudget(MONTHS[currentMonth], currentYear, budgetData, activePortfolio);
       setSaveStatus('saved');
       
       // Réinitialiser le status après 3 secondes
@@ -220,24 +231,104 @@ const Dashboard = () => {
     const prevYear = currentMonth === 0 ? currentYear - 1 : currentYear;
     
     try {
-      const response = await budgetService.getBudget(MONTHS[prevMonth], prevYear);
-      const prevData = response.data.data.budget.data;
+      const response = await budgetService.getBudget(MONTHS[prevMonth], prevYear, activePortfolio);
+      const budgetResponse = response.data?.data?.budget?.data || response.data?.budget?.data;
       
-      // Copier les données en réinitialisant les montants réels
+      if (!budgetResponse) {
+        toast.error(`Aucune donnée trouvée pour ${MONTHS[prevMonth]} ${prevYear}`);
+        return;
+      }
+      
+      const prevData = budgetResponse;
+      
+      // Vérifier que les données existent et ont du contenu
+      if (!prevData.revenus?.length && !prevData.depensesFixes?.length && 
+          !prevData.depensesVariables?.length && !prevData.epargne?.length) {
+        toast.error(`Le budget de ${MONTHS[prevMonth]} est vide`);
+        return;
+      }
+      
+      // Copier les données en gardant les montants prévus et en réinitialisant les réels à 0
       const copiedData = {
-        revenus: prevData.revenus.map(r => ({ ...r, reel: 0 })),
-        depensesFixes: prevData.depensesFixes.map(d => ({ ...d, reel: 0 })),
-        depensesVariables: prevData.depensesVariables.map(d => ({ ...d, reel: 0 })),
-        epargne: prevData.epargne.map(e => ({ ...e, reel: 0 }))
+        revenus: (prevData.revenus || []).map(r => ({ 
+          type: r.type || '', 
+          prevu: parseFloat(r.prevu) || 0, 
+          reel: 0 
+        })),
+        depensesFixes: (prevData.depensesFixes || []).map(d => ({ 
+          facture: d.facture || '', 
+          prevu: parseFloat(d.prevu) || 0, 
+          reel: 0 
+        })),
+        depensesVariables: (prevData.depensesVariables || []).map(d => ({ 
+          achat: d.achat || '', 
+          prevu: parseFloat(d.prevu) || 0, 
+          reel: 0 
+        })),
+        epargne: (prevData.epargne || []).map(e => ({ 
+          type: e.type || '', 
+          prevu: parseFloat(e.prevu) || 0, 
+          reel: 0 
+        }))
       };
       
       setData(copiedData);
-      toast.success(`Budget de ${MONTHS[prevMonth]} copié avec succès`);
+      toast.success(`Budget de ${MONTHS[prevMonth]} copié avec succès ! Les montants prévus ont été copiés.`);
     } catch (err) {
       console.error('Erreur copie budget:', err);
-      toast.error('Impossible de copier le budget précédent');
+      toast.error(`Impossible de copier le budget de ${MONTHS[prevMonth === 0 ? 11 : prevMonth - 1]}`);
     }
   }, [currentMonth, currentYear, toast]);
+
+  // Réinitialiser le mois à zéro
+  const resetCurrentMonth = useCallback(() => {
+    const emptyData = {
+      revenus: [{ type: 'Salaire', prevu: 0, reel: 0 }],
+      depensesFixes: [{ facture: 'Loyer', prevu: 0, reel: 0 }],
+      depensesVariables: [{ achat: 'Courses', prevu: 0, reel: 0 }],
+      epargne: [{ type: 'Épargne', prevu: 0, reel: 0 }]
+    };
+    
+    setData(emptyData);
+    toast.success(`Budget de ${MONTHS[currentMonth]} réinitialisé`);
+  }, [currentMonth, toast]);
+
+  // Gérer l'import des transactions bancaires
+  const handleBankImport = useCallback((importedData) => {
+    if (!data) return;
+    
+    // Fusionner les données importées avec les données existantes
+    const mergedData = { ...data };
+    
+    // Fusionner chaque catégorie
+    ['revenus', 'depensesFixes', 'depensesVariables', 'epargne'].forEach(category => {
+      if (importedData[category] && importedData[category].length > 0) {
+        const existingItems = [...(mergedData[category] || [])];
+        
+        importedData[category].forEach(importedItem => {
+          // Trouver si le type existe déjà
+          let keyField = 'type';
+          if (category === 'depensesFixes') keyField = 'facture';
+          if (category === 'depensesVariables') keyField = 'achat';
+          
+          const existingIdx = existingItems.findIndex(item => item[keyField] === importedItem[keyField]);
+          
+          if (existingIdx !== -1) {
+            // Ajouter au montant réel existant
+            existingItems[existingIdx].reel = (parseFloat(existingItems[existingIdx].reel) || 0) + (parseFloat(importedItem.reel) || 0);
+          } else {
+            // Ajouter comme nouvelle ligne
+            existingItems.push(importedItem);
+          }
+        });
+        
+        mergedData[category] = existingItems;
+      }
+    });
+    
+    setData(mergedData);
+    toast.success('Transactions importées avec succès !');
+  }, [data, toast]);
 
   // Auto-save après chaque modification (avec debounce)
   useEffect(() => {
@@ -258,9 +349,17 @@ const Dashboard = () => {
   const updateData = (section, index, field, value) => {
     const newData = { ...data };
     newData[section] = [...newData[section]];
+    
+    // Convertir en nombre si c'est un champ numérique (prevu ou reel)
+    let processedValue = value;
+    if (field === 'prevu' || field === 'reel') {
+      // Permettre la chaîne vide pour la saisie, sinon convertir en nombre
+      processedValue = value === '' ? 0 : parseFloat(value) || 0;
+    }
+    
     newData[section][index] = {
       ...newData[section][index],
-      [field]: value
+      [field]: processedValue
     };
     setData(newData);
   };
@@ -723,6 +822,98 @@ const Dashboard = () => {
     return { donut: donutData, bar: barData };
   }, [data]);
 
+  // Années disponibles pour les statistiques
+  const availableYears = useMemo(() => {
+    const years = [...new Set(allBudgets.map(b => b.year))];
+    if (years.length === 0) years.push(new Date().getFullYear());
+    return years.sort((a, b) => b - a);
+  }, [allBudgets]);
+
+  // Filtrer les budgets par année pour les statistiques
+  const yearBudgets = useMemo(() => {
+    return allBudgets.filter(b => b.year === selectedYear);
+  }, [allBudgets, selectedYear]);
+
+  // Statistiques annuelles
+  const annualStats = useMemo(() => {
+    if (yearBudgets.length === 0) {
+      return {
+        totalRevenus: 0,
+        totalDepenses: 0,
+        totalDepensesFixes: 0,
+        totalDepensesVariables: 0,
+        totalEpargne: 0,
+        moyenneRevenus: 0,
+        moyenneDepenses: 0,
+        tauxEpargne: 0,
+        monthlyData: MONTHS.map(month => ({ month: month.substring(0, 3), revenus: 0, depenses: 0, epargne: 0 }))
+      };
+    }
+
+    let totalRevenus = 0;
+    let totalDepensesFixes = 0;
+    let totalDepensesVariables = 0;
+    let totalEpargne = 0;
+
+    const monthlyData = MONTHS.map((month) => {
+      const budget = yearBudgets.find(b => b.month === month);
+      if (!budget || !budget.data) {
+        return { month: month.substring(0, 3), revenus: 0, depenses: 0, epargne: 0 };
+      }
+
+      const budgetData = budget.data;
+      const revenus = budgetData.revenus?.reduce((sum, r) => sum + parseFloat(r.reel || 0), 0) || 0;
+      const depFixes = budgetData.depensesFixes?.reduce((sum, d) => sum + parseFloat(d.reel || 0), 0) || 0;
+      const depVar = budgetData.depensesVariables?.reduce((sum, d) => sum + parseFloat(d.reel || 0), 0) || 0;
+      const epargne = budgetData.epargne?.reduce((sum, e) => sum + parseFloat(e.reel || 0), 0) || 0;
+
+      totalRevenus += revenus;
+      totalDepensesFixes += depFixes;
+      totalDepensesVariables += depVar;
+      totalEpargne += epargne;
+
+      return {
+        month: month.substring(0, 3),
+        revenus,
+        depenses: depFixes + depVar,
+        epargne
+      };
+    });
+
+    const totalDepenses = totalDepensesFixes + totalDepensesVariables;
+    const monthsWithData = yearBudgets.length;
+
+    return {
+      totalRevenus,
+      totalDepenses,
+      totalDepensesFixes,
+      totalDepensesVariables,
+      totalEpargne,
+      moyenneRevenus: monthsWithData > 0 ? totalRevenus / monthsWithData : 0,
+      moyenneDepenses: monthsWithData > 0 ? totalDepenses / monthsWithData : 0,
+      tauxEpargne: totalRevenus > 0 ? (totalEpargne / totalRevenus) * 100 : 0,
+      monthlyData
+    };
+  }, [yearBudgets]);
+
+  // Données pour le donut chart des statistiques annuelles
+  const statsDonutData = useMemo(() => {
+    return [
+      { label: 'Dép. Fixes', value: annualStats.totalDepensesFixes, color: '#ef4444' },
+      { label: 'Dép. Variables', value: annualStats.totalDepensesVariables, color: '#f59e0b' },
+      { label: 'Épargne', value: annualStats.totalEpargne, color: '#10b981' }
+    ].filter(d => d.value > 0);
+  }, [annualStats]);
+
+  // Données pour le bar chart mensuel des statistiques
+  const statsBarData = useMemo(() => {
+    return annualStats.monthlyData.map(m => ({
+      label: m.month,
+      prevu: m.revenus,
+      reel: m.depenses
+    }));
+  }, [annualStats]);
+
   // Affichage en cas d'erreur de chargement
   if (error && !data) {
     return (
@@ -810,6 +1001,7 @@ const Dashboard = () => {
             <h1 className="page-title">
               {activeSection === 'budget' && 'Mon Budget'}
               {activeSection === 'charts' && 'Graphiques'}
+              {activeSection === 'statistics' && 'Statistiques Annuelles'}
               {activeSection === 'pro-features' && 'Fonctionnalités Pro'}
               {activeSection === 'enterprise-features' && 'Espace Entreprise'}
             </h1>
@@ -1029,14 +1221,33 @@ const Dashboard = () => {
             </button>
           ))}
         </div>
-        <button 
-          className="btn-copy-budget" 
-          onClick={copyPreviousMonth}
-          title="Copier le budget du mois précédent"
-        >
-          <i className="fas fa-copy"></i>
-          Copier mois précédent
-        </button>
+        <div className="tabs-actions">
+          <button 
+            className="btn-copy-budget" 
+            onClick={copyPreviousMonth}
+            title="Copier le budget du mois précédent"
+          >
+            <i className="fas fa-copy"></i>
+            <span className="btn-text">Copier mois précédent</span>
+          </button>
+          <button 
+            className="btn-reset-budget" 
+            onClick={() => {
+              if (window.confirm(`Voulez-vous vraiment réinitialiser le budget de ${MONTHS[currentMonth]} ? Toutes les données seront effacées.`)) {
+                resetCurrentMonth();
+              }
+            }}
+            title="Réinitialiser le mois à zéro"
+          >
+            <i className="fas fa-undo"></i>
+            <span className="btn-text">Réinitialiser</span>
+          </button>
+          <BankImport 
+            onImport={handleBankImport}
+            currentMonth={MONTHS[currentMonth]}
+            currentYear={currentYear}
+          />
+        </div>
       </div>
 
       {/* Content */}
@@ -1071,26 +1282,43 @@ const Dashboard = () => {
             </h2>
           </div>
           <div className="recap-cards">
-            {Object.entries(recap).map(([key, value]) => (
-              <div className="recap-card" key={key}>
-                <div className="recap-label">
-                  {key === 'revenus' ? '💵 Revenus' :
-                   key === 'depensesFixes' ? '🏠 Dépenses Fixes' :
-                   key === 'depensesVariables' ? '🛒 Dépenses Variables' :
-                   '🏦 Épargne'}
-                </div>
-                <div className="recap-values">
-                  <div className="recap-amount prevu">
-                    <div className="recap-amount-label">Prévu</div>
-                    <div className="recap-amount-value">{value.prevu.toFixed(2)} €</div>
+            {Object.entries(recap).map(([key, value]) => {
+              const ecart = value.reel - value.prevu;
+              // Pour revenus, écart positif = bon (on a gagné plus que prévu)
+              // Pour dépenses, écart positif = mauvais (on a dépensé plus que prévu)
+              // Pour épargne, écart positif = bon (on a épargné plus que prévu)
+              const isPositiveGood = key === 'revenus' || key === 'epargne';
+              const ecartClass = ecart === 0 ? 'neutral' : 
+                               (isPositiveGood ? (ecart > 0 ? 'positive' : 'negative') : 
+                                                (ecart > 0 ? 'negative' : 'positive'));
+              
+              return (
+                <div className="recap-card" key={key}>
+                  <div className="recap-label">
+                    {key === 'revenus' ? '💵 Revenus' :
+                     key === 'depensesFixes' ? '🏠 Dépenses Fixes' :
+                     key === 'depensesVariables' ? '🛒 Dépenses Variables' :
+                     '🏦 Épargne'}
                   </div>
-                  <div className="recap-amount reel">
-                    <div className="recap-amount-label">Réel</div>
-                    <div className="recap-amount-value">{value.reel.toFixed(2)} €</div>
+                  <div className="recap-values">
+                    <div className="recap-amount prevu">
+                      <div className="recap-amount-label">Prévu</div>
+                      <div className="recap-amount-value">{value.prevu.toFixed(2)} €</div>
+                    </div>
+                    <div className="recap-amount reel">
+                      <div className="recap-amount-label">Réel</div>
+                      <div className="recap-amount-value">{value.reel.toFixed(2)} €</div>
+                    </div>
+                  </div>
+                  <div className={`recap-ecart ${ecartClass}`}>
+                    <span className="ecart-label">Écart</span>
+                    <span className="ecart-value">
+                      {ecart > 0 ? '+' : ''}{ecart.toFixed(2)} €
+                    </span>
                   </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
 
@@ -1152,7 +1380,7 @@ const Dashboard = () => {
                 ))}
                 <tr className="total-row">
                   <td><strong>TOTAL</strong></td>
-                  <td></td>
+                  <td><strong>{data?.revenus?.reduce((sum, r) => sum + parseFloat(r.prevu || 0), 0).toFixed(2)} €</strong></td>
                   <td><strong>{data?.revenus?.reduce((sum, r) => sum + parseFloat(r.reel || 0), 0).toFixed(2)} €</strong></td>
                   <td></td>
                 </tr>
@@ -1226,7 +1454,7 @@ const Dashboard = () => {
                 ))}
                 <tr className="total-row">
                   <td><strong>TOTAL</strong></td>
-                  <td></td>
+                  <td><strong>{data?.depensesFixes?.reduce((sum, d) => sum + parseFloat(d.prevu || 0), 0).toFixed(2)} €</strong></td>
                   <td><strong>{data?.depensesFixes?.reduce((sum, d) => sum + parseFloat(d.reel || 0), 0).toFixed(2)} €</strong></td>
                   <td></td>
                 </tr>
@@ -1300,7 +1528,7 @@ const Dashboard = () => {
                 ))}
                 <tr className="total-row">
                   <td><strong>TOTAL</strong></td>
-                  <td></td>
+                  <td><strong>{data?.depensesVariables?.reduce((sum, d) => sum + parseFloat(d.prevu || 0), 0).toFixed(2)} €</strong></td>
                   <td><strong>{data?.depensesVariables?.reduce((sum, d) => sum + parseFloat(d.reel || 0), 0).toFixed(2)} €</strong></td>
                   <td></td>
                 </tr>
@@ -1374,7 +1602,7 @@ const Dashboard = () => {
                 ))}
                 <tr className="total-row">
                   <td><strong>TOTAL</strong></td>
-                  <td></td>
+                  <td><strong>{data?.epargne?.reduce((sum, e) => sum + parseFloat(e.prevu || 0), 0).toFixed(2)} €</strong></td>
                   <td><strong>{data?.epargne?.reduce((sum, e) => sum + parseFloat(e.reel || 0), 0).toFixed(2)} €</strong></td>
                   <td></td>
                 </tr>
@@ -1454,7 +1682,11 @@ const Dashboard = () => {
             {showEnterpriseFeatures && (
               <div className="enterprise-features-grid">
                 {/* Multi-portefeuille */}
-                <MultiPortfolio budgetData={data} />
+                <MultiPortfolio 
+                  budgetData={data} 
+                  onSwitchPortfolio={handlePortfolioChange}
+                  activePortfolioId={activePortfolio}
+                />
                 
                 {/* Suivi CA */}
                 <RevenueTracker budgetData={data} allBudgets={allBudgets} />
@@ -1478,6 +1710,145 @@ const Dashboard = () => {
                 <AccountantShare />
               </div>
             )}
+          </div>
+        )}
+
+        {/* Statistics Section - visible uniquement en mode statistics */}
+        {activeSection === 'statistics' && (
+          <div className="statistics-section">
+            {/* Header avec sélecteur d'année */}
+            <div className="statistics-header-inline">
+              <div className="stats-header-left">
+                <h2>
+                  <i className="fas fa-chart-bar"></i>
+                  Analyse pour {selectedYear}
+                </h2>
+              </div>
+              <div className="stats-header-right">
+                <select 
+                  value={selectedYear} 
+                  onChange={(e) => setSelectedYear(parseInt(e.target.value))}
+                  className="year-select"
+                >
+                  {availableYears.map(year => (
+                    <option key={year} value={year}>{year}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            {/* Cards résumé */}
+            <div className="summary-cards">
+              <div className="summary-card revenus">
+                <div className="summary-icon">
+                  <i className="fas fa-wallet"></i>
+                </div>
+                <div className="summary-info">
+                  <span className="summary-label">Total Revenus</span>
+                  <span className="summary-value">{annualStats.totalRevenus.toFixed(2)} €</span>
+                  <span className="summary-detail">Moy. {annualStats.moyenneRevenus.toFixed(2)} €/mois</span>
+                </div>
+              </div>
+
+              <div className="summary-card depenses">
+                <div className="summary-icon">
+                  <i className="fas fa-credit-card"></i>
+                </div>
+                <div className="summary-info">
+                  <span className="summary-label">Total Dépenses</span>
+                  <span className="summary-value">{annualStats.totalDepenses.toFixed(2)} €</span>
+                  <span className="summary-detail">Moy. {annualStats.moyenneDepenses.toFixed(2)} €/mois</span>
+                </div>
+              </div>
+
+              <div className="summary-card epargne">
+                <div className="summary-icon">
+                  <i className="fas fa-piggy-bank"></i>
+                </div>
+                <div className="summary-info">
+                  <span className="summary-label">Total Épargne</span>
+                  <span className="summary-value">{annualStats.totalEpargne.toFixed(2)} €</span>
+                  <span className="summary-detail">Taux: {annualStats.tauxEpargne.toFixed(1)}%</span>
+                </div>
+              </div>
+
+              <div className="summary-card balance">
+                <div className="summary-icon">
+                  <i className="fas fa-balance-scale"></i>
+                </div>
+                <div className="summary-info">
+                  <span className="summary-label">Balance</span>
+                  <span className={`summary-value ${annualStats.totalRevenus - annualStats.totalDepenses - annualStats.totalEpargne >= 0 ? 'positive' : 'negative'}`}>
+                    {(annualStats.totalRevenus - annualStats.totalDepenses - annualStats.totalEpargne).toFixed(2)} €
+                  </span>
+                  <span className="summary-detail">Revenus - Dépenses - Épargne</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Graphiques */}
+            <div className="charts-row">
+              <div className="chart-section">
+                <h3>Répartition des Dépenses</h3>
+                {statsDonutData.length > 0 ? (
+                  <Suspense fallback={<ChartLoader />}>
+                    <DonutChart data={statsDonutData} size={250} />
+                  </Suspense>
+                ) : (
+                  <p className="no-data">Aucune donnée disponible</p>
+                )}
+              </div>
+
+              <div className="chart-section wide">
+                <h3>Évolution Mensuelle (Revenus vs Dépenses)</h3>
+                <Suspense fallback={<ChartLoader />}>
+                  <BarChart data={statsBarData} height={250} />
+                </Suspense>
+              </div>
+            </div>
+
+            {/* Tableau mensuel */}
+            <div className="monthly-table-section">
+              <h3>Détail Mensuel</h3>
+              <div className="table-container">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Mois</th>
+                      <th>Revenus</th>
+                      <th>Dépenses</th>
+                      <th>Épargne</th>
+                      <th>Balance</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {annualStats.monthlyData.map((m, index) => {
+                      const balance = m.revenus - m.depenses - m.epargne;
+                      return (
+                        <tr key={index}>
+                          <td><strong>{MONTHS[index]}</strong></td>
+                          <td className="revenus">{m.revenus.toFixed(2)} €</td>
+                          <td className="depenses">{m.depenses.toFixed(2)} €</td>
+                          <td className="epargne">{m.epargne.toFixed(2)} €</td>
+                          <td className={balance >= 0 ? 'positive' : 'negative'}>
+                            {balance.toFixed(2)} €
+                          </td>
+                        </tr>
+                      );
+                    })}
+                    <tr className="total-row">
+                      <td><strong>TOTAL</strong></td>
+                      <td className="revenus"><strong>{annualStats.totalRevenus.toFixed(2)} €</strong></td>
+                      <td className="depenses"><strong>{annualStats.totalDepenses.toFixed(2)} €</strong></td>
+                      <td className="epargne"><strong>{annualStats.totalEpargne.toFixed(2)} €</strong></td>
+                      <td className={(annualStats.totalRevenus - annualStats.totalDepenses - annualStats.totalEpargne) >= 0 ? 'positive' : 'negative'}>
+                        <strong>{(annualStats.totalRevenus - annualStats.totalDepenses - annualStats.totalEpargne).toFixed(2)} €</strong>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
           </div>
         )}
 
@@ -1512,8 +1883,8 @@ const Dashboard = () => {
             <span>Graphiques</span>
           </button>
           <button 
-            className="bottom-nav-item"
-            onClick={() => navigate('/statistics')}
+            className={`bottom-nav-item ${activeSection === 'statistics' ? 'active' : ''}`}
+            onClick={() => handleSectionChange('statistics')}
           >
             <i className="fas fa-chart-bar"></i>
             <span>Stats</span>

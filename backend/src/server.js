@@ -4,6 +4,7 @@ import dotenv from 'dotenv';
 import authRoutes from './routes/authRoutes.js';
 import budgetRoutes from './routes/budgetRoutes.js';
 import stripeRoutes from './routes/stripeRoutes.js';
+import blogRoutes from './routes/blogRoutes.js';
 import { handleWebhook } from './controllers/stripeController.js';
 
 dotenv.config();
@@ -35,6 +36,7 @@ app.use(express.json());
 app.use('/api/auth', authRoutes);
 app.use('/api/budgets', budgetRoutes);
 app.use('/api/stripe', stripeRoutes);
+app.use('/api/blog', blogRoutes);
 
 // Error handler
 app.use((err, req, res, next) => {

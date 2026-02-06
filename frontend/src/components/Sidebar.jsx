@@ -48,7 +48,6 @@ const Sidebar = ({
       icon: 'fa-chart-bar',
       label: 'Statistiques',
       description: 'Analyses annuelles',
-      link: '/statistics',
     },
   ];
 

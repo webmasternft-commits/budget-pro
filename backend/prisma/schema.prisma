@@ -28,17 +28,51 @@ model User {
 }
 
 model Budget {
-  id        String   @id @default(uuid())
-  userId    String
-  month     String
-  year      Int
-  data      Json
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id          String   @id @default(uuid())
+  userId      String
+  portfolioId String   @default("personal") // Identifiant du portefeuille (personal, professional, etc.)
+  month       String
+  year        Int
+  data        Json
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@unique([userId, month, year])
+  @@unique([userId, portfolioId, month, year])
   @@map("budgets")
+}
+
+model BankConnection {
+  id           String   @id @default(uuid())
+  userId       String
+  bankName     String
+  accountName  String
+  accountType  String   // checking, savings, credit
+  lastSync     DateTime?
+  status       String   @default("pending") // pending, connected, error
+  accessToken  String?  // Encrypted token for bank API
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  transactions BankTransaction[]
+
+  @@map("bank_connections")
+}
+
+model BankTransaction {
+  id               String         @id @default(uuid())
+  connectionId     String
+  externalId       String         // ID from bank
+  date             DateTime
+  description      String
+  amount           Float
+  category         String?
+  isExpense        Boolean
+  imported         Boolean        @default(false) // Si importé dans le budget
+  connection       BankConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+  createdAt        DateTime       @default(now())
+
+  @@unique([connectionId, externalId])
+  @@map("bank_transactions")
 }
 
 model Subscription {
@@ -57,4 +91,27 @@ model Subscription {
   user                 User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("subscriptions")
+}
+
+model BlogPost {
+  id            String   @id @default(uuid())
+  slug          String   @unique
+  title         String
+  excerpt       String   // Résumé court pour les listes
+  content       String   // Contenu complet en HTML
+  category      String   // epargne, budget, investissement, astuces, etc.
+  tags          String[] // Tags pour le filtrage
+  coverImage    String?  // URL de l'image de couverture
+  metaTitle     String?  // Titre SEO
+  metaDescription String? // Description SEO
+  readTime      Int      @default(5) // Temps de lecture en minutes
+  featured      Boolean  @default(false) // Article mis en avant
+  published     Boolean  @default(true)
+  publishedAt   DateTime @default(now())
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([category])
+  @@index([publishedAt])
+  @@map("blog_posts")
 }

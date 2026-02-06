@@ -540,8 +540,28 @@ body:has(.sidebar.collapsed) .dashboard-main {
 .stat-value {
   font-size: 32px;
   font-weight: 700;
-  color: var(--text-primary);
+  color: var(--text-primary, #0f172a);
   margin-bottom: 8px;
+}
+
+/* Mode sombre - forcer les couleurs de texte pour stat-cards */
+.dark .stat-value,
+[data-theme="dark"] .stat-value,
+:root.dark .stat-value {
+  color: #f8fafc !important;
+}
+
+.dark .stat-label,
+[data-theme="dark"] .stat-label,
+:root.dark .stat-label {
+  color: #cbd5e1 !important;
+}
+
+.dark .stat-card,
+[data-theme="dark"] .stat-card,
+:root.dark .stat-card {
+  background: #1e293b !important;
+  border-color: #334155 !important;
 }
 
 .stat-trend {
@@ -589,6 +609,12 @@ body:has(.sidebar.collapsed) .dashboard-main {
   padding-bottom: 4px;
 }
 
+.tabs-actions {
+  display: flex;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
 .btn-copy-budget {
   display: flex;
   align-items: center;
@@ -607,6 +633,28 @@ body:has(.sidebar.collapsed) .dashboard-main {
 
 .btn-copy-budget:hover {
   background: var(--primary);
+  border-style: solid;
+  color: white;
+}
+
+.btn-reset-budget {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 20px;
+  background: var(--bg-primary);
+  border: 2px dashed var(--danger);
+  border-radius: var(--radius-lg);
+  color: var(--danger);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--transition-normal);
+  white-space: nowrap;
+}
+
+.btn-reset-budget:hover {
+  background: var(--danger);
   border-style: solid;
   color: white;
 }
@@ -758,6 +806,37 @@ body:has(.sidebar.collapsed) .dashboard-main {
 
 .recap-amount.reel .recap-amount-value {
   color: var(--primary);
+}
+
+/* Écart prévu/réel */
+.recap-ecart {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border-color);
+  font-size: 13px;
+}
+
+.ecart-label {
+  color: var(--text-muted);
+}
+
+.ecart-value {
+  font-weight: 600;
+}
+
+.recap-ecart.positive .ecart-value {
+  color: #10b981;
+}
+
+.recap-ecart.negative .ecart-value {
+  color: #ef4444;
+}
+
+.recap-ecart.neutral .ecart-value {
+  color: var(--text-secondary);
 }
 
 /* ========================================
@@ -1069,11 +1148,23 @@ td input:focus {
     font-size: 13px;
   }
 
-  .btn-copy-budget {
+  .tabs-actions {
     width: 100%;
+    flex-direction: row;
+    gap: 8px;
+  }
+
+  .btn-copy-budget,
+  .btn-reset-budget {
+    flex: 1;
     justify-content: center;
-    padding: 10px 16px;
-    font-size: 12px;
+    padding: 10px 12px;
+    font-size: 11px;
+  }
+  
+  .btn-copy-budget .btn-text,
+  .btn-reset-budget .btn-text {
+    display: inline;
   }
 
   .recap-cards {
@@ -1214,13 +1305,24 @@ td input:focus {
     flex-shrink: 0;
   }
   
-  .btn-copy-budget {
-    font-size: 11px;
-    padding: 8px 12px;
+  .tabs-actions {
+    gap: 6px;
+  }
+
+  .btn-copy-budget,
+  .btn-reset-budget {
+    font-size: 10px;
+    padding: 8px 10px;
   }
   
-  .btn-copy-budget i {
+  .btn-copy-budget i,
+  .btn-reset-budget i {
     font-size: 12px;
+  }
+  
+  .btn-copy-budget .btn-text,
+  .btn-reset-budget .btn-text {
+    display: none;
   }
   
   /* Sections mobile */
@@ -1893,16 +1995,32 @@ td input:focus {
 /* Mobile - Small screens */
 @media (max-width: 768px) {
   .dashboard-layout {
+    display: block !important;
     flex-direction: column;
+    width: 100% !important;
+    max-width: 100vw !important;
+    overflow-x: hidden !important;
+  }
+  
+  .dashboard-main {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-left: 0 !important;
   }
   
   .dashboard-content {
     padding: 12px 10px;
     padding-bottom: 100px;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    overflow-x: hidden !important;
   }
   
   .mobile-header {
+    display: flex !important;
     padding: 10px 12px;
+    width: 100%;
+    box-sizing: border-box;
   }
   
   .mobile-header-title {
@@ -1916,30 +2034,71 @@ td input:focus {
   }
   
   .stats-grid {
+    display: grid !important;
     grid-template-columns: 1fr 1fr !important;
-    gap: 8px;
-    padding: 0 10px;
-    margin: 12px auto;
+    gap: 10px !important;
+    padding: 0 10px !important;
+    margin: 12px auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
   }
   
   .stat-card {
-    padding: 12px 10px;
+    display: flex !important;
+    flex-direction: column !important;
+    padding: 14px 12px !important;
+    background: var(--bg-primary) !important;
+    border-radius: 14px !important;
+    box-shadow: var(--shadow-md) !important;
+    min-height: 110px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  
+  .stat-header {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: flex-start !important;
+    margin-bottom: 10px !important;
   }
   
   .stat-value {
-    font-size: 18px;
+    font-size: 20px !important;
+    font-weight: 700 !important;
+    color: var(--text-primary) !important;
+    margin-bottom: 6px !important;
   }
   
   .stat-label {
-    font-size: 11px;
+    font-size: 12px !important;
+    color: var(--text-secondary) !important;
+    font-weight: 500 !important;
+  }
+  
+  .stat-icon {
+    width: 32px !important;
+    height: 32px !important;
+    font-size: 14px !important;
+  }
+  
+  .stat-trend {
+    font-size: 11px !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 4px !important;
   }
   
   .content {
     padding: 0 10px 80px;
+    width: 100%;
+    box-sizing: border-box;
   }
   
   .charts-section {
     padding: 0 10px;
+    width: 100%;
+    box-sizing: border-box;
   }
   
   .charts-grid {
@@ -1950,6 +2109,8 @@ td input:focus {
     padding: 0 10px;
     flex-direction: column;
     gap: 8px;
+    width: 100%;
+    box-sizing: border-box;
   }
   
   .tabs-scroll {
@@ -1961,6 +2122,8 @@ td input:focus {
   .section {
     padding: 14px;
     margin-bottom: 14px;
+    width: 100%;
+    box-sizing: border-box;
   }
   
   .section-title {
@@ -1975,6 +2138,8 @@ td input:focus {
   /* Budget progress */
   .budget-progress {
     padding: 14px;
+    width: 100%;
+    box-sizing: border-box;
   }
   
   .progress-label {
@@ -2000,31 +2165,63 @@ td input:focus {
   }
   
   .stats-grid {
-    gap: 6px;
-    padding: 0 6px;
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 8px !important;
+    padding: 0 8px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
   }
   
   .stat-card {
-    padding: 10px 8px;
+    display: flex !important;
+    flex-direction: column !important;
+    padding: 12px 10px !important;
+    background: var(--bg-primary) !important;
+    border-radius: 12px !important;
+    min-height: 100px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    overflow: visible !important;
+  }
+  
+  .stat-header {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: flex-start !important;
+    margin-bottom: 8px !important;
+    width: 100% !important;
   }
   
   .stat-value {
-    font-size: 15px;
-    word-break: break-all;
+    font-size: 16px !important;
+    font-weight: 700 !important;
+    color: var(--text-primary) !important;
+    word-break: break-word !important;
+    margin-bottom: 4px !important;
+    line-height: 1.2 !important;
   }
   
   .stat-label {
-    font-size: 10px;
+    font-size: 11px !important;
+    color: var(--text-secondary) !important;
+    font-weight: 500 !important;
+    line-height: 1.3 !important;
   }
   
   .stat-icon {
-    width: 26px;
-    height: 26px;
-    font-size: 11px;
+    width: 28px !important;
+    height: 28px !important;
+    font-size: 12px !important;
+    flex-shrink: 0 !important;
   }
   
   .stat-trend {
-    font-size: 9px;
+    font-size: 10px !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 4px !important;
   }
   
   .content {
@@ -2057,9 +2254,10 @@ td input:focus {
     font-size: 11px;
   }
   
-  .btn-copy-budget {
-    font-size: 10px;
-    padding: 8px 10px;
+  .btn-copy-budget,
+  .btn-reset-budget {
+    font-size: 9px;
+    padding: 6px 8px;
   }
   
   .charts-section {

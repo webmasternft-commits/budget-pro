@@ -348,15 +348,16 @@ export const PROFESSIONAL_STATUS_LABELS = {
   [PROFESSIONAL_STATUS.SARL]: 'SARL',
 };
 
-// Taux de cotisations URSSAF 2024 (approximatifs)
+// Taux de cotisations URSSAF 2025 (mis à jour)
 export const URSSAF_RATES = {
   [PROFESSIONAL_STATUS.MICRO_BIC]: {
-    vente: 0.128, // 12.8%
-    services: 0.22, // 22%
+    vente: 0.123, // 12.3% - Achat/revente de marchandises
+    services: 0.212, // 21.2% - Prestations de services artisanales/commerciales
   },
   [PROFESSIONAL_STATUS.MICRO_BNC]: {
-    default: 0.22, // 22%
-    cipav: 0.231, // 23.1% pour CIPAV
+    default: 0.232, // 23.2% - Professions libérales réglementées (BNC)
+    cipav: 0.232, // 23.2% pour CIPAV
+    nonReglementee: 0.245, // 24.5% - Professions libérales non réglementées (après 2018)
   },
 };
 

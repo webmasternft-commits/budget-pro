@@ -9,6 +9,76 @@
 }
 
 /* ========================================
+   STATISTICS SECTION (Integrated in Dashboard)
+   ======================================== */
+.statistics-section {
+  padding: 0;
+}
+
+.statistics-header-inline {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  padding: 20px 24px;
+  background: var(--bg-primary);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+}
+
+.stats-header-left h2 {
+  font-size: 20px;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+}
+
+.stats-header-left h2 i {
+  color: var(--primary);
+}
+
+.stats-header-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+@media (max-width: 768px) {
+  .statistics-header-inline {
+    flex-direction: column;
+    gap: 16px;
+    padding: 16px;
+  }
+  
+  .stats-header-left h2 {
+    font-size: 16px;
+  }
+  
+  .stats-header-right {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}
+
+@media (max-width: 480px) {
+  .statistics-header-inline {
+    padding: 12px;
+  }
+  
+  .stats-header-left h2 {
+    font-size: 14px;
+    gap: 8px;
+  }
+  
+  .stats-header-left h2 i {
+    font-size: 16px;
+  }
+}
+
+/* ========================================
    STATISTICS HEADER
    ======================================== */
 .statistics-header {

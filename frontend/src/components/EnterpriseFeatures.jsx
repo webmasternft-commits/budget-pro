@@ -9,7 +9,7 @@ import './EnterpriseFeatures.css';
 // ============================================
 // MULTI-PORTEFEUILLE (Séparation Perso/Pro)
 // ============================================
-export const MultiPortfolio = ({ budgetData, onSwitchPortfolio }) => {
+export const MultiPortfolio = ({ budgetData, onSwitchPortfolio, activePortfolioId }) => {
   const [portfolios, setPortfolios] = useState(() => {
     const saved = localStorage.getItem('budgetpro_portfolios');
     return saved ? JSON.parse(saved) : [
@@ -17,9 +17,8 @@ export const MultiPortfolio = ({ budgetData, onSwitchPortfolio }) => {
       { id: 'professional', name: 'Professionnel', icon: 'fa-briefcase', color: '#10b981' }
     ];
   });
-  const [activePortfolio, setActivePortfolio] = useState(() => {
-    return localStorage.getItem('budgetpro_active_portfolio') || 'personal';
-  });
+  // Utiliser activePortfolioId de props si fourni, sinon localStorage
+  const activePortfolio = activePortfolioId || localStorage.getItem('budgetpro_active_portfolio') || 'personal';
   const [showAddModal, setShowAddModal] = useState(false);
   const [newPortfolio, setNewPortfolio] = useState({ name: '', icon: 'fa-folder' });
 
@@ -27,28 +26,34 @@ export const MultiPortfolio = ({ budgetData, onSwitchPortfolio }) => {
     localStorage.setItem('budgetpro_portfolios', JSON.stringify(portfolios));
   }, [portfolios]);
 
-  useEffect(() => {
-    localStorage.setItem('budgetpro_active_portfolio', activePortfolio);
-    if (onSwitchPortfolio) onSwitchPortfolio(activePortfolio);
-  }, [activePortfolio, onSwitchPortfolio]);
+  const handleSwitchPortfolio = (portfolioId) => {
+    localStorage.setItem('budgetpro_active_portfolio', portfolioId);
+    if (onSwitchPortfolio) {
+      onSwitchPortfolio(portfolioId);
+    }
+  };
 
   const handleAddPortfolio = () => {
     if (!newPortfolio.name.trim()) return;
     const id = `portfolio_${Date.now()}`;
-    setPortfolios([...portfolios, { 
+    const newPortfolioData = { 
       id, 
       name: newPortfolio.name, 
       icon: newPortfolio.icon,
       color: '#8b5cf6'
-    }]);
+    };
+    setPortfolios([...portfolios, newPortfolioData]);
     setNewPortfolio({ name: '', icon: 'fa-folder' });
     setShowAddModal(false);
+    // Optionnel : basculer automatiquement vers le nouveau portefeuille
+    handleSwitchPortfolio(id);
   };
 
   const handleDeletePortfolio = (id) => {
     if (portfolios.length <= 1) return;
     if (activePortfolio === id) {
-      setActivePortfolio(portfolios.find(p => p.id !== id)?.id || 'personal');
+      const newActive = portfolios.find(p => p.id !== id)?.id || 'personal';
+      handleSwitchPortfolio(newActive);
     }
     setPortfolios(portfolios.filter(p => p.id !== id));
   };
@@ -65,7 +70,7 @@ export const MultiPortfolio = ({ budgetData, onSwitchPortfolio }) => {
       </div>
 
       <p className="enterprise-card-desc">
-        Séparez vos finances personnelles et professionnelles. Créez autant de portefeuilles que nécessaire.
+        Séparez vos finances personnelles et professionnelles. Chaque portefeuille a ses propres budgets.
       </p>
 
       <div className="portfolio-tabs">
@@ -73,7 +78,7 @@ export const MultiPortfolio = ({ budgetData, onSwitchPortfolio }) => {
           <div key={portfolio.id} className="portfolio-tab-wrapper">
             <button
               className={`portfolio-tab ${activePortfolio === portfolio.id ? 'active' : ''}`}
-              onClick={() => setActivePortfolio(portfolio.id)}
+              onClick={() => handleSwitchPortfolio(portfolio.id)}
               style={{ '--portfolio-color': portfolio.color }}
             >
               <i className={`fas ${portfolio.icon}`}></i>
@@ -95,7 +100,11 @@ export const MultiPortfolio = ({ budgetData, onSwitchPortfolio }) => {
       <div className="portfolio-summary">
         <p className="portfolio-active-label">
           <i className="fas fa-check-circle"></i>
-          Portefeuille actif : <strong>{portfolios.find(p => p.id === activePortfolio)?.name}</strong>
+          Portefeuille actif : <strong>{portfolios.find(p => p.id === activePortfolio)?.name || 'Personnel'}</strong>
+        </p>
+        <p className="portfolio-hint">
+          <i className="fas fa-info-circle"></i>
+          Les données du budget changent selon le portefeuille sélectionné.
         </p>
       </div>
 
