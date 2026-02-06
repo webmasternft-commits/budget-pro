@@ -187,16 +187,32 @@ const Dashboard = () => {
   // État pour le feedback de sauvegarde
   const [saveStatus, setSaveStatus] = useState('idle'); // idle, saving, saved, error
   const saveTimeoutRef = useRef(null);
+  const lastSaveAttemptRef = useRef(0);
+  const errorCountRef = useRef(0);
 
   // Sauvegarder le budget
   const saveBudget = useCallback(async (budgetData) => {
     if (!budgetData) return;
+    
+    // Protection contre les appels trop fréquents (minimum 2 secondes entre chaque)
+    const now = Date.now();
+    if (now - lastSaveAttemptRef.current < 2000) {
+      return;
+    }
+    lastSaveAttemptRef.current = now;
+    
+    // Si trop d'erreurs consécutives, attendre plus longtemps
+    if (errorCountRef.current >= 3) {
+      console.log('Trop d\'erreurs, pause de la sauvegarde auto');
+      return;
+    }
     
     try {
       setSaving(true);
       setSaveStatus('saving');
       await budgetService.saveBudget(MONTHS[currentMonth], currentYear, budgetData, activePortfolio);
       setSaveStatus('saved');
+      errorCountRef.current = 0; // Reset le compteur d'erreurs
       
       // Réinitialiser le status après 3 secondes
       if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
@@ -205,18 +221,24 @@ const Dashboard = () => {
       }, 3000);
     } catch (err) {
       console.error('Erreur sauvegarde:', err);
+      errorCountRef.current += 1;
       setSaveStatus('error');
-      toast.error('Erreur lors de la sauvegarde');
       
-      // Réinitialiser après 5 secondes
+      // Afficher le toast seulement à la première erreur
+      if (errorCountRef.current === 1) {
+        toast.error('Erreur lors de la sauvegarde');
+      }
+      
+      // Réinitialiser après 10 secondes et permettre de réessayer
       if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
       saveTimeoutRef.current = setTimeout(() => {
         setSaveStatus('idle');
-      }, 5000);
+        errorCountRef.current = 0; // Reset pour permettre de réessayer
+      }, 10000);
     } finally {
       setSaving(false);
     }
-  }, [currentMonth, currentYear, toast]);
+  }, [currentMonth, currentYear, toast, activePortfolio]);
 
   // Cleanup timeout on unmount
   useEffect(() => {
@@ -338,13 +360,14 @@ const Dashboard = () => {
       return;
     }
 
-    if (data && !loading) {
+    // Ne pas sauvegarder si en cours de sauvegarde ou en erreur
+    if (data && !loading && saveStatus !== 'saving' && saveStatus !== 'error') {
       const timer = setTimeout(() => {
         saveBudget(data);
-      }, 1000);
+      }, 1500); // Augmenté à 1.5s pour plus de stabilité
       return () => clearTimeout(timer);
     }
-  }, [data, loading, saveBudget]);
+  }, [data, loading, saveBudget, saveStatus]);
 
   const updateData = (section, index, field, value) => {
     const newData = { ...data };
