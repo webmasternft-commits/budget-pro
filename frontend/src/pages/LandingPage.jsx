@@ -522,7 +522,7 @@ const LandingPage = () => {
       {/* Blog/Tips Section */}
       <section id="blog" className="blog-section">
         <div className="container">
-          <div className="section-header animate-on-scroll">
+          <div className="section-header">
             <span className="section-badge">
               <i className="fas fa-lightbulb"></i> Astuces
             </span>
@@ -531,7 +531,7 @@ const LandingPage = () => {
           </div>
           <div className="blog-grid">
             {blogPosts.map((post) => (
-              <Link to={`/blog/${post.slug}`} className="blog-card animate-on-scroll" key={post.id}>
+              <Link to={`/blog/${post.slug}`} className="blog-card" key={post.id}>
                 <div className="blog-card-image">
                   {post.coverImage ? (
                     <img src={post.coverImage} alt={post.title} loading="lazy" />
@@ -555,7 +555,7 @@ const LandingPage = () => {
               </Link>
             ))}
           </div>
-          <div className="blog-cta animate-on-scroll">
+          <div className="blog-cta">
             <Link to="/blog" className="btn-secondary btn-large">
               <i className="fas fa-th-large"></i> Voir tous les articles
             </Link>
