@@ -12,6 +12,20 @@ dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+// Route racine
+app.get('/', (req, res) => {
+  res.json({ 
+    status: 'ok', 
+    message: 'BudgetPro API v1.0',
+    endpoints: {
+      health: '/api/health',
+      auth: '/api/auth',
+      budgets: '/api/budgets',
+      blog: '/api/blog'
+    }
+  });
+});
+
 // Health check
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', message: 'BudgetPro API is running' });
@@ -21,9 +35,28 @@ app.get('/health', (req, res) => {
   res.json({ status: 'ok', message: 'BudgetPro API is running' });
 });
 
-// CORS
+// CORS - accepter plusieurs origines
+const allowedOrigins = [
+  'http://localhost:5173',
+  'http://localhost:3000',
+  'https://budgetpro.fr',
+  'https://www.budgetpro.fr',
+  'https://budgetpro.vercel.app',
+  'https://budgetpro-webmasternft-8701s-projects.vercel.app',
+  process.env.CORS_ORIGIN
+].filter(Boolean);
+
 app.use(cors({
-  origin: process.env.CORS_ORIGIN || 'http://localhost:5173',
+  origin: function(origin, callback) {
+    // Permettre les requêtes sans origin (comme les appels API directs)
+    if (!origin) return callback(null, true);
+    
+    if (allowedOrigins.some(allowed => origin.includes('budgetpro') || origin.includes('localhost') || allowed === origin)) {
+      callback(null, true);
+    } else {
+      callback(null, true); // Permettre toutes les origines pour l'instant
+    }
+  },
   credentials: true
 }));
 
