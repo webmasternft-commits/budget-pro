@@ -34,12 +34,43 @@ const useScrollAnimation = () => {
   }, []);
 };
 
+// Articles statiques de fallback
+const staticBlogPosts = [
+  {
+    id: 'static-1',
+    slug: 'comment-epargner-500-euros-par-mois',
+    title: 'Comment épargner 500€ par mois même avec un petit salaire',
+    excerpt: 'Découvrez des astuces concrètes pour économiser jusqu\'à 500€ chaque mois, même avec un budget serré.',
+    category: 'epargne',
+    readTime: 8,
+    coverImage: 'https://images.unsplash.com/photo-1579621970563-ebec7560ff3e?w=800&h=450&fit=crop'
+  },
+  {
+    id: 'static-2',
+    slug: '15-achats-quotidien-a-eviter',
+    title: '15 achats du quotidien à éviter pour économiser',
+    excerpt: 'Ces petites dépenses qui semblent anodines mais qui plombent votre budget chaque mois.',
+    category: 'astuces',
+    readTime: 6,
+    coverImage: 'https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=800&h=450&fit=crop'
+  },
+  {
+    id: 'static-3',
+    slug: 'budget-methode-50-30-20',
+    title: 'La règle 50/30/20 : gérer son budget simplement',
+    excerpt: 'La méthode la plus simple et efficace pour organiser vos finances personnelles.',
+    category: 'budget',
+    readTime: 5,
+    coverImage: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=800&h=450&fit=crop'
+  }
+];
+
 const LandingPage = () => {
   const { isDark, toggleTheme } = useTheme();
   const [faqOpen, setFaqOpen] = useState(null);
   const [isAnnual, setIsAnnual] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [blogPosts, setBlogPosts] = useState([]);
+  const [blogPosts, setBlogPosts] = useState(staticBlogPosts);
   const [loadingBlog, setLoadingBlog] = useState(true);
   
   // Activer les animations au scroll
@@ -50,11 +81,17 @@ const LandingPage = () => {
     const loadBlogPosts = async () => {
       try {
         const response = await blogService.getAllPosts({ limit: 3 });
-        if (response.success && response.data?.posts) {
-          setBlogPosts(response.data.posts);
+        if (response.success && response.data?.posts && response.data.posts.length > 0) {
+          // Ajouter des images de fallback aux posts sans image
+          const postsWithImages = response.data.posts.map((post, index) => ({
+            ...post,
+            coverImage: post.coverImage || staticBlogPosts[index % staticBlogPosts.length]?.coverImage
+          }));
+          setBlogPosts(postsWithImages);
         }
       } catch (error) {
-        console.log('Erreur chargement articles:', error);
+        console.log('Utilisation des articles statiques');
+        // Garder les articles statiques par défaut
       } finally {
         setLoadingBlog(false);
       }
@@ -483,50 +520,48 @@ const LandingPage = () => {
       </section>
 
       {/* Blog/Tips Section */}
-      {blogPosts.length > 0 && (
-        <section id="blog" className="blog-section">
-          <div className="container">
-            <div className="section-header animate-on-scroll">
-              <span className="section-badge">
-                <i className="fas fa-lightbulb"></i> Astuces
-              </span>
-              <h2>Conseils pour mieux gérer votre argent</h2>
-              <p>Découvrez nos derniers articles pour optimiser vos finances</p>
-            </div>
-            <div className="blog-grid">
-              {blogPosts.map((post) => (
-                <Link to={`/blog/${post.slug}`} className="blog-card animate-on-scroll" key={post.id}>
-                  <div className="blog-card-image">
-                    {post.coverImage ? (
-                      <img src={post.coverImage} alt={post.title} loading="lazy" />
-                    ) : (
-                      <div className="blog-card-placeholder">
-                        <i className="fas fa-newspaper"></i>
-                      </div>
-                    )}
-                    <span className="blog-card-category">{post.category}</span>
-                  </div>
-                  <div className="blog-card-content">
-                    <h3>{post.title}</h3>
-                    <p>{post.excerpt}</p>
-                    <div className="blog-card-meta">
-                      <span><i className="fas fa-clock"></i> {post.readTime || 5} min</span>
-                      <span className="blog-card-link">
-                        Lire <i className="fas fa-arrow-right"></i>
-                      </span>
-                    </div>
-                  </div>
-                </Link>
-              ))}
-            </div>
-            <div className="blog-cta animate-on-scroll">
-              <Link to="/blog" className="btn-secondary btn-large">
-                <i className="fas fa-th-large"></i> Voir tous les articles
-              </Link>
-            </div>
+      <section id="blog" className="blog-section">
+        <div className="container">
+          <div className="section-header animate-on-scroll">
+            <span className="section-badge">
+              <i className="fas fa-lightbulb"></i> Astuces
+            </span>
+            <h2>Conseils pour mieux gérer votre argent</h2>
+            <p>Découvrez nos derniers articles pour optimiser vos finances</p>
           </div>
-        </section>
-      )}
+          <div className="blog-grid">
+            {blogPosts.map((post) => (
+              <Link to={`/blog/${post.slug}`} className="blog-card animate-on-scroll" key={post.id}>
+                <div className="blog-card-image">
+                  {post.coverImage ? (
+                    <img src={post.coverImage} alt={post.title} loading="lazy" />
+                  ) : (
+                    <div className="blog-card-placeholder">
+                      <i className="fas fa-newspaper"></i>
+                    </div>
+                  )}
+                  <span className="blog-card-category">{post.category}</span>
+                </div>
+                <div className="blog-card-content">
+                  <h3>{post.title}</h3>
+                  <p>{post.excerpt}</p>
+                  <div className="blog-card-meta">
+                    <span><i className="fas fa-clock"></i> {post.readTime || 5} min</span>
+                    <span className="blog-card-link">
+                      Lire <i className="fas fa-arrow-right"></i>
+                    </span>
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
+          <div className="blog-cta animate-on-scroll">
+            <Link to="/blog" className="btn-secondary btn-large">
+              <i className="fas fa-th-large"></i> Voir tous les articles
+            </Link>
+          </div>
+        </div>
+      </section>
 
       {/* FAQ Section */}
       <section id="faq" className="faq-section">
