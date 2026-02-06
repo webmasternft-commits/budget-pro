@@ -1029,6 +1029,18 @@ const Dashboard = () => {
             <span>BudgetPro</span>
           </div>
           <div className="mobile-header-actions">
+            {hasEnterprise && (
+              <select 
+                value={activePortfolio} 
+                onChange={(e) => handlePortfolioChange(e.target.value)}
+                className="mobile-portfolio-select"
+              >
+                <option value="personal">💼 Perso</option>
+                <option value="professional">🏢 Pro</option>
+                <option value="investment">📈 Invest</option>
+                <option value="savings">🏦 Épargne</option>
+              </select>
+            )}
             <SubscriptionBadge />
           </div>
         </header>
@@ -1051,6 +1063,23 @@ const Dashboard = () => {
             </h1>
             <p className="page-subtitle">{MONTHS[currentMonth]} {currentYear}</p>
           </div>
+          
+          {/* Sélecteur de portefeuille pour Enterprise - toujours visible dans la topbar */}
+          {hasEnterprise && (
+            <div className="portfolio-quick-selector">
+              <i className="fas fa-briefcase"></i>
+              <select 
+                value={activePortfolio} 
+                onChange={(e) => handlePortfolioChange(e.target.value)}
+                className="portfolio-select"
+              >
+                <option value="personal">💼 Personnel</option>
+                <option value="professional">🏢 Professionnel</option>
+                <option value="investment">📈 Investissement</option>
+                <option value="savings">🏦 Épargne</option>
+              </select>
+            </div>
+          )}
           <div className="topbar-right">
             {canUpgrade && (
               <button 
@@ -1666,7 +1695,93 @@ const Dashboard = () => {
       )}
       {/* Fin section Budget */}
 
-        {/* Pro Features Section - visible en mode budget ou pro-features pour les Pro/Enterprise */}
+        {/* ENTERPRISE: Fonctionnalités Entreprise EN PREMIER pour les utilisateurs Enterprise */}
+        {hasEnterprise && (activeSection === 'budget' || activeSection === 'enterprise-features') && (
+          <div className="enterprise-features-section enterprise-priority">
+            <div className="enterprise-features-header" onClick={() => setShowEnterpriseFeatures(!showEnterpriseFeatures)}>
+              <h2>
+                <i className="fas fa-briefcase"></i>
+                Espace Entreprise
+              </h2>
+              <span className="enterprise-badge">PRIORITAIRE</span>
+              <button className="btn-toggle-enterprise">
+                <i className={`fas fa-chevron-${showEnterpriseFeatures ? 'up' : 'down'}`}></i>
+              </button>
+            </div>
+            
+            {showEnterpriseFeatures && (
+              <div className="enterprise-features-grid">
+                {/* Sélecteur de portefeuille mis en avant */}
+                <div className="portfolio-selector-card">
+                  <div className="portfolio-selector-header">
+                    <i className="fas fa-folder-open"></i>
+                    <h3>Portefeuille actif</h3>
+                  </div>
+                  <div className="portfolio-selector-options">
+                    <button 
+                      className={`portfolio-option ${activePortfolio === 'personal' ? 'active' : ''}`}
+                      onClick={() => handlePortfolioChange('personal')}
+                    >
+                      <i className="fas fa-user"></i>
+                      <span>Personnel</span>
+                    </button>
+                    <button 
+                      className={`portfolio-option ${activePortfolio === 'professional' ? 'active' : ''}`}
+                      onClick={() => handlePortfolioChange('professional')}
+                    >
+                      <i className="fas fa-building"></i>
+                      <span>Professionnel</span>
+                    </button>
+                    <button 
+                      className={`portfolio-option ${activePortfolio === 'investment' ? 'active' : ''}`}
+                      onClick={() => handlePortfolioChange('investment')}
+                    >
+                      <i className="fas fa-chart-line"></i>
+                      <span>Investissement</span>
+                    </button>
+                    <button 
+                      className={`portfolio-option ${activePortfolio === 'savings' ? 'active' : ''}`}
+                      onClick={() => handlePortfolioChange('savings')}
+                    >
+                      <i className="fas fa-piggy-bank"></i>
+                      <span>Épargne</span>
+                    </button>
+                  </div>
+                </div>
+
+                {/* Suivi CA - Important pour indépendants */}
+                <RevenueTracker budgetData={data} allBudgets={allBudgets} />
+                
+                {/* Calculateur charges - Important pour indépendants */}
+                <TaxCalculator />
+                
+                {/* Rappels fiscaux */}
+                <TaxReminders />
+                
+                {/* Gestion factures */}
+                <InvoiceTracker />
+                
+                {/* Notes de frais */}
+                <ExpenseReports />
+                
+                {/* Rapports financiers */}
+                <FinancialReports budgetData={data} allBudgets={allBudgets} />
+                
+                {/* Multi-portefeuille détaillé */}
+                <MultiPortfolio 
+                  budgetData={data} 
+                  onSwitchPortfolio={handlePortfolioChange}
+                  activePortfolioId={activePortfolio}
+                />
+                
+                {/* Partage comptable */}
+                <AccountantShare />
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* PRO Features Section - visible pour Pro et Enterprise (après Enterprise pour Enterprise) */}
         {hasPaidPlan && (activeSection === 'budget' || activeSection === 'pro-features') && (
           <div className="pro-features-section">
             <div className="pro-features-header" onClick={() => setShowProFeatures(!showProFeatures)}>
@@ -1690,68 +1805,20 @@ const Dashboard = () => {
                 {/* Objectifs d'épargne */}
                 <SavingsGoals budgetData={data} allBudgets={allBudgets} />
                 
-                {/* Catégories personnalisées */}
-                <CustomCategories budgetData={data} />
-                
-                {/* Calendrier des dépenses */}
-                <ExpenseCalendar budgetData={data} allBudgets={allBudgets} />
-                
-                {/* Gamification */}
-                <Gamification budgetData={data} allBudgets={allBudgets} />
-                
                 {/* Prévisions */}
                 <SmartPredictions budgetData={data} allBudgets={allBudgets} />
                 
                 {/* Conseils IA */}
                 <AIAdvice budgetData={data} allBudgets={allBudgets} />
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* Enterprise Features Section - visible en mode budget ou enterprise-features pour les Enterprise */}
-        {hasEnterprise && (activeSection === 'budget' || activeSection === 'enterprise-features') && (
-          <div className="enterprise-features-section">
-            <div className="enterprise-features-header" onClick={() => setShowEnterpriseFeatures(!showEnterpriseFeatures)}>
-              <h2>
-                <i className="fas fa-briefcase"></i>
-                Fonctionnalités Entreprise
-              </h2>
-              <span className="enterprise-badge">INDÉPENDANTS</span>
-              <button className="btn-toggle-enterprise">
-                <i className={`fas fa-chevron-${showEnterpriseFeatures ? 'up' : 'down'}`}></i>
-              </button>
-            </div>
-            
-            {showEnterpriseFeatures && (
-              <div className="enterprise-features-grid">
-                {/* Multi-portefeuille */}
-                <MultiPortfolio 
-                  budgetData={data} 
-                  onSwitchPortfolio={handlePortfolioChange}
-                  activePortfolioId={activePortfolio}
-                />
                 
-                {/* Suivi CA */}
-                <RevenueTracker budgetData={data} allBudgets={allBudgets} />
+                {/* Calendrier des dépenses */}
+                <ExpenseCalendar budgetData={data} allBudgets={allBudgets} />
                 
-                {/* Gestion factures */}
-                <InvoiceTracker />
+                {/* Catégories personnalisées */}
+                <CustomCategories budgetData={data} />
                 
-                {/* Calculateur charges */}
-                <TaxCalculator />
-                
-                {/* Rappels fiscaux */}
-                <TaxReminders />
-                
-                {/* Notes de frais */}
-                <ExpenseReports />
-                
-                {/* Rapports financiers */}
-                <FinancialReports budgetData={data} allBudgets={allBudgets} />
-                
-                {/* Partage comptable */}
-                <AccountantShare />
+                {/* Gamification */}
+                <Gamification budgetData={data} allBudgets={allBudgets} />
               </div>
             )}
           </div>

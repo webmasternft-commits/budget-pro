@@ -84,6 +84,23 @@ body:has(.sidebar.collapsed) .dashboard-main {
   gap: 8px;
 }
 
+.mobile-portfolio-select {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 8px;
+  cursor: pointer;
+  max-width: 90px;
+}
+
+.mobile-portfolio-select:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+
 /* Top Bar Desktop */
 .dashboard-topbar {
   display: flex;
@@ -111,6 +128,136 @@ body:has(.sidebar.collapsed) .dashboard-main {
   display: flex;
   align-items: center;
   gap: 12px;
+}
+
+/* Portfolio Quick Selector in Topbar */
+.portfolio-quick-selector {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--bg-secondary);
+  padding: 8px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--border-color);
+  margin-right: auto;
+  margin-left: 24px;
+}
+
+.portfolio-quick-selector i {
+  color: var(--primary);
+  font-size: 16px;
+}
+
+.portfolio-select {
+  background: transparent;
+  border: none;
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 4px 8px;
+  min-width: 150px;
+}
+
+.portfolio-select:focus {
+  outline: none;
+}
+
+.portfolio-select option {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  padding: 8px;
+}
+
+/* Portfolio Selector Card (in Enterprise section) */
+.portfolio-selector-card {
+  background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+  border-radius: 16px;
+  padding: 24px;
+  color: white;
+  grid-column: span 2;
+}
+
+.portfolio-selector-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.portfolio-selector-header i {
+  font-size: 24px;
+  opacity: 0.9;
+}
+
+.portfolio-selector-header h3 {
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.portfolio-selector-options {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.portfolio-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 12px;
+  background: rgba(255, 255, 255, 0.15);
+  border: 2px solid transparent;
+  border-radius: 12px;
+  color: white;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.portfolio-option:hover {
+  background: rgba(255, 255, 255, 0.25);
+  transform: translateY(-2px);
+}
+
+.portfolio-option.active {
+  background: white;
+  color: var(--primary);
+  border-color: white;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.portfolio-option i {
+  font-size: 24px;
+}
+
+.portfolio-option span {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Enterprise Priority Styling */
+.enterprise-features-section.enterprise-priority {
+  border: 2px solid var(--primary);
+  border-radius: 16px;
+  margin-bottom: 24px;
+}
+
+.enterprise-features-section.enterprise-priority .enterprise-features-header {
+  background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+  color: white;
+  border-radius: 14px 14px 0 0;
+  margin: -1px -1px 0 -1px;
+}
+
+.enterprise-features-section.enterprise-priority .enterprise-features-header h2 {
+  color: white;
+}
+
+.enterprise-features-section.enterprise-priority .enterprise-badge {
+  background: white;
+  color: var(--primary);
 }
 
 /* Dashboard Content */
@@ -1989,6 +2136,33 @@ td input:focus {
   .pro-features-grid,
   .enterprise-features-grid {
     grid-template-columns: 1fr;
+  }
+  
+  /* Portfolio selector responsive */
+  .portfolio-quick-selector {
+    display: none; /* Hidden in topbar on mobile */
+  }
+  
+  .portfolio-selector-card {
+    grid-column: span 1;
+    padding: 16px;
+  }
+  
+  .portfolio-selector-options {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  
+  .portfolio-option {
+    padding: 12px 8px;
+  }
+  
+  .portfolio-option i {
+    font-size: 20px;
+  }
+  
+  .portfolio-option span {
+    font-size: 11px;
   }
 }
 
