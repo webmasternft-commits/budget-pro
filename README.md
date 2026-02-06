@@ -126,34 +126,28 @@ budget-pro/
 
 ### Configuration Actuelle
 - **Frontend:** Vercel (budgetpro.fr)
-- **Backend:** Railway (api.budgetpro.fr)
+- **Backend:** Vercel (api.budgetpro.fr)
 - **Database:** Supabase (PostgreSQL)
 - **Paiements:** Stripe
 
-### Guide Complet
-Consultez [DEPLOYMENT.md](./DEPLOYMENT.md) pour le guide détaillé de déploiement sur Vercel + Railway avec votre domaine personnalisé.
-
 ### Quick Deploy
 
-**Vercel (Frontend):**
+**Frontend:**
 ```bash
-npm install -g vercel
 cd frontend
-vercel
+vercel --prod --yes
 ```
 
-**Railway (Backend):**
-1. Connectez votre repo GitHub à Railway
-2. Sélectionnez le dossier `backend`
-3. Configurez les variables d'environnement
-4. Déployez !
+**Backend:**
+```bash
+cd backend
+vercel --prod --yes
+```
 
 ## 📚 Documentation
 
-- [DEPLOYMENT.md](./DEPLOYMENT.md) - Guide de déploiement production
+- [DEPLOY-NOW.md](./DEPLOY-NOW.md) - Guide de déploiement Vercel
 - [STRIPE-SETUP.md](./STRIPE-SETUP.md) - Configuration Stripe
-- [LANCEMENT-SAAS.md](./LANCEMENT-SAAS.md) - Stratégie de lancement
-- [LANDING-PAGE.md](./LANDING-PAGE.md) - Documentation landing page
 
 ## 📝 Licence
 
