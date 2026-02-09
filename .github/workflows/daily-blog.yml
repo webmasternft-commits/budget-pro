@@ -1,0 +1,41 @@
+name: Daily Blog Article Generation
+
+on:
+  schedule:
+    # Tous les jours à 9h00 UTC (10h00 heure de Paris en hiver, 11h00 en été)
+    - cron: '0 9 * * *'
+  workflow_dispatch: # Permet de lancer manuellement depuis GitHub
+
+jobs:
+  generate-article:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Generate daily blog article
+        run: |
+          echo "🚀 Lancement de la génération d'article..."
+          RESPONSE=$(curl -s -w "\n%{http_code}" --max-time 120 \
+            "https://budgetpro-api.vercel.app/api/blog/cron/generate?secret=${{ secrets.CRON_SECRET }}")
+          
+          HTTP_CODE=$(echo "$RESPONSE" | tail -n1)
+          BODY=$(echo "$RESPONSE" | head -n -1)
+          
+          echo "📡 Status: $HTTP_CODE"
+          echo "📄 Response: $BODY"
+          
+          if [ "$HTTP_CODE" -eq 200 ]; then
+            echo "✅ Article généré avec succès !"
+          else
+            echo "❌ Erreur lors de la génération (HTTP $HTTP_CODE)"
+            exit 1
+          fi
+
+      - name: Wait 2 minutes before sitemap update
+        run: sleep 120
+
+      - name: Notify success
+        if: success()
+        run: echo "🎉 Article du jour publié avec succès sur BudgetPro !"
+
+      - name: Notify failure
+        if: failure()
+        run: echo "⚠️ Échec de la génération de l'article du jour"
