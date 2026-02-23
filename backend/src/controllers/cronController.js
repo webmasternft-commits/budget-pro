@@ -11,14 +11,13 @@ import {
  * À appeler quotidiennement via un cron job externe ou Vercel Cron
  */
 export const processTrialReminders = async (req, res) => {
+  const cronStart = Date.now();
+  console.log('[CRON] trial-reminders: started');
+
   try {
-    // Vérification de la clé API pour sécuriser l'endpoint (query param ou header)
     const cronSecret = req.query.secret || req.headers['x-cron-secret'];
     if (cronSecret !== process.env.CRON_SECRET) {
-      return res.status(401).json({ 
-        success: false, 
-        message: 'Unauthorized' 
-      });
+      return res.status(401).json({ success: false, message: 'Unauthorized' });
     }
 
     const now = new Date();
@@ -103,20 +102,22 @@ export const processTrialReminders = async (req, res) => {
       }
     }
 
-    console.log('Trial reminders processed:', results);
+    const duration = Date.now() - cronStart;
+    console.log(`[CRON] trial-reminders: completed in ${duration}ms`, JSON.stringify(results));
 
     return res.status(200).json({
       success: true,
       message: 'Trial reminders processed',
-      data: results
+      data: { ...results, durationMs: duration }
     });
 
   } catch (error) {
-    console.error('Error processing trial reminders:', error);
+    const duration = Date.now() - cronStart;
+    console.error(`[CRON] trial-reminders: FAILED after ${duration}ms`, error.message);
     return res.status(500).json({
       success: false,
       message: 'Error processing trial reminders',
-      error: error.message
+      durationMs: duration
     });
   }
 };

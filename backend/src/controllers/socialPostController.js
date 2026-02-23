@@ -323,8 +323,10 @@ const buildEmailHTML = (article, instagramData, facebookData, hasImage) => {
 // ============================================
 
 export const generateSocialPosts = async (req, res) => {
+  const cronStart = Date.now();
+  console.log('[CRON] social-generate: started');
+
   try {
-    // Vérification sécurité
     const cronSecret = req.query.secret || req.headers['x-cron-secret'];
     if (cronSecret !== process.env.CRON_SECRET) {
       return res.status(401).json({ success: false, message: 'Non autorisé' });
@@ -433,6 +435,9 @@ export const generateSocialPosts = async (req, res) => {
 
     console.log('Email envoyé avec succès !');
 
+    const duration = Date.now() - cronStart;
+    console.log(`[CRON] social-generate: completed in ${duration}ms - "${article.title}"`);
+
     return res.json({
       success: true,
       message: 'Posts sociaux générés et envoyés par email',
@@ -443,16 +448,18 @@ export const generateSocialPosts = async (req, res) => {
         facebookCaptionLength: facebookData.caption.length,
         imageSource,
         imageSizeKo: imageBuffer ? Math.round(imageBuffer.length / 1024) : 0,
-        emailSentTo: 'contact@budgetpro.fr'
+        emailSentTo: 'contact@budgetpro.fr',
+        durationMs: duration
       }
     });
 
   } catch (error) {
-    console.error('Erreur génération posts sociaux:', error);
+    const duration = Date.now() - cronStart;
+    console.error(`[CRON] social-generate: FAILED after ${duration}ms`, error.message);
     return res.status(500).json({
       success: false,
       message: 'Erreur lors de la génération des posts sociaux',
-      error: error.message
+      durationMs: duration
     });
   }
 };

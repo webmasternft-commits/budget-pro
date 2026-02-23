@@ -137,6 +137,35 @@ app.post('/api/stripe/webhook', express.raw({ type: 'application/json' }), handl
 app.use(express.json());
 
 // ========================================
+// REQUEST LOGGING
+// ========================================
+let requestCounter = 0;
+app.use((req, res, next) => {
+  const requestId = `req_${Date.now()}_${++requestCounter}`;
+  req.requestId = requestId;
+  const start = Date.now();
+
+  res.on('finish', () => {
+    const duration = Date.now() - start;
+    const logData = {
+      id: requestId,
+      method: req.method,
+      path: req.originalUrl?.split('?')[0],
+      status: res.statusCode,
+      duration: `${duration}ms`,
+      userId: req.userId || null,
+    };
+    if (res.statusCode >= 400 || duration > 5000) {
+      console.warn('[REQ]', JSON.stringify(logData));
+    } else if (!req.originalUrl?.includes('/health') && !req.originalUrl?.includes('/test-db')) {
+      console.log('[REQ]', JSON.stringify(logData));
+    }
+  });
+
+  next();
+});
+
+// ========================================
 // AUTH RATE LIMITERS (before auth routes)
 // ========================================
 app.use('/api/auth/login', authLimiter);

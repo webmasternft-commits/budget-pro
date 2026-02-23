@@ -7,6 +7,17 @@ const stripe = process.env.STRIPE_SECRET_KEY
   ? new Stripe(process.env.STRIPE_SECRET_KEY)
   : null;
 
+// In-memory cache for webhook idempotency (TTL: 5 min)
+const processedEvents = new Map();
+const IDEMPOTENCY_TTL = 5 * 60 * 1000;
+
+setInterval(() => {
+  const now = Date.now();
+  for (const [id, ts] of processedEvents) {
+    if (now - ts > IDEMPOTENCY_TTL) processedEvents.delete(id);
+  }
+}, 60 * 1000);
+
 // Create Checkout Session
 export const createCheckoutSession = async (req, res) => {
   try {
@@ -89,7 +100,7 @@ export const createCheckoutSession = async (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Failed to create checkout session',
-      error: error.message
+      error: process.env.NODE_ENV === 'development' ? error.message : undefined
     });
   }
 };
@@ -133,7 +144,7 @@ export const createPortalSession = async (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Failed to create portal session',
-      error: error.message
+      error: process.env.NODE_ENV === 'development' ? error.message : undefined
     });
   }
 };
@@ -169,7 +180,7 @@ export const getSubscription = async (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Failed to get subscription',
-      error: error.message
+      error: process.env.NODE_ENV === 'development' ? error.message : undefined
     });
   }
 };
@@ -199,6 +210,12 @@ export const handleWebhook = async (req, res) => {
     return res.status(400).json({ success: false, message: 'Webhook signature verification failed' });
   }
 
+  // Idempotency: skip duplicate events
+  if (processedEvents.has(event.id)) {
+    console.log(`[WEBHOOK] Duplicate event skipped: ${event.id} (${event.type})`);
+    return res.json({ received: true, duplicate: true });
+  }
+
   try {
     switch (event.type) {
       case 'checkout.session.completed':
@@ -223,12 +240,13 @@ export const handleWebhook = async (req, res) => {
         break;
 
       default:
-        console.log(`Unhandled event type: ${event.type}`);
+        console.log(`[WEBHOOK] Unhandled event type: ${event.type}`);
     }
 
+    processedEvents.set(event.id, Date.now());
     res.json({ received: true });
   } catch (error) {
-    console.error('Webhook handler error:', error);
+    console.error(`[WEBHOOK] Handler error for ${event.id} (${event.type}):`, error);
     res.status(500).json({ error: 'Webhook handler failed' });
   }
 };

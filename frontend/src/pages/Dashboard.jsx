@@ -1058,6 +1058,8 @@ const Dashboard = () => {
           <button 
             className="btn-menu-toggle"
             onClick={() => setIsMobileMenuOpen(true)}
+            aria-label={i18n.language === 'en' ? 'Open menu' : 'Ouvrir le menu'}
+            aria-expanded={isMobileMenuOpen}
           >
             <i className="fas fa-bars"></i>
           </button>
@@ -1132,7 +1134,9 @@ const Dashboard = () => {
               <button 
                 className="btn-icon" 
                 onClick={() => setShowExportMenu(!showExportMenu)} 
-                title="Exporter"
+                aria-label={i18n.language === 'en' ? 'Export budget' : 'Exporter le budget'}
+                aria-expanded={showExportMenu}
+                aria-haspopup="true"
               >
                 <i className="fas fa-download"></i>
               </button>
@@ -1448,10 +1452,10 @@ const Dashboard = () => {
             <table>
               <thead>
                 <tr>
-                  <th>{t('common.type')}</th>
-                  <th>{t('dashboard.planned')}</th>
-                  <th>{t('dashboard.actual')}</th>
-                  <th style={{ width: '50px' }}></th>
+                  <th scope="col">{t('common.type')}</th>
+                  <th scope="col">{t('dashboard.planned')}</th>
+                  <th scope="col">{t('dashboard.actual')}</th>
+                  <th scope="col" style={{ width: '50px' }}></th>
                 </tr>
               </thead>
               <tbody>
@@ -1522,10 +1526,10 @@ const Dashboard = () => {
             <table>
               <thead>
                 <tr>
-                  <th>{t('dashboard.bill')}</th>
-                  <th>{t('dashboard.planned')}</th>
-                  <th>{t('dashboard.actual')}</th>
-                  <th style={{ width: '50px' }}></th>
+                  <th scope="col">{t('dashboard.bill')}</th>
+                  <th scope="col">{t('dashboard.planned')}</th>
+                  <th scope="col">{t('dashboard.actual')}</th>
+                  <th scope="col" style={{ width: '50px' }}></th>
                 </tr>
               </thead>
               <tbody>
@@ -1596,10 +1600,10 @@ const Dashboard = () => {
             <table>
               <thead>
                 <tr>
-                  <th>{t('dashboard.purchase')}</th>
-                  <th>{t('dashboard.planned')}</th>
-                  <th>{t('dashboard.actual')}</th>
-                  <th style={{ width: '50px' }}></th>
+                  <th scope="col">{t('dashboard.purchase')}</th>
+                  <th scope="col">{t('dashboard.planned')}</th>
+                  <th scope="col">{t('dashboard.actual')}</th>
+                  <th scope="col" style={{ width: '50px' }}></th>
                 </tr>
               </thead>
               <tbody>
@@ -1670,10 +1674,10 @@ const Dashboard = () => {
             <table>
               <thead>
                 <tr>
-                  <th>{t('common.type')}</th>
-                  <th>{t('dashboard.planned')}</th>
-                  <th>{t('dashboard.actual')}</th>
-                  <th style={{ width: '50px' }}></th>
+                  <th scope="col">{t('common.type')}</th>
+                  <th scope="col">{t('dashboard.planned')}</th>
+                  <th scope="col">{t('dashboard.actual')}</th>
+                  <th scope="col" style={{ width: '50px' }}></th>
                 </tr>
               </thead>
               <tbody>
@@ -1964,11 +1968,11 @@ const Dashboard = () => {
                 <table>
                   <thead>
                     <tr>
-                      <th>Mois</th>
-                      <th>Revenus</th>
-                      <th>Dépenses</th>
-                      <th>Épargne</th>
-                      <th>Balance</th>
+                      <th scope="col">Mois</th>
+                      <th scope="col">Revenus</th>
+                      <th scope="col">Dépenses</th>
+                      <th scope="col">Épargne</th>
+                      <th scope="col">Balance</th>
                     </tr>
                   </thead>
                   <tbody>

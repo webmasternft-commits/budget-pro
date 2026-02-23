@@ -78,7 +78,7 @@ export const getBudget = async (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Failed to get budget',
-      error: error.message
+      error: process.env.NODE_ENV === 'development' ? error.message : undefined
     });
   }
 };
@@ -130,7 +130,7 @@ export const saveBudget = async (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Failed to save budget',
-      error: error.message
+      error: process.env.NODE_ENV === 'development' ? error.message : undefined
     });
   }
 };
@@ -169,7 +169,7 @@ export const getAllBudgets = async (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Failed to get budgets',
-      error: error.message
+      error: process.env.NODE_ENV === 'development' ? error.message : undefined
     });
   }
 };
@@ -209,7 +209,7 @@ export const deleteBudget = async (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Failed to delete budget',
-      error: error.message
+      error: process.env.NODE_ENV === 'development' ? error.message : undefined
     });
   }
 };

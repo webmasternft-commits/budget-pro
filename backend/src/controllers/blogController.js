@@ -667,14 +667,13 @@ export const getPostsByCategory = async (req, res) => {
 
 // Générer et publier un nouvel article (endpoint CRON)
 export const generateDailyPost = async (req, res) => {
+  const cronStart = Date.now();
+  console.log('[CRON] blog-generate: started');
+
   try {
-    // Vérifier la clé secrète pour le cron
     const cronSecret = req.headers['x-cron-secret'] || req.query.secret;
     if (cronSecret !== process.env.CRON_SECRET) {
-      return res.status(401).json({
-        success: false,
-        message: 'Non autorisé'
-      });
+      return res.status(401).json({ success: false, message: 'Non autorisé' });
     }
 
     // Vérifier si un article a déjà été publié aujourd'hui
@@ -751,17 +750,21 @@ export const generateDailyPost = async (req, res) => {
       console.error('IndexNow notification failed (non-blocking):', indexNowError.message);
     }
 
+    const duration = Date.now() - cronStart;
+    console.log(`[CRON] blog-generate: completed in ${duration}ms - "${post.title}"`);
+
     res.json({
       success: true,
       message: 'Article généré et publié avec succès',
-      data: { post }
+      data: { post, durationMs: duration }
     });
   } catch (error) {
-    console.error('Generate daily post error:', error);
+    const duration = Date.now() - cronStart;
+    console.error(`[CRON] blog-generate: FAILED after ${duration}ms`, error.message);
     res.status(500).json({
       success: false,
       message: 'Erreur lors de la génération de l\'article',
-      error: error.message
+      durationMs: duration
     });
   }
 };
