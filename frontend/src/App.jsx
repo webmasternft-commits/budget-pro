@@ -1,9 +1,10 @@
-import { lazy, Suspense } from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { lazy, Suspense, useEffect } from 'react';
+import { BrowserRouter, Routes, Route, Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from './context/AuthContext';
 import CookieConsent from './components/CookieConsent';
 import InstallPWA from './components/InstallPWA';
 import ExitIntent from './components/ExitIntent';
+
 // Lazy loading des pages pour améliorer les performances
 const LandingPage = lazy(() => import('./pages/LandingPage'));
 const Login = lazy(() => import('./pages/Login'));
@@ -77,9 +78,41 @@ const PublicRoute = ({ children }) => {
   return !isAuthenticated ? children : <Navigate to="/dashboard" />;
 };
 
+function KeyboardShortcuts() {
+  const navigate = useNavigate();
+  useEffect(() => {
+    let pending = null;
+    let timer = null;
+    const isInput = () => { const t = document.activeElement?.tagName; return t === 'INPUT' || t === 'TEXTAREA' || t === 'SELECT'; };
+    const handler = (e) => {
+      if (isInput()) return;
+      if (e.key === 'Escape') { const m = document.getElementById('keyboard-shortcuts-modal'); if (m) m.remove(); return; }
+      if (e.key === '?' && !e.ctrlKey && !e.metaKey) {
+        e.preventDefault();
+        const ex = document.getElementById('keyboard-shortcuts-modal');
+        if (ex) { ex.remove(); return; }
+        const ov = document.createElement('div');
+        ov.id = 'keyboard-shortcuts-modal';
+        ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:10000;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px)';
+        ov.onclick = (ev) => { if (ev.target === ov) ov.remove(); };
+        ov.innerHTML = `<div style="background:var(--card-bg,#fff);border-radius:16px;padding:32px;max-width:420px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,0.3);color:var(--text-primary,#1a1a2e)"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px"><h3 style="margin:0;font-size:18px">Raccourcis clavier</h3><button id="close-shortcuts" style="background:none;border:none;font-size:20px;cursor:pointer;color:inherit;padding:4px 8px">✕</button></div><div style="display:flex;flex-direction:column;gap:10px">${[['?','Afficher les raccourcis'],['Esc','Fermer'],['g d','Dashboard'],['g s','Statistiques'],['g h','Accueil'],['g b','Blog']].map(([k,d])=>`<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(128,128,128,0.15)"><span style="opacity:0.8;font-size:14px">${d}</span><kbd style="background:rgba(128,128,128,0.12);padding:3px 8px;border-radius:6px;font-size:13px;font-family:monospace">${k}</kbd></div>`).join('')}</div></div>`;
+        document.body.appendChild(ov);
+        document.getElementById('close-shortcuts').onclick = () => ov.remove();
+        return;
+      }
+      if (e.key === 'g' && !e.ctrlKey && !e.metaKey) { pending = 'g'; clearTimeout(timer); timer = setTimeout(() => { pending = null; }, 800); return; }
+      if (pending === 'g') { pending = null; clearTimeout(timer); switch(e.key) { case 'd': navigate('/dashboard'); break; case 's': navigate('/statistics'); break; case 'h': navigate('/'); break; case 'b': navigate('/blog'); break; } }
+    };
+    window.addEventListener('keydown', handler);
+    return () => { window.removeEventListener('keydown', handler); clearTimeout(timer); };
+  }, [navigate]);
+  return null;
+}
+
 function App() {
   return (
     <BrowserRouter>
+      <KeyboardShortcuts />
       <Suspense fallback={<PageLoader />}>
         <Routes>
           <Route 

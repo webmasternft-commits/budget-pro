@@ -60,12 +60,12 @@ class ErrorBoundary extends Component {
               Notre équipe a été notifiée et travaille à résoudre le problème.
             </p>
 
-            {this.state.error && (
-              <details className="error-boundary__details" open>
-                <summary>Détails de l'erreur</summary>
-                <pre style={{whiteSpace:'pre-wrap',wordBreak:'break-word',fontSize:'12px',maxHeight:'300px',overflow:'auto'}}>{this.state.error.toString()}</pre>
+            {import.meta.env.DEV && this.state.error && (
+              <details className="error-boundary__details">
+                <summary>Détails de l'erreur (développement)</summary>
+                <pre>{this.state.error.toString()}</pre>
                 {this.state.errorInfo && (
-                  <pre style={{whiteSpace:'pre-wrap',wordBreak:'break-word',fontSize:'11px',maxHeight:'400px',overflow:'auto'}}>{this.state.errorInfo.componentStack}</pre>
+                  <pre>{this.state.errorInfo.componentStack}</pre>
                 )}
               </details>
             )}

@@ -8,8 +8,14 @@ import { ThemeProvider } from './context/ThemeContext.jsx'
 import { SubscriptionProvider } from './context/SubscriptionContext.jsx'
 import { ToastProvider } from './components/Toast.jsx'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
-import './i18n' // Initialisation i18n
+import './i18n'
 import './index.css'
+
+// Handle Vite CSS preload errors (CDN/deployment race condition)
+window.addEventListener('vite:preloadError', (e) => {
+  e.preventDefault()
+  window.location.reload()
+})
 
 // Initialiser Sentry (monitoring d'erreurs)
 initSentry()
