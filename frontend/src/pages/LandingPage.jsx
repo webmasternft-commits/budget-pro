@@ -78,6 +78,8 @@ const LandingPage = () => {
   const [blogPosts, setBlogPosts] = useState(staticBlogPosts);
   const [loadingBlog, setLoadingBlog] = useState(true);
   
+  const isEn = i18n.language === 'en';
+
   // Activer les animations au scroll
   useScrollAnimation();
 
