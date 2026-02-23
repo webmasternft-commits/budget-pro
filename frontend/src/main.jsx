@@ -14,7 +14,11 @@ import './index.css'
 // Handle Vite CSS preload errors (CDN/deployment race condition)
 window.addEventListener('vite:preloadError', (e) => {
   e.preventDefault()
-  window.location.reload()
+  const reloaded = sessionStorage.getItem('vite-preload-retry')
+  if (!reloaded) {
+    sessionStorage.setItem('vite-preload-retry', '1')
+    window.location.reload()
+  }
 })
 
 // Initialiser Sentry (monitoring d'erreurs)
