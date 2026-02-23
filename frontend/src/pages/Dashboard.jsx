@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef, useMemo, lazy, Suspense } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { useSubscription } from '../context/SubscriptionContext';
@@ -42,6 +43,8 @@ import '../components/EnterpriseFeatures.css';
 import '../components/TrialBanner.css';
 import BankImport from '../components/BankImport';
 import '../components/BankImport.css';
+import WelcomeOnboarding from '../components/WelcomeOnboarding';
+import { trackCheckoutCompleted, trackExport } from '../lib/analytics';
 
 // Lazy load des graphiques pour améliorer les performances initiales
 const DonutChart = lazy(() => 
@@ -55,24 +58,56 @@ const ProgressRing = lazy(() =>
 );
 
 // Composant de chargement pour les graphiques
-const ChartLoader = () => (
+const ChartLoader = ({ t }) => (
   <div className="chart-loader">
     <div className="chart-loader-spinner"></div>
-    <span>Chargement...</span>
+    <span>{t ? t('common.loading') : 'Loading...'}</span>
   </div>
 );
 
+// Mois en français pour l'API (le backend utilise les noms français)
 const MONTHS = [
   'Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin',
   'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'
 ];
 
+// Clés pour la traduction des mois
+const MONTHS_KEYS = [
+  'january', 'february', 'march', 'april', 'may', 'june',
+  'july', 'august', 'september', 'october', 'november', 'december'
+];
+
 const Dashboard = () => {
+  const { t, i18n } = useTranslation();
   const { user, logout } = useAuth();
   const { isDark, toggleTheme } = useTheme();
   const { currentPlan, hasFeature, canUpgrade, getLimits } = useSubscription();
   const toast = useToast();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  useEffect(() => {
+    if (searchParams.get('success') === 'true') {
+      toast.success(i18n.language === 'en' 
+        ? 'Subscription activated! Welcome to BudgetPro Pro!' 
+        : 'Abonnement activé ! Bienvenue sur BudgetPro Pro !');
+      trackCheckoutCompleted('pro');
+      searchParams.delete('success');
+      searchParams.delete('session_id');
+      setSearchParams(searchParams, { replace: true });
+    } else if (searchParams.get('canceled') === 'true') {
+      toast.error(i18n.language === 'en'
+        ? 'Payment canceled. You can try again anytime.'
+        : 'Paiement annulé. Vous pouvez réessayer à tout moment.');
+      searchParams.delete('canceled');
+      setSearchParams(searchParams, { replace: true });
+    }
+  }, []);
+
+  // Helper pour afficher les mois traduits
+  const getMonthDisplay = useCallback((monthIndex) => {
+    return t(`dashboard.months.${MONTHS_KEYS[monthIndex]}`);
+  }, [t]);
   const [currentMonth, setCurrentMonth] = useState(new Date().getMonth());
   const [currentYear] = useState(new Date().getFullYear());
   const [data, setData] = useState(null);
@@ -270,7 +305,7 @@ const Dashboard = () => {
       const budgetResponse = response.data?.data?.budget?.data || response.data?.budget?.data;
       
       if (!budgetResponse) {
-        toast.error(`Aucune donnée trouvée pour ${MONTHS[prevMonth]} ${prevYear}`);
+        toast.error(t('dashboard.loadingError') + ` - ${getMonthDisplay(prevMonth)} ${prevYear}`);
         return;
       }
       
@@ -279,7 +314,7 @@ const Dashboard = () => {
       // Vérifier que les données existent et ont du contenu
       if (!prevData.revenus?.length && !prevData.depensesFixes?.length && 
           !prevData.depensesVariables?.length && !prevData.epargne?.length) {
-        toast.error(`Le budget de ${MONTHS[prevMonth]} est vide`);
+        toast.error(`${getMonthDisplay(prevMonth)} - ${i18n.language === 'en' ? 'Budget is empty' : 'Budget vide'}`);
         return;
       }
       
@@ -308,10 +343,10 @@ const Dashboard = () => {
       };
       
       setData(copiedData);
-      toast.success(`Budget de ${MONTHS[prevMonth]} copié avec succès ! Les montants prévus ont été copiés.`);
+      toast.success(i18n.language === 'en' ? `${getMonthDisplay(prevMonth)} budget copied successfully!` : `Budget de ${getMonthDisplay(prevMonth)} copié avec succès !`);
     } catch (err) {
       console.error('Erreur copie budget:', err);
-      toast.error(`Impossible de copier le budget de ${MONTHS[prevMonth === 0 ? 11 : prevMonth - 1]}`);
+      toast.error(i18n.language === 'en' ? 'Unable to copy budget' : `Impossible de copier le budget`);
     }
   }, [currentMonth, currentYear, toast]);
 
@@ -325,7 +360,7 @@ const Dashboard = () => {
     };
     
     setData(emptyData);
-    toast.success(`Budget de ${MONTHS[currentMonth]} réinitialisé`);
+    toast.success(i18n.language === 'en' ? `${getMonthDisplay(currentMonth)} budget reset` : `Budget de ${getMonthDisplay(currentMonth)} réinitialisé`);
   }, [currentMonth, toast]);
 
   // Gérer l'import des transactions bancaires
@@ -543,6 +578,7 @@ const Dashboard = () => {
     URL.revokeObjectURL(url);
     
     setShowExportMenu(false);
+    trackExport('csv');
     toast.success('Budget exporté en CSV avec succès');
   };
 
@@ -821,6 +857,7 @@ const Dashboard = () => {
     doc.save(`budget-${monthName}-${currentYear}${currentPlan === 'pro' ? '-pro' : ''}.pdf`);
     
     setShowExportMenu(false);
+    trackExport('pdf');
     toast.success('Budget exporté en PDF avec succès');
   };
 
@@ -965,7 +1002,7 @@ const Dashboard = () => {
         <div className="error-icon">⚠️</div>
         <p className="error-message">{error}</p>
         <button className="btn btn-primary" onClick={loadBudget}>
-          Réessayer
+          {i18n.language === 'en' ? 'Retry' : 'Réessayer'}
         </button>
       </div>
     );
@@ -975,7 +1012,7 @@ const Dashboard = () => {
     return (
       <div className="loading-screen">
         <div className="loader-spinner"></div>
-        <p>Chargement de votre budget...</p>
+        <p>{i18n.language === 'en' ? 'Loading your budget...' : 'Chargement de votre budget...'}</p>
       </div>
     );
   }
@@ -1055,13 +1092,13 @@ const Dashboard = () => {
         <div className="dashboard-topbar">
           <div className="topbar-left">
             <h1 className="page-title">
-              {activeSection === 'budget' && 'Mon Budget'}
-              {activeSection === 'charts' && 'Graphiques'}
-              {activeSection === 'statistics' && 'Statistiques Annuelles'}
-              {activeSection === 'pro-features' && 'Fonctionnalités Pro'}
-              {activeSection === 'enterprise-features' && 'Espace Entreprise'}
+              {activeSection === 'budget' && t('dashboard.myBudget')}
+              {activeSection === 'charts' && t('dashboard.showCharts')}
+              {activeSection === 'statistics' && (i18n.language === 'en' ? 'Annual Statistics' : 'Statistiques Annuelles')}
+              {activeSection === 'pro-features' && t('dashboard.pro.title')}
+              {activeSection === 'enterprise-features' && t('dashboard.enterprise.title')}
             </h1>
-            <p className="page-subtitle">{MONTHS[currentMonth]} {currentYear}</p>
+            <p className="page-subtitle">{getMonthDisplay(currentMonth)} {currentYear}</p>
           </div>
           
           {/* Sélecteur de portefeuille pour Enterprise - toujours visible dans la topbar */}
@@ -1103,27 +1140,27 @@ const Dashboard = () => {
                 <div className="export-menu">
                   <div className="export-menu-header">
                     <i className="fas fa-file-export"></i>
-                    Exporter le budget
+                    {i18n.language === 'en' ? 'Export budget' : 'Exporter le budget'}
                   </div>
                   <button className="export-menu-item" onClick={handleExportPDF}>
                     <i className="fas fa-file-pdf"></i>
                     <div className="export-menu-item-info">
                       <span className="export-menu-item-title">PDF</span>
-                      <span className="export-menu-item-desc">Document formaté</span>
+                      <span className="export-menu-item-desc">{i18n.language === 'en' ? 'Formatted document' : 'Document formaté'}</span>
                     </div>
                   </button>
                   <button className="export-menu-item" onClick={handleExportCSV}>
                     <i className="fas fa-file-csv"></i>
                     <div className="export-menu-item-info">
                       <span className="export-menu-item-title">CSV</span>
-                      <span className="export-menu-item-desc">Compatible Excel</span>
+                      <span className="export-menu-item-desc">{i18n.language === 'en' ? 'Excel compatible' : 'Compatible Excel'}</span>
                     </div>
                   </button>
                   <button className="export-menu-item" onClick={handleExportJSON}>
                     <i className="fas fa-file-code"></i>
                     <div className="export-menu-item-info">
                       <span className="export-menu-item-title">JSON</span>
-                      <span className="export-menu-item-desc">Tous les budgets</span>
+                      <span className="export-menu-item-desc">{i18n.language === 'en' ? 'All budgets' : 'Tous les budgets'}</span>
                     </div>
                   </button>
                 </div>
@@ -1140,19 +1177,19 @@ const Dashboard = () => {
           {saveStatus === 'saving' && (
             <>
               <i className="fas fa-sync fa-spin"></i>
-              <span>Sauvegarde en cours...</span>
+              <span>{i18n.language === 'en' ? 'Saving...' : 'Sauvegarde en cours...'}</span>
             </>
           )}
           {saveStatus === 'saved' && (
             <>
               <i className="fas fa-check-circle"></i>
-              <span>Modifications sauvegardées</span>
+              <span>{i18n.language === 'en' ? 'Changes saved' : 'Modifications sauvegardées'}</span>
             </>
           )}
           {saveStatus === 'error' && (
             <>
               <i className="fas fa-exclamation-circle"></i>
-              <span>Erreur de sauvegarde - Réessayez</span>
+              <span>{i18n.language === 'en' ? 'Save error - Retry' : 'Erreur de sauvegarde - Réessayez'}</span>
             </>
           )}
         </div>
@@ -1165,57 +1202,57 @@ const Dashboard = () => {
       <div className="stats-grid">
         <div className="stat-card revenus">
           <div className="stat-header">
-            <div className="stat-label">Revenus Total</div>
+            <div className="stat-label">{i18n.language === 'en' ? 'Total Income' : 'Revenus Total'}</div>
             <div className="stat-icon">
               <i className="fas fa-wallet"></i>
             </div>
           </div>
-          <div className="stat-value">{totals.totalRevenus.toFixed(2)} €</div>
+          <div className="stat-value">{totals.totalRevenus.toFixed(2)} {t('common.currency')}</div>
           <div className="stat-trend trend-up">
             <i className="fas fa-arrow-up"></i>
-            <span>Réel</span>
+            <span>{i18n.language === 'en' ? 'Actual' : 'Réel'}</span>
           </div>
         </div>
 
         <div className="stat-card depenses">
           <div className="stat-header">
-            <div className="stat-label">Dépenses Total</div>
+            <div className="stat-label">{i18n.language === 'en' ? 'Total Expenses' : 'Dépenses Total'}</div>
             <div className="stat-icon">
               <i className="fas fa-credit-card"></i>
             </div>
           </div>
-          <div className="stat-value">{totals.totalDepenses.toFixed(2)} €</div>
+          <div className="stat-value">{totals.totalDepenses.toFixed(2)} {t('common.currency')}</div>
           <div className="stat-trend trend-down">
             <i className="fas fa-arrow-down"></i>
-            <span>Réel</span>
+            <span>{i18n.language === 'en' ? 'Actual' : 'Réel'}</span>
           </div>
         </div>
 
         <div className="stat-card epargne">
           <div className="stat-header">
-            <div className="stat-label">Épargne Total</div>
+            <div className="stat-label">{i18n.language === 'en' ? 'Total Savings' : 'Épargne Total'}</div>
             <div className="stat-icon">
               <i className="fas fa-piggy-bank"></i>
             </div>
           </div>
-          <div className="stat-value">{totals.totalEpargne.toFixed(2)} €</div>
+          <div className="stat-value">{totals.totalEpargne.toFixed(2)} {t('common.currency')}</div>
           <div className="stat-trend trend-up">
             <i className="fas fa-arrow-up"></i>
-            <span>Économies</span>
+            <span>{i18n.language === 'en' ? 'Savings' : 'Économies'}</span>
           </div>
         </div>
 
         <div className={`stat-card reste ${totals.reste >= 0 ? 'positive' : 'negative'}`}>
           <div className="stat-header">
-            <div className="stat-label">Reste à Dépenser</div>
+            <div className="stat-label">{i18n.language === 'en' ? 'Remaining' : 'Reste à Dépenser'}</div>
             <div className="stat-icon">
               <i className="fas fa-coins"></i>
             </div>
           </div>
-          <div className="stat-value">{totals.reste.toFixed(2)} €</div>
+          <div className="stat-value">{totals.reste.toFixed(2)} {t('common.currency')}</div>
           <div className={`stat-trend ${totals.reste >= 0 ? 'trend-up' : 'trend-down'}`}>
             <i className={`fas fa-${totals.reste >= 0 ? 'arrow-up' : 'arrow-down'}`}></i>
-            <span>{totals.reste >= 0 ? 'Excédent' : 'Déficit'}</span>
+            <span>{totals.reste >= 0 ? (i18n.language === 'en' ? 'Surplus' : 'Excédent') : (i18n.language === 'en' ? 'Deficit' : 'Déficit')}</span>
           </div>
         </div>
       </div>
@@ -1227,17 +1264,17 @@ const Dashboard = () => {
           <div className="charts-grid">
             {/* Graphiques de base - disponibles pour tous */}
             <div className="chart-card">
-              <h3>Répartition des Dépenses</h3>
+              <h3>{i18n.language === 'en' ? 'Expense Breakdown' : 'Répartition des Dépenses'}</h3>
               {chartData.donut.length > 0 ? (
                 <Suspense fallback={<ChartLoader />}>
                   <DonutChart data={chartData.donut} size={220} />
                 </Suspense>
               ) : (
-                <p className="no-data">Aucune dépense enregistrée</p>
+                <p className="no-data">{i18n.language === 'en' ? 'No expenses recorded' : 'Aucune dépense enregistrée'}</p>
               )}
             </div>
             <div className="chart-card">
-              <h3>Prévu vs Réel</h3>
+              <h3>{i18n.language === 'en' ? 'Planned vs Actual' : 'Prévu vs Réel'}</h3>
               <Suspense fallback={<ChartLoader />}>
                 <BarChart data={chartData.bar} height={180} />
               </Suspense>
@@ -1290,7 +1327,7 @@ const Dashboard = () => {
               className={`tab ${currentMonth === index ? 'active' : ''}`}
               onClick={() => setCurrentMonth(index)}
             >
-              {month}
+              {getMonthDisplay(index)}
             </button>
           ))}
         </div>
@@ -1298,22 +1335,25 @@ const Dashboard = () => {
           <button 
             className="btn-copy-budget" 
             onClick={copyPreviousMonth}
-            title="Copier le budget du mois précédent"
+            title={i18n.language === 'en' ? 'Copy previous month budget' : 'Copier le budget du mois précédent'}
           >
             <i className="fas fa-copy"></i>
-            <span className="btn-text">Copier mois précédent</span>
+            <span className="btn-text">{i18n.language === 'en' ? 'Copy previous' : 'Copier mois précédent'}</span>
           </button>
           <button 
             className="btn-reset-budget" 
             onClick={() => {
-              if (window.confirm(`Voulez-vous vraiment réinitialiser le budget de ${MONTHS[currentMonth]} ? Toutes les données seront effacées.`)) {
+              const confirmMsg = i18n.language === 'en' 
+                ? `Are you sure you want to reset ${getMonthDisplay(currentMonth)} budget? All data will be deleted.`
+                : `Voulez-vous vraiment réinitialiser le budget de ${getMonthDisplay(currentMonth)} ? Toutes les données seront effacées.`;
+              if (window.confirm(confirmMsg)) {
                 resetCurrentMonth();
               }
             }}
-            title="Réinitialiser le mois à zéro"
+            title={i18n.language === 'en' ? 'Reset month to zero' : 'Réinitialiser le mois à zéro'}
           >
             <i className="fas fa-undo"></i>
-            <span className="btn-text">Réinitialiser</span>
+            <span className="btn-text">{t('common.reset')}</span>
           </button>
           <BankImport 
             onImport={handleBankImport}
@@ -1328,7 +1368,7 @@ const Dashboard = () => {
         {/* Progress Bar */}
         <div className="budget-progress">
           <div className="progress-label">
-            <span>Budget utilisé</span>
+            <span>{i18n.language === 'en' ? 'Budget used' : 'Budget utilisé'}</span>
             <span>{budgetPercent.toFixed(0)}%</span>
           </div>
           <div className="progress-bar-bg">
@@ -1351,42 +1391,41 @@ const Dashboard = () => {
               <div className="section-icon">
                 <i className="fas fa-chart-pie"></i>
               </div>
-              Récapitulatif
+              {t('dashboard.overview')}
             </h2>
           </div>
           <div className="recap-cards">
             {Object.entries(recap).map(([key, value]) => {
               const ecart = value.reel - value.prevu;
-              // Pour revenus, écart positif = bon (on a gagné plus que prévu)
-              // Pour dépenses, écart positif = mauvais (on a dépensé plus que prévu)
-              // Pour épargne, écart positif = bon (on a épargné plus que prévu)
               const isPositiveGood = key === 'revenus' || key === 'epargne';
               const ecartClass = ecart === 0 ? 'neutral' : 
                                (isPositiveGood ? (ecart > 0 ? 'positive' : 'negative') : 
                                                 (ecart > 0 ? 'negative' : 'positive'));
               
+              const labels = {
+                revenus: i18n.language === 'en' ? '💵 Income' : '💵 Revenus',
+                depensesFixes: i18n.language === 'en' ? '🏠 Fixed Expenses' : '🏠 Dépenses Fixes',
+                depensesVariables: i18n.language === 'en' ? '🛒 Variable Expenses' : '🛒 Dépenses Variables',
+                epargne: i18n.language === 'en' ? '🏦 Savings' : '🏦 Épargne'
+              };
+              
               return (
                 <div className="recap-card" key={key}>
-                  <div className="recap-label">
-                    {key === 'revenus' ? '💵 Revenus' :
-                     key === 'depensesFixes' ? '🏠 Dépenses Fixes' :
-                     key === 'depensesVariables' ? '🛒 Dépenses Variables' :
-                     '🏦 Épargne'}
-                  </div>
+                  <div className="recap-label">{labels[key] || key}</div>
                   <div className="recap-values">
                     <div className="recap-amount prevu">
-                      <div className="recap-amount-label">Prévu</div>
-                      <div className="recap-amount-value">{value.prevu.toFixed(2)} €</div>
+                      <div className="recap-amount-label">{t('dashboard.planned')}</div>
+                      <div className="recap-amount-value">{value.prevu.toFixed(2)} {t('common.currency')}</div>
                     </div>
                     <div className="recap-amount reel">
-                      <div className="recap-amount-label">Réel</div>
-                      <div className="recap-amount-value">{value.reel.toFixed(2)} €</div>
+                      <div className="recap-amount-label">{t('dashboard.actual')}</div>
+                      <div className="recap-amount-value">{value.reel.toFixed(2)} {t('common.currency')}</div>
                     </div>
                   </div>
                   <div className={`recap-ecart ${ecartClass}`}>
-                    <span className="ecart-label">Écart</span>
+                    <span className="ecart-label">{t('dashboard.difference')}</span>
                     <span className="ecart-value">
-                      {ecart > 0 ? '+' : ''}{ecart.toFixed(2)} €
+                      {ecart > 0 ? '+' : ''}{ecart.toFixed(2)} {t('common.currency')}
                     </span>
                   </div>
                 </div>
@@ -1402,16 +1441,16 @@ const Dashboard = () => {
               <div className="section-icon">
                 <i className="fas fa-wallet"></i>
               </div>
-              Revenus
+              {t('dashboard.income')}
             </h2>
           </div>
           <div className="table-container">
             <table>
               <thead>
                 <tr>
-                  <th>Type</th>
-                  <th>Prévu</th>
-                  <th>Réel</th>
+                  <th>{t('common.type')}</th>
+                  <th>{t('dashboard.planned')}</th>
+                  <th>{t('dashboard.actual')}</th>
                   <th style={{ width: '50px' }}></th>
                 </tr>
               </thead>
@@ -1465,7 +1504,7 @@ const Dashboard = () => {
             onClick={() => addRow('revenus', { type: '', prevu: 0, reel: 0 })}
           >
             <i className="fas fa-plus"></i>
-            Ajouter un revenu
+            {t('dashboard.addIncome')}
           </button>
         </div>
 
@@ -1476,16 +1515,16 @@ const Dashboard = () => {
               <div className="section-icon">
                 <i className="fas fa-home"></i>
               </div>
-              Dépenses Fixes
+              {t('dashboard.fixedExpenses')}
             </h2>
           </div>
           <div className="table-container">
             <table>
               <thead>
                 <tr>
-                  <th>Facture</th>
-                  <th>Prévu</th>
-                  <th>Réel</th>
+                  <th>{t('dashboard.bill')}</th>
+                  <th>{t('dashboard.planned')}</th>
+                  <th>{t('dashboard.actual')}</th>
                   <th style={{ width: '50px' }}></th>
                 </tr>
               </thead>
@@ -1539,7 +1578,7 @@ const Dashboard = () => {
             onClick={() => addRow('depensesFixes', { facture: '', prevu: 0, reel: 0 })}
           >
             <i className="fas fa-plus"></i>
-            Ajouter une dépense fixe
+            {i18n.language === 'en' ? 'Add fixed expense' : 'Ajouter une dépense fixe'}
           </button>
         </div>
 
@@ -1550,16 +1589,16 @@ const Dashboard = () => {
               <div className="section-icon">
                 <i className="fas fa-shopping-cart"></i>
               </div>
-              Dépenses Variables
+              {t('dashboard.variableExpenses')}
             </h2>
           </div>
           <div className="table-container">
             <table>
               <thead>
                 <tr>
-                  <th>Achats</th>
-                  <th>Prévu</th>
-                  <th>Réel</th>
+                  <th>{t('dashboard.purchase')}</th>
+                  <th>{t('dashboard.planned')}</th>
+                  <th>{t('dashboard.actual')}</th>
                   <th style={{ width: '50px' }}></th>
                 </tr>
               </thead>
@@ -1613,7 +1652,7 @@ const Dashboard = () => {
             onClick={() => addRow('depensesVariables', { achat: '', prevu: 0, reel: 0 })}
           >
             <i className="fas fa-plus"></i>
-            Ajouter une dépense variable
+            {i18n.language === 'en' ? 'Add variable expense' : 'Ajouter une dépense variable'}
           </button>
         </div>
 
@@ -1624,16 +1663,16 @@ const Dashboard = () => {
               <div className="section-icon">
                 <i className="fas fa-piggy-bank"></i>
               </div>
-              Épargne
+              {t('dashboard.savings')}
             </h2>
           </div>
           <div className="table-container">
             <table>
               <thead>
                 <tr>
-                  <th>Type</th>
-                  <th>Prévu</th>
-                  <th>Réel</th>
+                  <th>{t('common.type')}</th>
+                  <th>{t('dashboard.planned')}</th>
+                  <th>{t('dashboard.actual')}</th>
                   <th style={{ width: '50px' }}></th>
                 </tr>
               </thead>
@@ -1687,7 +1726,7 @@ const Dashboard = () => {
             onClick={() => addRow('epargne', { type: '', prevu: 0, reel: 0 })}
           >
             <i className="fas fa-plus"></i>
-            Ajouter une épargne
+            {i18n.language === 'en' ? 'Add savings' : 'Ajouter une épargne'}
           </button>
         </div>
       </div>{/* End content div */}
@@ -1701,9 +1740,9 @@ const Dashboard = () => {
             <div className="enterprise-features-header" onClick={() => setShowEnterpriseFeatures(!showEnterpriseFeatures)}>
               <h2>
                 <i className="fas fa-briefcase"></i>
-                Espace Entreprise
+                {t('dashboard.enterprise.title')}
               </h2>
-              <span className="enterprise-badge">PRIORITAIRE</span>
+              <span className="enterprise-badge">{i18n.language === 'en' ? 'PRIORITY' : 'PRIORITAIRE'}</span>
               <button className="btn-toggle-enterprise">
                 <i className={`fas fa-chevron-${showEnterpriseFeatures ? 'up' : 'down'}`}></i>
               </button>
@@ -1715,7 +1754,7 @@ const Dashboard = () => {
                 <div className="portfolio-selector-card">
                   <div className="portfolio-selector-header">
                     <i className="fas fa-folder-open"></i>
-                    <h3>Portefeuille actif</h3>
+                    <h3>{i18n.language === 'en' ? 'Active Portfolio' : 'Portefeuille actif'}</h3>
                   </div>
                   <div className="portfolio-selector-options">
                     <button 
@@ -1723,28 +1762,28 @@ const Dashboard = () => {
                       onClick={() => handlePortfolioChange('personal')}
                     >
                       <i className="fas fa-user"></i>
-                      <span>Personnel</span>
+                      <span>{t('dashboard.portfolio.personal')}</span>
                     </button>
                     <button 
                       className={`portfolio-option ${activePortfolio === 'professional' ? 'active' : ''}`}
                       onClick={() => handlePortfolioChange('professional')}
                     >
                       <i className="fas fa-building"></i>
-                      <span>Professionnel</span>
+                      <span>{t('dashboard.portfolio.professional')}</span>
                     </button>
                     <button 
                       className={`portfolio-option ${activePortfolio === 'investment' ? 'active' : ''}`}
                       onClick={() => handlePortfolioChange('investment')}
                     >
                       <i className="fas fa-chart-line"></i>
-                      <span>Investissement</span>
+                      <span>{i18n.language === 'en' ? 'Investment' : 'Investissement'}</span>
                     </button>
                     <button 
                       className={`portfolio-option ${activePortfolio === 'savings' ? 'active' : ''}`}
                       onClick={() => handlePortfolioChange('savings')}
                     >
                       <i className="fas fa-piggy-bank"></i>
-                      <span>Épargne</span>
+                      <span>{t('dashboard.savings')}</span>
                     </button>
                   </div>
                 </div>
@@ -1991,7 +2030,7 @@ const Dashboard = () => {
             onClick={() => handleSectionChange('charts')}
           >
             <i className="fas fa-chart-pie"></i>
-            <span>Graphiques</span>
+            <span>{i18n.language === 'en' ? 'Charts' : 'Graphiques'}</span>
           </button>
           <button 
             className={`bottom-nav-item ${activeSection === 'statistics' ? 'active' : ''}`}
@@ -2014,13 +2053,16 @@ const Dashboard = () => {
             onClick={() => setIsMobileMenuOpen(true)}
           >
             <i className="fas fa-ellipsis-h"></i>
-            <span>Plus</span>
+            <span>{i18n.language === 'en' ? 'More' : 'Plus'}</span>
           </button>
         </nav>
       </div>{/* End dashboard-main */}
 
       {/* Modal bloquant quand l'essai est expiré */}
       <TrialExpiredModal />
+
+      {/* Onboarding pour les nouveaux utilisateurs */}
+      <WelcomeOnboarding />
     </div>
   );
 };

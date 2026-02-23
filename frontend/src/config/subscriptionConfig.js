@@ -204,6 +204,7 @@ export const PRICING = {
   [PLANS.FREE]: {
     monthly: 0,
     annual: 0,
+    trialDays: 14,
     stripePriceId: {
       monthly: null,
       annual: null,
@@ -258,7 +259,8 @@ export const PRICING_DISPLAY = [
       'Objectifs d\'épargne',
       'Fonctionnalités Pro',
     ],
-    cta: 'Commencer gratuitement',
+    trialDays: 14,
+    cta: 'Essai gratuit 14 jours',
     ctaIcon: 'fa-rocket',
     popular: false,
   },

@@ -8,7 +8,9 @@ import {
   getFeaturedPosts,
   getBlogSitemap,
   getBlogStats,
-  addMissingImages
+  addMissingImages,
+  submitToIndexNow,
+  prerenderArticle
 } from '../controllers/blogController.js';
 
 const router = Router();
@@ -40,6 +42,12 @@ router.get('/cron/generate', generateDailyPost); // Support GET pour certains se
 
 // GET /api/blog/cron/add-images - Ajouter des images aux articles existants
 router.get('/cron/add-images', addMissingImages);
+
+// GET /api/blog/cron/indexnow - Soumettre toutes les URLs à IndexNow (Bing)
+router.get('/cron/indexnow', submitToIndexNow);
+
+// GET /api/blog/render/:slug - Pré-rendu HTML pour les bots SEO (Bing, etc.)
+router.get('/render/:slug', prerenderArticle);
 
 // GET /api/blog/:slug - Récupérer un article par son slug (doit être en dernier car :slug capture tout)
 router.get('/:slug', getPostBySlug);

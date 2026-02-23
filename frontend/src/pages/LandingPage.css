@@ -381,6 +381,178 @@
 .stat-value.blue { color: #60a5fa; }
 
 /* ========================================
+   SOCIAL PROOF BANNER
+   ======================================== */
+.social-proof-banner {
+  padding: 1.25rem 0;
+  background: var(--gradient-primary);
+  color: white;
+  overflow: hidden;
+}
+
+.proof-ticker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2rem;
+  flex-wrap: wrap;
+}
+
+.proof-item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.95rem;
+  white-space: nowrap;
+}
+
+.proof-item i {
+  font-size: 1.1rem;
+  opacity: 0.9;
+}
+
+.proof-item strong {
+  font-weight: 800;
+}
+
+.proof-divider {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.5);
+}
+
+/* ========================================
+   HOW IT WORKS SECTION
+   ======================================== */
+.how-it-works-section {
+  padding: 5rem 0;
+  background: var(--bg-primary);
+}
+
+.steps-grid {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  margin-bottom: 3rem;
+}
+
+.step-card {
+  flex: 1;
+  max-width: 300px;
+  text-align: center;
+  padding: 2.5rem 2rem;
+  background: var(--bg-secondary);
+  border-radius: var(--radius-2xl);
+  border: 1px solid var(--border-color);
+  position: relative;
+  transition: all var(--transition-normal);
+}
+
+.step-card:hover {
+  transform: translateY(-8px);
+  box-shadow: var(--shadow-xl);
+  border-color: var(--primary);
+}
+
+.step-number {
+  position: absolute;
+  top: -16px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 32px;
+  height: 32px;
+  background: var(--gradient-primary);
+  color: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 0.875rem;
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+}
+
+.step-icon {
+  width: 72px;
+  height: 72px;
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(139, 92, 246, 0.1) 100%);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 1.25rem;
+  font-size: 1.75rem;
+  color: var(--primary);
+}
+
+.step-card h3 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 0.5rem;
+}
+
+.step-card p {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  margin: 0;
+}
+
+.step-arrow {
+  color: var(--primary);
+  font-size: 1.25rem;
+  opacity: 0.5;
+  flex-shrink: 0;
+}
+
+.steps-cta {
+  text-align: center;
+}
+
+/* ========================================
+   FLOATING CTA MOBILE
+   ======================================== */
+.floating-cta-mobile {
+  display: none;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 12px 16px;
+  padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  background: var(--bg-primary);
+  border-top: 1px solid var(--border-color);
+  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.15);
+  z-index: 999;
+}
+
+.floating-cta-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  padding: 16px;
+  background: var(--gradient-primary);
+  color: white;
+  border: none;
+  border-radius: 14px;
+  font-weight: 700;
+  font-size: 1.05rem;
+  text-decoration: none;
+  box-shadow: 0 4px 16px rgba(99, 102, 241, 0.4);
+  animation: floatingPulse 3s infinite;
+}
+
+@keyframes floatingPulse {
+  0%, 100% { box-shadow: 0 4px 16px rgba(99, 102, 241, 0.4); }
+  50% { box-shadow: 0 4px 24px rgba(99, 102, 241, 0.6); }
+}
+
+/* ========================================
    STATS SECTION
    ======================================== */
 .stats-section {
@@ -693,6 +865,11 @@
   -webkit-text-fill-color: transparent;
   background-clip: text;
   line-height: 1;
+}
+
+.amount.free-label {
+  font-size: 2.5rem;
+  letter-spacing: -0.5px;
 }
 
 .period {
@@ -1138,7 +1315,7 @@
 }
 
 .faq-item.open .faq-answer {
-  max-height: 300px;
+  max-height: 500px;
   padding: 0 2rem 1.5rem;
 }
 
@@ -1146,6 +1323,34 @@
   color: var(--text-secondary);
   line-height: 1.7;
   margin: 0;
+}
+
+/* FAQ Show More */
+.faq-show-more {
+  text-align: center;
+  margin-top: 1.5rem;
+}
+
+.btn-show-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 2rem;
+  background: transparent;
+  color: var(--primary-color);
+  border: 2px solid var(--primary-color);
+  border-radius: 50px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.btn-show-more:hover {
+  background: var(--primary-color);
+  color: white;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
 }
 
 /* ========================================
@@ -1185,6 +1390,58 @@
   font-size: 0.9rem;
   color: rgba(255, 255, 255, 0.8);
   margin-top: 1.5rem;
+}
+
+.cta-trust-badges {
+  display: flex;
+  gap: 1.5rem;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.cta-trust-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.85);
+  font-weight: 500;
+}
+
+.cta-trust-badge i {
+  color: #10b981;
+  font-size: 0.9rem;
+}
+
+/* Hero Urgency */
+.hero-urgency {
+  margin-top: 1.5rem;
+}
+
+.urgency-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.12) 0%, rgba(5, 150, 105, 0.12) 100%);
+  border: 1px solid rgba(16, 185, 129, 0.25);
+  color: #10b981;
+  padding: 10px 20px;
+  border-radius: 30px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  animation: urgencyPulse 3s ease infinite;
+}
+
+.urgency-badge i {
+  font-size: 1rem;
+}
+
+@keyframes urgencyPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.2); }
+  50% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
 }
 
 /* ========================================
@@ -1583,19 +1840,30 @@
     gap: 1rem;
   }
   
-  /* La carte du milieu (Pro) s'étend sur 2 colonnes */
+  /* La carte Pro s'affiche en premier et s'étend sur 2 colonnes */
   .pricing-grid > div:nth-child(2) {
+    order: -1;
     grid-column: 1 / -1;
-    max-width: 400px;
+    max-width: 480px;
     margin: 0 auto;
   }
-  
+
   .pricing-card {
     padding: 1.75rem 1.25rem;
   }
   
   .pricing-card.highlighted {
     transform: none;
+    border: 2px solid var(--primary);
+    box-shadow: 0 8px 32px rgba(99, 102, 241, 0.15);
+  }
+
+  .pricing-card.highlighted:hover {
+    transform: none;
+  }
+
+  .pricing-features li {
+    font-size: 0.875rem;
   }
   
   .footer-grid {
@@ -1761,6 +2029,29 @@
     padding: 1.5rem;
   }
   
+  /* Floating CTA on tablets too */
+  .floating-cta-mobile {
+    display: block;
+  }
+
+  /* How it works tablet */
+  .how-it-works-section {
+    padding: 3rem 0;
+  }
+
+  .steps-grid {
+    flex-wrap: wrap;
+  }
+
+  .step-card {
+    max-width: 250px;
+    padding: 2rem 1.5rem;
+  }
+
+  .step-arrow {
+    display: none;
+  }
+
   /* Blog responsive 1024px */
   .blog-section {
     padding: 3rem 0;
@@ -1909,12 +2200,79 @@
     font-size: 0.75rem;
   }
   
+  /* Show a compact version of preview on mobile */
   .hero-image {
-    display: none;
+    display: block;
+    max-width: 100%;
+    margin-top: 1.5rem;
   }
   
   .dashboard-preview {
+    padding: 1rem;
+    transform: none;
+    border-radius: var(--radius-xl);
+  }
+  
+  .dashboard-preview:hover {
+    transform: none;
+  }
+
+  /* Floating CTA mobile */
+  .floating-cta-mobile {
+    display: block;
+  }
+
+  /* Social proof banner mobile */
+  .social-proof-banner {
+    padding: 1rem 0;
+  }
+
+  .proof-ticker {
+    gap: 0.75rem 1.25rem;
+    justify-content: center;
+  }
+
+  .proof-item {
+    font-size: 0.8rem;
+  }
+
+  .proof-item i {
+    font-size: 0.9rem;
+  }
+
+  .proof-divider {
     display: none;
+  }
+
+  /* How it works mobile */
+  .how-it-works-section {
+    padding: 2.5rem 0;
+  }
+
+  .steps-grid {
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .step-card {
+    max-width: 100%;
+    padding: 2rem 1.5rem;
+  }
+
+  .step-arrow {
+    transform: rotate(90deg);
+  }
+
+  .step-icon {
+    width: 60px;
+    height: 60px;
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+  }
+
+  /* Padding bottom for floating CTA */
+  .landing-footer {
+    padding-bottom: 80px !important;
   }
 
   /* Stats mobile */
@@ -1992,92 +2350,254 @@
     line-height: 1.5;
   }
 
-  /* Pricing mobile */
+  /* ============================
+     PRICING MOBILE REDESIGN
+     ============================ */
   .pricing-section {
     padding: 2.5rem 0;
   }
   
-  .pricing-toggle {
-    margin-bottom: 1.5rem;
+  .pricing-section .section-header h2 {
+    font-size: 1.5rem;
   }
   
-  .pricing-toggle > span {
-    font-size: 0.8125rem;
-  }
-  
-  .toggle-switch {
-    width: 44px;
-    height: 24px;
-  }
-  
-  .toggle-slider::before {
-    width: 18px;
-    height: 18px;
-  }
-  
-  .pricing-toggle .toggle-switch.active .toggle-slider::before {
-    transform: translateX(20px);
-  }
-  
-  /* Sur mobile : 1 colonne */
-  .pricing-grid {
-    grid-template-columns: 1fr;
-    gap: 1.5rem;
-    max-width: 400px;
-    margin: 0 auto 2rem;
-    padding: 0 1rem;
-  }
-  
-  .pricing-card {
-    padding: 1.5rem 1.25rem;
-  }
-  
-  .pricing-card.highlighted {
-    transform: none;
-  }
-  
-  .pricing-header {
-    margin-bottom: 1rem;
-  }
-  
-  .pricing-header h3 {
-    font-size: 1.25rem;
-  }
-  
-  .pricing-description {
+  .pricing-section .section-header p {
     font-size: 0.875rem;
-  }
-  
-  .pricing-price {
-    margin-bottom: 1rem;
+    max-width: 100%;
   }
 
-  .amount {
-    font-size: 2.5rem;
+  /* Toggle plus visible sur mobile */
+  .pricing-toggle {
+    margin-bottom: 2rem;
+    background: var(--bg-primary);
+    padding: 0.5rem 1rem;
+    border-radius: var(--radius-full);
+    box-shadow: var(--shadow-sm);
+    display: inline-flex;
+    gap: 0.75rem;
+  }
+
+  .pricing-toggle > span {
+    font-size: 0.875rem;
+    white-space: nowrap;
+  }
+
+  .toggle-switch {
+    width: 48px;
+    height: 26px;
+    flex-shrink: 0;
   }
   
-  .period {
+  .toggle-slider {
+    width: 20px;
+    height: 20px;
+    top: 3px;
+    left: 3px;
+  }
+  
+  .toggle-switch.annual .toggle-slider {
+    transform: translateX(22px);
+  }
+
+  .savings-badge {
+    font-size: 0.7rem;
+    padding: 0.2rem 0.5rem;
+  }
+
+  /* Grille 1 colonne - Pro en premier (order) */
+  .pricing-grid {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+    max-width: 480px;
+    margin: 0 auto 2rem;
+    padding: 0 0.5rem;
+  }
+
+  /* Pro card en premier sur mobile - reset des contraintes tablette */
+  .pricing-grid > div:nth-child(2) {
+    order: -1;
+    grid-column: auto;
+    max-width: none;
+    margin: 0;
+  }
+
+  /* ---- Carte de base mobile - taille uniforme ---- */
+  .pricing-card {
+    padding: 2rem 1.5rem;
+    border-radius: 1.25rem;
+    border-width: 1px;
+  }
+
+  .pricing-card:hover {
+    transform: none;
+  }
+
+  /* ---- Carte PRO (highlighted) - mise en avant mobile ---- */
+  .pricing-card.highlighted {
+    transform: none;
+    border: 2px solid var(--primary);
+    box-shadow: 0 8px 32px rgba(99, 102, 241, 0.18);
+    padding: 2.25rem 1.5rem 2rem;
+    background: linear-gradient(175deg, var(--bg-primary) 0%, rgba(99, 102, 241, 0.06) 100%);
+    position: relative;
+  }
+
+  .pricing-card.highlighted:hover {
+    transform: none;
+    box-shadow: 0 8px 32px rgba(99, 102, 241, 0.22);
+  }
+
+  .pricing-card.highlighted .pricing-badge {
+    font-size: 0.8rem;
+    padding: 0.45rem 1.25rem;
+    top: -14px;
+  }
+
+  .pricing-card.highlighted .pricing-header h3 {
+    font-size: 1.4rem;
+  }
+
+  .pricing-card.highlighted .amount {
+    font-size: 3rem;
+  }
+
+  .pricing-card.highlighted .pricing-features li {
     font-size: 0.875rem;
   }
-  
-  .pricing-features {
+
+  .pricing-card.highlighted .btn-pricing {
+    padding: 1.1rem 1.5rem;
+    font-size: 1.05rem;
+  }
+
+  /* ---- Carte Entreprise mobile ---- */
+  .pricing-card.enterprise {
+    border: 1px solid #8b5cf6;
+  }
+
+  /* ---- Header ---- */
+  .pricing-header {
     margin-bottom: 1.25rem;
   }
   
+  .pricing-header h3 {
+    font-size: 1.3rem;
+    margin-bottom: 0.35rem;
+  }
+  
+  .pricing-description {
+    font-size: 0.8125rem;
+    margin-bottom: 1.25rem;
+    line-height: 1.4;
+  }
+  
+  /* ---- Prix ---- */
+  .pricing-price {
+    margin-bottom: 0.5rem;
+    gap: 0.15rem;
+  }
+
+  .amount {
+    font-size: 2.75rem;
+  }
+
+  .amount.free-label {
+    font-size: 2.75rem;
+  }
+
+  .currency {
+    font-size: 1.25rem;
+  }
+  
+  .period {
+    font-size: 0.8125rem;
+    margin-left: 0.15rem;
+  }
+
+  .monthly-equivalent {
+    font-size: 0.8rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .savings-tag {
+    font-size: 0.75rem;
+    padding: 0.3rem 0.75rem;
+    margin: 0.5rem auto 0;
+  }
+
+  /* ---- Liste de features compacte ---- */
+  .pricing-features {
+    margin: 1rem 0 1.25rem;
+    padding: 0;
+  }
+  
   .pricing-features li {
-    font-size: 0.875rem;
-    padding: 0.5rem 0;
+    font-size: 0.8125rem;
+    padding: 0.45rem 0;
+    gap: 0.6rem;
+    line-height: 1.4;
+    border-bottom: 1px solid var(--border-light);
+  }
+
+  .pricing-features li:last-child {
+    border-bottom: none;
   }
   
   .pricing-features li i {
-    font-size: 0.875rem;
-    width: 20px;
+    font-size: 0.8rem;
+    width: 18px;
+    min-width: 18px;
+    text-align: center;
+  }
+
+  .pricing-features li.highlight {
+    margin: 0 -0.75rem;
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+    border-radius: 0.5rem;
+  }
+
+  .pricing-features li.not-included {
+    opacity: 0.4;
+    font-size: 0.75rem;
+    padding: 0.3rem 0;
+  }
+
+  /* ---- Bouton CTA plus gros sur mobile ---- */
+  .btn-pricing {
+    padding: 1rem 1.5rem;
+    font-size: 1rem;
+    font-weight: 700;
+    border-radius: 0.875rem;
+    gap: 0.6rem;
+    margin-top: auto;
+  }
+
+  .btn-pricing.btn-primary {
+    box-shadow: 0 4px 16px rgba(99, 102, 241, 0.3);
+  }
+
+  .btn-pricing.btn-secondary {
+    font-weight: 600;
+  }
+
+  .pricing-trial {
+    font-size: 0.75rem;
+    margin-top: 0.75rem;
+  }
+
+  /* ---- Footer pricing ---- */
+  .pricing-footer {
+    padding-top: 1rem;
+  }
+
+  .pricing-footer p {
+    font-size: 0.8125rem;
+    line-height: 1.5;
   }
   
-  .pricing-card .btn-primary,
-  .pricing-card .btn-secondary {
-    padding: 0.875rem 1.25rem;
-    font-size: 0.9375rem;
+  .pricing-note {
+    font-size: 0.75rem !important;
   }
   
   /* Testimonials mobile */
@@ -2299,11 +2819,51 @@
   }
   
   .amount {
-    font-size: 2rem;
+    font-size: 2.5rem;
   }
-  
+
+  .amount.free-label {
+    font-size: 2.5rem;
+  }
+
   .pricing-card {
-    padding: 1rem 0.875rem;
+    padding: 1.5rem 1.25rem;
+  }
+
+  .pricing-card.highlighted {
+    padding: 1.75rem 1.25rem 1.5rem;
+  }
+
+  .pricing-card.highlighted .amount {
+    font-size: 2.75rem;
+  }
+
+  .pricing-card.highlighted .pricing-header h3 {
+    font-size: 1.25rem;
+  }
+
+  .pricing-header h3 {
+    font-size: 1.15rem;
+  }
+
+  .pricing-features li {
+    font-size: 0.75rem;
+    padding: 0.35rem 0;
+  }
+
+  .pricing-features li i {
+    width: 16px;
+    min-width: 16px;
+    font-size: 0.7rem;
+  }
+
+  .btn-pricing {
+    padding: 0.875rem 1rem;
+    font-size: 0.9375rem;
+  }
+
+  .pricing-grid {
+    padding: 0 0.25rem;
   }
   
   .feature-card {

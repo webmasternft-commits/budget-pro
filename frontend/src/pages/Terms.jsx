@@ -1,16 +1,19 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import StaticHeader from '../components/StaticHeader';
 import './StaticPages.css';
 import './LegalPages.css';
 
 const Terms = () => {
+  const { t, i18n } = useTranslation();
+  
   useEffect(() => {
     window.scrollTo(0, 0);
-    document.title = 'Conditions Générales d\'Utilisation - BudgetPro';
-  }, []);
+    document.title = i18n.language === 'en' ? 'Terms of Service - BudgetPro' : "Conditions Générales d'Utilisation - BudgetPro";
+  }, [i18n.language]);
 
-  const lastUpdated = '5 février 2026';
+  const lastUpdated = i18n.language === 'en' ? 'February 5, 2026' : '5 février 2026';
 
   return (
     <div className="static-page legal-page">

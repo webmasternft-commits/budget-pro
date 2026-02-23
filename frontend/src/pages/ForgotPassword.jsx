@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTheme } from '../context/ThemeContext';
 import { Button, Input, Card } from '../components/ui';
-import { authService } from '../services/authService';
+import api from '../services/api';
 import './Auth.css';
 
 const ForgotPassword = () => {
@@ -18,9 +18,7 @@ const ForgotPassword = () => {
     setLoading(true);
 
     try {
-      // Simuler l'envoi d'email (à implémenter côté backend)
-      await new Promise(resolve => setTimeout(resolve, 1500));
-      // await authService.forgotPassword(email);
+      await authService.forgotPassword(email);
       setSuccess(true);
     } catch (err) {
       setError(err.response?.data?.message || 'Une erreur est survenue. Veuillez réessayer.');

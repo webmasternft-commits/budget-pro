@@ -1,4 +1,5 @@
 import { Component } from 'react';
+import { captureError } from '../lib/sentry';
 import './ErrorBoundary.css';
 
 class ErrorBoundary extends Component {
@@ -23,8 +24,11 @@ class ErrorBoundary extends Component {
       console.error('ErrorBoundary caught an error:', error, errorInfo);
     }
     
-    // TODO: Send to error reporting service (Sentry, etc.)
-    // logErrorToService(error, errorInfo);
+    // Envoyer à Sentry
+    captureError(error, {
+      componentStack: errorInfo?.componentStack,
+      boundary: 'ErrorBoundary'
+    });
   }
 
   handleRetry = () => {

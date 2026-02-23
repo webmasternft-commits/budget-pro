@@ -1,15 +1,17 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import StaticHeader from '../components/StaticHeader';
 import './StaticPages.css';
 
 const Careers = () => {
+  const { t, i18n } = useTranslation();
   const [selectedDepartment, setSelectedDepartment] = useState('all');
 
   useEffect(() => {
     window.scrollTo(0, 0);
-    document.title = 'Carrières - BudgetPro | Rejoignez notre équipe';
-  }, []);
+    document.title = i18n.language === 'en' ? 'Careers - BudgetPro | Join our team' : 'Carrières - BudgetPro | Rejoignez notre équipe';
+  }, [i18n.language]);
 
   const benefits = [
     { icon: 'fa-home', title: 'Télétravail flexible', description: 'Travaillez d\'où vous voulez, quand vous voulez' },

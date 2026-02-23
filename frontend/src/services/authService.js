@@ -71,6 +71,18 @@ export const authService = {
     return localStorage.getItem(TOKEN_KEY);
   },
 
+  // Mot de passe oublié
+  async forgotPassword(email) {
+    const response = await api.post('/auth/forgot-password', { email });
+    return response;
+  },
+
+  // Réinitialiser le mot de passe
+  async resetPassword(token, password) {
+    const response = await api.post('/auth/reset-password', { token, password });
+    return response;
+  },
+
   // Vérifier si l'utilisateur est authentifié
   isAuthenticated() {
     return !!this.getToken();

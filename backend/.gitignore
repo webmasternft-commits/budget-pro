@@ -36,3 +36,4 @@ tmpclaude-*
 prisma/migrations/*.sql
 
 .vercel
+.env*.local

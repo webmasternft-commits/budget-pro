@@ -1,11 +1,17 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { stripeService } from '../services/stripeService';
 import { authService } from '../services/authService';
+import { trackCheckoutStarted, trackPricingViewed } from '../lib/analytics';
 
 const PricingCard = ({ plan, isAnnual }) => {
+  const { t, i18n } = useTranslation();
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  
+  // Devise selon la langue
+  const currency = i18n.language === 'en' ? '$' : '€';
 
   const handleSubscribe = async () => {
     // Check if user is logged in
@@ -18,13 +24,13 @@ const PricingCard = ({ plan, isAnnual }) => {
     }
 
     // Free plan - just redirect to dashboard
-    if (plan.price === '0') {
+    if (plan.planName === 'free') {
       navigate('/dashboard');
       return;
     }
 
-    // Paid plans - create Stripe checkout
     setLoading(true);
+    trackCheckoutStarted(plan.planName, plan.price);
     try {
       console.log('Creating checkout with priceId:', plan.priceId, 'plan:', plan.planName);
       const response = await stripeService.createCheckoutSession(
@@ -38,18 +44,24 @@ const PricingCard = ({ plan, isAnnual }) => {
         window.location.href = response.data.url;
       } else {
         console.error('Invalid response:', response);
-        alert('Erreur lors de la création du paiement. Veuillez réessayer.');
+        alert(i18n.language === 'en' 
+          ? 'Error creating payment. Please try again.' 
+          : 'Erreur lors de la création du paiement. Veuillez réessayer.');
       }
     } catch (error) {
       console.error('Checkout error:', error);
-      alert('Une erreur est survenue. Veuillez réessayer.');
+      alert(i18n.language === 'en' 
+        ? 'An error occurred. Please try again.' 
+        : 'Une erreur est survenue. Veuillez réessayer.');
     } finally {
       setLoading(false);
     }
   };
 
+  const isFree = plan.planName === 'free';
+
   // Calcul du prix mensuel équivalent pour l'affichage annuel
-  const monthlyEquivalent = isAnnual && plan.annualPrice && plan.annualPrice !== '0' 
+  const monthlyEquivalent = isAnnual && !isFree && plan.annualPrice
     ? (parseFloat(plan.annualPrice.replace(',', '.')) / 12).toFixed(2).replace('.', ',') 
     : null;
 
@@ -62,15 +74,23 @@ const PricingCard = ({ plan, isAnnual }) => {
         <p className="pricing-description">{plan.description}</p>
         
         <div className="pricing-price">
-          <span className="amount">{plan.price}</span>
-          <span className="currency">€</span>
+          {isFree ? (
+            <span className="amount free-label">{plan.price}</span>
+          ) : (
+            <>
+              <span className="amount">{plan.price}</span>
+              <span className="currency">{currency}</span>
+            </>
+          )}
           <span className="period">{plan.period}</span>
         </div>
         
         {/* Affichage du prix mensuel équivalent pour les plans annuels */}
         {isAnnual && monthlyEquivalent && (
           <div className="monthly-equivalent">
-            soit {monthlyEquivalent}€/mois
+            {i18n.language === 'en' 
+              ? `${currency}${monthlyEquivalent}/month` 
+              : `soit ${monthlyEquivalent}${currency}/mois`}
           </div>
         )}
         
@@ -112,11 +132,11 @@ const PricingCard = ({ plan, isAnnual }) => {
         {loading ? (
           <>
             <i className="fas fa-spinner fa-spin"></i>
-            Chargement...
+            {t('common.loading')}
           </>
         ) : (
           <>
-            {plan.price === '0' ? (
+            {isFree ? (
               <i className="fas fa-rocket"></i>
             ) : (
               <i className="fas fa-arrow-right"></i>
@@ -126,9 +146,16 @@ const PricingCard = ({ plan, isAnnual }) => {
         )}
       </button>
       
-      {plan.price !== '0' && (
-        <p className="pricing-trial">Aucune carte bancaire requise</p>
-      )}
+      <p className="pricing-trial">
+        {isFree 
+          ? (i18n.language === 'en' 
+              ? 'Free for 14 days, no credit card required' 
+              : 'Gratuit 14 jours, sans carte bancaire')
+          : (i18n.language === 'en' 
+              ? 'No credit card required' 
+              : 'Aucune carte bancaire requise')
+        }
+      </p>
     </div>
   );
 };

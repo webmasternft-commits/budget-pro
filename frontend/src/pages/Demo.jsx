@@ -1,12 +1,19 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '../context/ThemeContext';
 import { DonutChart, BarChart, ProgressRing } from '../components/Charts';
+import { trackDemoViewed } from '../lib/analytics';
 import './Demo.css';
 
-const MONTHS = [
+const MONTHS_FR = [
   'Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin',
   'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'
+];
+
+const MONTHS_EN = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December'
 ];
 
 // Données de démonstration
@@ -39,12 +46,17 @@ const DEMO_DATA = {
 };
 
 const Demo = () => {
+  const { t, i18n } = useTranslation();
   const { isDark, toggleTheme } = useTheme();
   const navigate = useNavigate();
   const [currentMonth, setCurrentMonth] = useState(new Date().getMonth());
   const [data, setData] = useState(DEMO_DATA);
   const [showCharts, setShowCharts] = useState(true);
   const [showTip, setShowTip] = useState(true);
+  
+  const MONTHS = i18n.language === 'en' ? MONTHS_EN : MONTHS_FR;
+
+  useEffect(() => { trackDemoViewed(); }, []);
 
   // Calculs
   const totals = useMemo(() => {
@@ -114,12 +126,12 @@ const Demo = () => {
         <div className="demo-banner-content">
           <div className="demo-badge">
             <i className="fas fa-flask"></i>
-            MODE DÉMO
+            {i18n.language === 'en' ? 'DEMO MODE' : 'MODE DÉMO'}
           </div>
-          <p>Explorez librement ! Vos modifications ne seront pas sauvegardées.</p>
+          <p>{i18n.language === 'en' ? 'Explore freely! Your changes will not be saved.' : 'Explorez librement ! Vos modifications ne seront pas sauvegardées.'}</p>
           <Link to="/register" className="demo-cta-btn">
             <i className="fas fa-rocket"></i>
-            Créer mon compte gratuit
+            {i18n.language === 'en' ? 'Create my free account' : 'Créer mon compte gratuit'}
           </Link>
         </div>
       </div>
@@ -130,7 +142,7 @@ const Demo = () => {
           <div className="demo-tip-content">
             <i className="fas fa-lightbulb"></i>
             <div>
-              <strong>Astuce :</strong> Cliquez sur les montants pour les modifier et voir les graphiques se mettre à jour en temps réel !
+              <strong>{i18n.language === 'en' ? 'Tip:' : 'Astuce :'}</strong> {i18n.language === 'en' ? 'Click on amounts to edit them and see the charts update in real-time!' : 'Cliquez sur les montants pour les modifier et voir les graphiques se mettre à jour en temps réel !'}
             </div>
             <button onClick={() => setShowTip(false)} className="demo-tip-close">
               <i className="fas fa-times"></i>
@@ -150,7 +162,7 @@ const Demo = () => {
               <h1>
                 <i className="fas fa-chart-line"></i>
                 Budget Manager Pro
-                <span className="demo-label">Démo</span>
+                <span className="demo-label">{i18n.language === 'en' ? 'Demo' : 'Démo'}</span>
               </h1>
               <p>{MONTHS[currentMonth]} 2026</p>
             </div>
@@ -161,7 +173,7 @@ const Demo = () => {
                 <i className="fas fa-user"></i>
               </div>
               <div className="demo-user-details">
-                <span className="demo-user-name">Utilisateur Démo</span>
+                <span className="demo-user-name">{i18n.language === 'en' ? 'Demo User' : 'Utilisateur Démo'}</span>
                 <span className="demo-user-email">demo@budgetpro.fr</span>
               </div>
             </div>
@@ -187,57 +199,57 @@ const Demo = () => {
       <div className="stats-grid">
         <div className="stat-card revenus">
           <div className="stat-header">
-            <div className="stat-label">Revenus Total</div>
+            <div className="stat-label">{i18n.language === 'en' ? 'Total Income' : 'Revenus Total'}</div>
             <div className="stat-icon">
               <i className="fas fa-wallet"></i>
             </div>
           </div>
-          <div className="stat-value">{totals.totalRevenus.toFixed(2)} €</div>
+          <div className="stat-value">{totals.totalRevenus.toFixed(2)} {t('common.currency')}</div>
           <div className="stat-trend trend-up">
             <i className="fas fa-arrow-up"></i>
-            <span>+2.3% vs prévu</span>
+            <span>{i18n.language === 'en' ? '+2.3% vs planned' : '+2.3% vs prévu'}</span>
           </div>
         </div>
 
         <div className="stat-card depenses">
           <div className="stat-header">
-            <div className="stat-label">Dépenses Total</div>
+            <div className="stat-label">{i18n.language === 'en' ? 'Total Expenses' : 'Dépenses Total'}</div>
             <div className="stat-icon">
               <i className="fas fa-credit-card"></i>
             </div>
           </div>
-          <div className="stat-value">{totals.totalDepenses.toFixed(2)} €</div>
+          <div className="stat-value">{totals.totalDepenses.toFixed(2)} {t('common.currency')}</div>
           <div className="stat-trend trend-down">
             <i className="fas fa-arrow-down"></i>
-            <span>-5.1% vs prévu</span>
+            <span>{i18n.language === 'en' ? '-5.1% vs planned' : '-5.1% vs prévu'}</span>
           </div>
         </div>
 
         <div className="stat-card epargne">
           <div className="stat-header">
-            <div className="stat-label">Épargne Total</div>
+            <div className="stat-label">{i18n.language === 'en' ? 'Total Savings' : 'Épargne Total'}</div>
             <div className="stat-icon">
               <i className="fas fa-piggy-bank"></i>
             </div>
           </div>
-          <div className="stat-value">{totals.totalEpargne.toFixed(2)} €</div>
+          <div className="stat-value">{totals.totalEpargne.toFixed(2)} {t('common.currency')}</div>
           <div className="stat-trend trend-up">
             <i className="fas fa-arrow-up"></i>
-            <span>+8.3% vs prévu</span>
+            <span>{i18n.language === 'en' ? '+8.3% vs planned' : '+8.3% vs prévu'}</span>
           </div>
         </div>
 
         <div className={`stat-card reste ${totals.reste >= 0 ? 'positive' : 'negative'}`}>
           <div className="stat-header">
-            <div className="stat-label">Reste à Dépenser</div>
+            <div className="stat-label">{i18n.language === 'en' ? 'Remaining' : 'Reste à Dépenser'}</div>
             <div className="stat-icon">
               <i className="fas fa-coins"></i>
             </div>
           </div>
-          <div className="stat-value">{totals.reste.toFixed(2)} €</div>
+          <div className="stat-value">{totals.reste.toFixed(2)} {t('common.currency')}</div>
           <div className={`stat-trend ${totals.reste >= 0 ? 'trend-up' : 'trend-down'}`}>
             <i className={`fas fa-${totals.reste >= 0 ? 'check' : 'exclamation-triangle'}`}></i>
-            <span>{totals.reste >= 0 ? 'Excédent' : 'Déficit'}</span>
+            <span>{totals.reste >= 0 ? (i18n.language === 'en' ? 'Surplus' : 'Excédent') : (i18n.language === 'en' ? 'Deficit' : 'Déficit')}</span>
           </div>
         </div>
       </div>
@@ -247,15 +259,15 @@ const Demo = () => {
         <div className="charts-section">
           <div className="charts-grid">
             <div className="chart-card">
-              <h3>Répartition des Dépenses</h3>
+              <h3>{i18n.language === 'en' ? 'Expense Breakdown' : 'Répartition des Dépenses'}</h3>
               <DonutChart data={chartData.donut} size={220} />
             </div>
             <div className="chart-card">
-              <h3>Prévu vs Réel</h3>
+              <h3>{i18n.language === 'en' ? 'Planned vs Actual' : 'Prévu vs Réel'}</h3>
               <BarChart data={chartData.bar} height={180} />
             </div>
             <div className="chart-card budget-gauge">
-              <h3>Utilisation du Budget</h3>
+              <h3>{i18n.language === 'en' ? 'Budget Usage' : 'Utilisation du Budget'}</h3>
               <div className="gauge-container">
                 <ProgressRing percentage={budgetPercent} size={120} strokeWidth={12} />
                 <p className="gauge-label">
@@ -289,7 +301,7 @@ const Demo = () => {
         {/* Progress Bar */}
         <div className="budget-progress">
           <div className="progress-label">
-            <span>Budget utilisé</span>
+            <span>{i18n.language === 'en' ? 'Budget used' : 'Budget utilisé'}</span>
             <span>{budgetPercent.toFixed(0)}%</span>
           </div>
           <div className="progress-bar-bg">
@@ -312,26 +324,26 @@ const Demo = () => {
               <div className="section-icon">
                 <i className="fas fa-chart-pie"></i>
               </div>
-              Récapitulatif
+              {i18n.language === 'en' ? 'Overview' : 'Récapitulatif'}
             </h2>
           </div>
           <div className="recap-cards">
             {Object.entries(recap).map(([key, value]) => (
               <div className="recap-card" key={key}>
                 <div className="recap-label">
-                  {key === 'revenus' ? '💵 Revenus' :
-                   key === 'depensesFixes' ? '🏠 Dépenses Fixes' :
-                   key === 'depensesVariables' ? '🛒 Dépenses Variables' :
-                   '🏦 Épargne'}
+                  {key === 'revenus' ? (i18n.language === 'en' ? '💵 Income' : '💵 Revenus') :
+                   key === 'depensesFixes' ? (i18n.language === 'en' ? '🏠 Fixed Expenses' : '🏠 Dépenses Fixes') :
+                   key === 'depensesVariables' ? (i18n.language === 'en' ? '🛒 Variable Expenses' : '🛒 Dépenses Variables') :
+                   (i18n.language === 'en' ? '🏦 Savings' : '🏦 Épargne')}
                 </div>
                 <div className="recap-values">
                   <div className="recap-amount prevu">
-                    <div className="recap-amount-label">Prévu</div>
-                    <div className="recap-amount-value">{value.prevu.toFixed(2)} €</div>
+                    <div className="recap-amount-label">{i18n.language === 'en' ? 'Planned' : 'Prévu'}</div>
+                    <div className="recap-amount-value">{value.prevu.toFixed(2)} {t('common.currency')}</div>
                   </div>
                   <div className="recap-amount reel">
-                    <div className="recap-amount-label">Réel</div>
-                    <div className="recap-amount-value">{value.reel.toFixed(2)} €</div>
+                    <div className="recap-amount-label">{i18n.language === 'en' ? 'Actual' : 'Réel'}</div>
+                    <div className="recap-amount-value">{value.reel.toFixed(2)} {t('common.currency')}</div>
                   </div>
                 </div>
               </div>
@@ -346,17 +358,17 @@ const Demo = () => {
               <div className="section-icon revenus-icon">
                 <i className="fas fa-wallet"></i>
               </div>
-              Revenus
+              {i18n.language === 'en' ? 'Income' : 'Revenus'}
             </h2>
           </div>
           <div className="table-container">
             <table>
               <thead>
                 <tr>
-                  <th>Type</th>
-                  <th>Prévu</th>
-                  <th>Réel</th>
-                  <th>Écart</th>
+                  <th>{i18n.language === 'en' ? 'Type' : 'Type'}</th>
+                  <th>{i18n.language === 'en' ? 'Planned' : 'Prévu'}</th>
+                  <th>{i18n.language === 'en' ? 'Actual' : 'Réel'}</th>
+                  <th>{i18n.language === 'en' ? 'Diff' : 'Écart'}</th>
                 </tr>
               </thead>
               <tbody>
@@ -409,17 +421,17 @@ const Demo = () => {
               <div className="section-icon depenses-fixes-icon">
                 <i className="fas fa-home"></i>
               </div>
-              Dépenses Fixes
+              {i18n.language === 'en' ? 'Fixed Expenses' : 'Dépenses Fixes'}
             </h2>
           </div>
           <div className="table-container">
             <table>
               <thead>
                 <tr>
-                  <th>Facture</th>
-                  <th>Prévu</th>
-                  <th>Réel</th>
-                  <th>Écart</th>
+                  <th>{i18n.language === 'en' ? 'Bill' : 'Facture'}</th>
+                  <th>{i18n.language === 'en' ? 'Planned' : 'Prévu'}</th>
+                  <th>{i18n.language === 'en' ? 'Actual' : 'Réel'}</th>
+                  <th>{i18n.language === 'en' ? 'Diff' : 'Écart'}</th>
                 </tr>
               </thead>
               <tbody>
@@ -472,17 +484,17 @@ const Demo = () => {
               <div className="section-icon depenses-var-icon">
                 <i className="fas fa-shopping-cart"></i>
               </div>
-              Dépenses Variables
+              {i18n.language === 'en' ? 'Variable Expenses' : 'Dépenses Variables'}
             </h2>
           </div>
           <div className="table-container">
             <table>
               <thead>
                 <tr>
-                  <th>Achats</th>
-                  <th>Prévu</th>
-                  <th>Réel</th>
-                  <th>Écart</th>
+                  <th>{i18n.language === 'en' ? 'Purchase' : 'Achats'}</th>
+                  <th>{i18n.language === 'en' ? 'Planned' : 'Prévu'}</th>
+                  <th>{i18n.language === 'en' ? 'Actual' : 'Réel'}</th>
+                  <th>{i18n.language === 'en' ? 'Diff' : 'Écart'}</th>
                 </tr>
               </thead>
               <tbody>
@@ -535,17 +547,17 @@ const Demo = () => {
               <div className="section-icon epargne-icon">
                 <i className="fas fa-piggy-bank"></i>
               </div>
-              Épargne
+              {i18n.language === 'en' ? 'Savings' : 'Épargne'}
             </h2>
           </div>
           <div className="table-container">
             <table>
               <thead>
                 <tr>
-                  <th>Type</th>
-                  <th>Prévu</th>
-                  <th>Réel</th>
-                  <th>Écart</th>
+                  <th>{i18n.language === 'en' ? 'Type' : 'Type'}</th>
+                  <th>{i18n.language === 'en' ? 'Planned' : 'Prévu'}</th>
+                  <th>{i18n.language === 'en' ? 'Actual' : 'Réel'}</th>
+                  <th>{i18n.language === 'en' ? 'Diff' : 'Écart'}</th>
                 </tr>
               </thead>
               <tbody>
@@ -594,22 +606,22 @@ const Demo = () => {
         {/* CTA Final */}
         <div className="demo-cta-section">
           <div className="demo-cta-content">
-            <h2>Vous aimez ce que vous voyez ?</h2>
-            <p>Créez votre compte gratuit et commencez à gérer votre budget dès maintenant !</p>
+            <h2>{i18n.language === 'en' ? 'Like what you see?' : 'Vous aimez ce que vous voyez ?'}</h2>
+            <p>{i18n.language === 'en' ? 'Create your free account and start managing your budget now!' : 'Créez votre compte gratuit et commencez à gérer votre budget dès maintenant !'}</p>
             <div className="demo-cta-buttons">
               <Link to="/register" className="btn-primary btn-large">
                 <i className="fas fa-rocket"></i>
-                Créer mon compte gratuit
+                {i18n.language === 'en' ? 'Create my free account' : 'Créer mon compte gratuit'}
               </Link>
               <Link to="/" className="btn-secondary btn-large">
                 <i className="fas fa-home"></i>
-                Retour à l'accueil
+                {i18n.language === 'en' ? 'Back to home' : 'Retour à l\'accueil'}
               </Link>
             </div>
             <div className="demo-cta-features">
-              <span><i className="fas fa-check"></i> Gratuit à vie</span>
-              <span><i className="fas fa-check"></i> Sans carte bancaire</span>
-              <span><i className="fas fa-check"></i> Données sécurisées</span>
+              <span><i className="fas fa-check"></i> {i18n.language === 'en' ? 'Free forever' : 'Gratuit à vie'}</span>
+              <span><i className="fas fa-check"></i> {i18n.language === 'en' ? 'No credit card' : 'Sans carte bancaire'}</span>
+              <span><i className="fas fa-check"></i> {i18n.language === 'en' ? 'Secure data' : 'Données sécurisées'}</span>
             </div>
           </div>
         </div>

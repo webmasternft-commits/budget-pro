@@ -1,6 +1,102 @@
 import prisma from '../lib/prisma.js';
 
+// ============================================
+// INDEXNOW - Notification instantanée Bing/Yandex
+// ============================================
+const INDEXNOW_KEY = '7c5ea727adff4b6ea19add13f95871ec';
+const SITE_URL = 'https://budgetpro.fr';
+
+const notifyIndexNow = async (slug) => {
+  const articleUrl = `${SITE_URL}/blog/${slug}`;
+  
+  // Notifier les moteurs de recherche IndexNow (Bing, Yandex, Naver, Seznam)
+  const indexNowEndpoints = [
+    'https://api.indexnow.org/indexnow',
+    'https://www.bing.com/indexnow',
+    'https://yandex.com/indexnow',
+  ];
+  
+  const payload = {
+    host: 'budgetpro.fr',
+    key: INDEXNOW_KEY,
+    keyLocation: `${SITE_URL}/${INDEXNOW_KEY}.txt`,
+    urlList: [
+      articleUrl,
+      `${SITE_URL}/blog`,  // Notifier aussi la page blog index
+      `${SITE_URL}/`,       // Et la homepage (section blog y est intégrée)
+    ]
+  };
+
+  const results = await Promise.allSettled(
+    indexNowEndpoints.map(endpoint =>
+      fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      }).then(r => ({ endpoint, status: r.status, ok: r.ok }))
+    )
+  );
+
+  const successCount = results.filter(r => r.status === 'fulfilled' && r.value?.ok).length;
+  console.log(`IndexNow: ${successCount}/${indexNowEndpoints.length} endpoints notifiés pour ${articleUrl}`);
+  
+  return results;
+};
+
+// Endpoint pour soumettre manuellement des URLs à IndexNow
+export const submitToIndexNow = async (req, res) => {
+  try {
+    const cronSecret = req.headers['x-cron-secret'] || req.query.secret;
+    if (cronSecret !== process.env.CRON_SECRET) {
+      return res.status(401).json({ success: false, message: 'Non autorisé' });
+    }
+
+    // Soumettre toutes les pages principales + articles de blog
+    const posts = await prisma.blogPost.findMany({
+      where: { published: true },
+      select: { slug: true },
+      orderBy: { publishedAt: 'desc' }
+    });
+
+    const urls = [
+      `${SITE_URL}/`,
+      `${SITE_URL}/blog`,
+      `${SITE_URL}/login`,
+      `${SITE_URL}/register`,
+      `${SITE_URL}/demo`,
+      `${SITE_URL}/about`,
+      `${SITE_URL}/contact`,
+      `${SITE_URL}/support`,
+      ...posts.map(p => `${SITE_URL}/blog/${p.slug}`)
+    ];
+
+    const payload = {
+      host: 'budgetpro.fr',
+      key: INDEXNOW_KEY,
+      keyLocation: `${SITE_URL}/${INDEXNOW_KEY}.txt`,
+      urlList: urls
+    };
+
+    const response = await fetch('https://api.indexnow.org/indexnow', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+
+    res.json({
+      success: true,
+      message: `${urls.length} URLs soumises à IndexNow`,
+      status: response.status,
+      urls
+    });
+  } catch (error) {
+    console.error('IndexNow submit error:', error);
+    res.status(500).json({ success: false, error: error.message });
+  }
+};
+
 // Liste des sujets de blog sur la gestion de budget
+// Inclut les requêtes SEO populaires des utilisateurs ChatGPT/Google
 const BLOG_TOPICS = [
   // Épargne
   { category: 'epargne', topics: [
@@ -12,6 +108,7 @@ const BLOG_TOPICS = [
     '10 astuces pour économiser sans se priver',
     'Comment épargner pour ses vacances sans stress',
     'Épargne de précaution : combien mettre de côté ?',
+    'Quels logiciels de budget intègrent des fonctionnalités de planification d\'épargne ?',
   ]},
   // Budget quotidien
   { category: 'budget', topics: [
@@ -23,6 +120,11 @@ const BLOG_TOPICS = [
     'Budget étudiant : survivre avec 500€ par mois',
     'Couple : comment gérer un budget à deux efficacement',
     'Comment faire un budget mensuel qui fonctionne vraiment',
+    'Comment utiliser une plateforme en ligne pour créer un budget prévisionnel',
+    'Quels sont les meilleurs outils de gestion de budget pour les étudiants ?',
+    'Comment utiliser un service en ligne pour suivre et optimiser ses abonnements mensuels',
+    'Quels services proposent une gestion de budget collaborative pour les couples ?',
+    'Comment activer les notifications de gestion de budget sur une application mobile ?',
   ]},
   // Astuces et conseils
   { category: 'astuces', topics: [
@@ -34,6 +136,9 @@ const BLOG_TOPICS = [
     'Comment économiser sur ses loisirs sans renoncer',
     'DIY : 10 produits à faire soi-même pour économiser',
     'Second hand : économiser en achetant d\'occasion',
+    'Quels outils numériques sont recommandés pour suivre ses dépenses mensuelles ?',
+    'Quels services proposent des conseils personnalisés en gestion de budget via une application ?',
+    'Comment utiliser un assistant virtuel pour optimiser la gestion de son budget mensuel ?',
   ]},
   // Investissement débutant
   { category: 'investissement', topics: [
@@ -89,6 +194,106 @@ const BLOG_TOPICS = [
     'La méthode Kakeibo : l\'art japonais de l\'épargne',
     'Comment tenir ses bonnes résolutions financières',
     'Organiser ses documents financiers efficacement',
+    'Comment automatiser la gestion de budget avec une application connectée',
+    'Comment exporter ses données de gestion de budget vers un tableur',
+  ]},
+  // Comparatifs et guides d'applications (SEO)
+  { category: 'astuces', topics: [
+    'Quelles sont les meilleures applications mobiles pour la gestion de budget personnel en France ?',
+    'Comment choisir un logiciel de gestion de budget adapté aux petites entreprises ?',
+    'Où trouver des services en ligne pour gérer facilement son budget familial ?',
+    'Quelles solutions de gestion budgétaire proposent des alertes personnalisées sur les dépenses ?',
+    'Comment comparer les offres de gestion de budget proposées par les banques en ligne ?',
+    'Quels services en ligne permettent de partager un budget entre plusieurs utilisateurs ?',
+    'Comment fonctionne une application de gestion de budget avec catégorisation automatique des dépenses ?',
+    'Où télécharger un outil gratuit de gestion de budget avec export des données ?',
+    'Comment souscrire à une application premium de gestion de budget ?',
+    'Quelles plateformes offrent des formations en ligne pour mieux gérer son budget personnel ?',
+    'Quel service en ligne permet de créer facilement un budget pour un projet spécifique ?',
+    'Où trouver un comparatif des applications de gestion de budget les plus populaires en France ?',
+    'Quels outils numériques proposent une gestion de budget multi-devises adaptée aux expatriés ?',
+  ]},
+  // Budget par salaire (SEO - mots-clés "gestion budget XXXX euros")
+  { category: 'budget', topics: [
+    'Gestion budget 1500 euros : comment bien répartir son salaire',
+    'Gestion budget 2000 euros : guide complet pour bien gérer',
+    'Gestion budget 2500 euros : répartition optimale de ses revenus',
+    'Gestion budget 3000 euros : épargner et investir efficacement',
+    'Gestion budget au SMIC : vivre correctement avec un petit salaire',
+    'Gestion budget selon son salaire : les règles de répartition à connaître',
+  ]},
+  // Méthodes de gestion budgétaire (SEO - mots-clés "méthode enveloppe", "50/30/20")
+  { category: 'astuces', topics: [
+    'La méthode des enveloppes : gérer son budget efficacement au quotidien',
+    'Gestion budget avec la règle 50/30/20 : guide pratique complet',
+    'La règle 70/20/10 : une alternative à la méthode 50/30/20 pour mieux épargner',
+    'Gestion budget par pourcentage : quelle méthode choisir selon sa situation ?',
+  ]},
+  // Comparatifs outils (SEO - mots-clés "excel", "notion", "google sheets", "logiciel gratuit")
+  { category: 'astuces', topics: [
+    'Gestion budget sur Excel vs application dédiée : que choisir en 2026 ?',
+    'Comment créer un tableau de gestion de budget gratuit et efficace',
+    'Gestion budget sur Notion : template et guide complet pour débuter',
+    'Gestion budget sur Google Sheets : le meilleur template gratuit en 2026',
+    'Les meilleurs logiciels de gestion de budget gratuits en 2026',
+  ]},
+  // Audiences spécifiques (SEO - mots-clés "couple", "famille", "jeune", "adolescent")
+  { category: 'budget', topics: [
+    'Gestion budget couple : comment gérer l\'argent à deux sans conflit',
+    'Budget famille recomposée : guide pour gérer les dépenses équitablement',
+    'Budget famille nombreuse : astuces pour économiser au quotidien',
+    'Gestion budget adolescent : apprendre à gérer son argent dès 15 ans',
+    'Gestion budget personnes handicapées : aides et outils adaptés',
+    'Gestion budget jeune adulte : les bases pour bien démarrer sa vie financière',
+  ]},
+  // Fonctionnalités avancées (SEO - mots-clés "prévisionnel", "simulateur", "IA")
+  { category: 'organisation', topics: [
+    'Gestion budget prévisionnel : anticiper ses dépenses mois par mois',
+    'Comment un simulateur de budget peut vous aider à économiser plus',
+    'L\'IA au service de la gestion de budget : comment ça marche et pourquoi l\'utiliser',
+  ]},
+  // Gestion budget sans banque et situations spécifiques (SEO)
+  { category: 'astuces', topics: [
+    'Application gestion budget sans banque : gérer ses finances sans connexion bancaire',
+    'Gestion budget quotidien : suivre et maîtriser ses dépenses au jour le jour',
+    'Gestion budget courses : réduire ses dépenses alimentaires chaque semaine',
+    'Gestion budget facile : les méthodes simples pour les débutants en finances',
+    'Gestion budget à imprimer : fiches PDF et carnet de suivi budgétaire gratuit',
+  ]},
+  // Budget par situation de vie (SEO - colocation, voyage, célibataire, etc.)
+  { category: 'budget', topics: [
+    'Gestion budget colocation : partager les dépenses équitablement entre colocataires',
+    'Gestion budget entre amis : les meilleures méthodes pour partager les frais',
+    'Gestion budget voyage : planifier et maîtriser ses dépenses de vacances',
+    'Gestion budget célibataire : optimiser ses finances quand on vit seul',
+    'Gestion budget maison : organiser toutes les dépenses du foyer efficacement',
+  ]},
+  // Budget par montant intermédiaire (SEO - 1600, 1700, 1800 euros)
+  { category: 'budget', topics: [
+    'Gestion budget 1600 euros : répartition idéale d\'un salaire moyen',
+    'Gestion budget 1700 euros : comment bien organiser ses finances mensuelles',
+    'Gestion budget 1800 euros : épargner et vivre confortablement avec un salaire médian',
+  ]},
+  // Aide, formation, coaching budget (SEO)
+  { category: 'astuces', topics: [
+    'Aide gestion budget : associations et organismes gratuits en France pour mieux gérer son argent',
+    'Formation gestion budget : cours et ressources gratuites pour maîtriser ses finances',
+    'Coaching gestion budget : faut-il faire appel à un conseiller financier ?',
+    'Gestion budget enfant : apprendre l\'argent aux enfants dès le plus jeune âge',
+  ]},
+  // Outils et templates (SEO - template excel, carnet, open source)
+  { category: 'astuces', topics: [
+    'Template Excel gestion budget : les meilleurs modèles gratuits à télécharger en 2026',
+    'Carnet de gestion budget : la méthode papier pour suivre ses finances au quotidien',
+    'Gestion budget open source : les meilleures alternatives gratuites en 2026',
+    'Gestion budget partagé : comment gérer un budget commun en couple ou en famille',
+  ]},
+  // Budget TDAH et micro-entreprise (SEO)
+  { category: 'budget', topics: [
+    'Gestion budget TDAH : outils et astuces adaptés aux troubles de l\'attention',
+    'Gestion budget micro-entreprise : séparer le professionnel et le personnel efficacement',
+    'Gestion budget travaux : planifier et maîtriser le coût de ses rénovations',
+    'Gestion budget projet : méthodes de suivi budgétaire pour réussir vos projets',
   ]},
 ];
 
@@ -254,10 +459,16 @@ L'article doit :
 - Répondre à l'intention de recherche de l'utilisateur
 - Être pratique avec des conseils actionnables
 - Inclure des chiffres et données récentes
-- Avoir une structure claire pour les featured snippets Google
-- Se terminer par une FAQ de 3-4 questions courantes`;
+- Avoir une structure claire pour les featured snippets Google et Bing
+- Inclure le mot-clé principal dans le H1, la première phrase, et au moins 2 sous-titres H2
+- Se terminer par une FAQ de 3-4 questions courantes
+- Utiliser des balises strong sur les mots-clés importants (Bing y est sensible)`;
 
   try {
+    // Timeout de 50 secondes pour rester dans la limite Vercel (60s)
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 50000);
+
     const response = await fetch('https://api.openai.com/v1/chat/completions', {
       method: 'POST',
       headers: {
@@ -271,10 +482,13 @@ L'article doit :
           { role: 'user', content: userPrompt }
         ],
         temperature: 0.7,
-        max_tokens: 4000,
+        max_tokens: 3000,
         response_format: { type: 'json_object' }
-      })
+      }),
+      signal: controller.signal
     });
+
+    clearTimeout(timeout);
 
     if (!response.ok) {
       const error = await response.text();
@@ -490,8 +704,14 @@ export const generateDailyPost = async (req, res) => {
     const { category, topic } = await selectUnusedTopic();
     console.log(`Génération d'article: ${topic} (${category})`);
 
-    // Générer l'article avec l'IA
-    const articleData = await generateArticleWithAI(topic, category);
+    // Générer l'article avec l'IA (avec 1 retry en cas de timeout)
+    let articleData;
+    try {
+      articleData = await generateArticleWithAI(topic, category);
+    } catch (firstError) {
+      console.log(`Premier essai échoué (${firstError.message}), retry...`);
+      articleData = await generateArticleWithAI(topic, category);
+    }
 
     // Créer le slug unique
     let slug = generateSlug(articleData.title);
@@ -522,6 +742,14 @@ export const generateDailyPost = async (req, res) => {
     });
 
     console.log(`Article publié: ${post.title}`);
+
+    // Notifier IndexNow (Bing, Yandex, etc.) pour indexation rapide
+    try {
+      await notifyIndexNow(slug);
+      console.log(`IndexNow notifié pour: ${slug}`);
+    } catch (indexNowError) {
+      console.error('IndexNow notification failed (non-blocking):', indexNowError.message);
+    }
 
     res.json({
       success: true,
@@ -777,6 +1005,126 @@ export const addMissingImages = async (req, res) => {
   }
 };
 
+// ============================================
+// PRÉ-RENDU HTML POUR BOTS SEO (Bing, etc.)
+// ============================================
+export const prerenderArticle = async (req, res) => {
+  try {
+    const { slug } = req.params;
+
+    const post = await prisma.blogPost.findUnique({
+      where: { slug }
+    });
+
+    if (!post || !post.published) {
+      return res.status(404).send('<html><body><h1>Article non trouvé</h1></body></html>');
+    }
+
+    // Convertir le contenu Markdown/HTML brut en HTML lisible
+    const contentHtml = post.content
+      .replace(/^## (.*$)/gim, '<h2>$1</h2>')
+      .replace(/^### (.*$)/gim, '<h3>$1</h3>')
+      .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+      .replace(/\*(.*?)\*/g, '<em>$1</em>')
+      .replace(/^- (.*$)/gim, '<li>$1</li>')
+      .replace(/\n\n/g, '</p><p>');
+
+    const publishedDate = new Date(post.publishedAt).toLocaleDateString('fr-FR', {
+      day: 'numeric', month: 'long', year: 'numeric'
+    });
+
+    const html = `<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${post.metaTitle || post.title} - BudgetPro Blog</title>
+  <meta name="description" content="${post.metaDescription || post.excerpt}">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="googlebot" content="index, follow">
+  <meta name="bingbot" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="${SITE_URL}/blog/${slug}">
+  
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="${SITE_URL}/blog/${slug}">
+  <meta property="og:title" content="${post.metaTitle || post.title}">
+  <meta property="og:description" content="${post.metaDescription || post.excerpt}">
+  <meta property="og:image" content="${post.coverImage || SITE_URL + '/og-image.jpg'}">
+  <meta property="og:site_name" content="BudgetPro">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="article:published_time" content="${post.publishedAt.toISOString()}">
+  <meta property="article:section" content="${post.category}">
+  ${post.tags.map(t => `<meta property="article:tag" content="${t}">`).join('\n  ')}
+  
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="${post.metaTitle || post.title}">
+  <meta name="twitter:description" content="${post.metaDescription || post.excerpt}">
+  <meta name="twitter:image" content="${post.coverImage || SITE_URL + '/og-image.jpg'}">
+  
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "${post.title.replace(/"/g, '\\"')}",
+    "description": "${(post.metaDescription || post.excerpt).replace(/"/g, '\\"')}",
+    "image": "${post.coverImage || SITE_URL + '/og-image.jpg'}",
+    "datePublished": "${post.publishedAt.toISOString()}",
+    "dateModified": "${post.updatedAt.toISOString()}",
+    "author": { "@type": "Organization", "name": "BudgetPro" },
+    "publisher": {
+      "@type": "Organization",
+      "name": "BudgetPro",
+      "logo": { "@type": "ImageObject", "url": "${SITE_URL}/logo.png" }
+    },
+    "mainEntityOfPage": "${SITE_URL}/blog/${slug}"
+  }
+  </script>
+</head>
+<body>
+  <header>
+    <nav>
+      <a href="${SITE_URL}">BudgetPro</a> &gt;
+      <a href="${SITE_URL}/blog">Blog</a> &gt;
+      <span>${post.title}</span>
+    </nav>
+  </header>
+  <main>
+    <article>
+      <h1>${post.title}</h1>
+      <p><strong>Catégorie:</strong> ${post.category} | <strong>Publié le:</strong> ${publishedDate} | <strong>Temps de lecture:</strong> ${post.readTime} min</p>
+      <p><em>${post.excerpt}</em></p>
+      ${post.coverImage ? `<img src="${post.coverImage}" alt="${post.title}" width="1200" height="600">` : ''}
+      <div>${contentHtml}</div>
+      <p><strong>Tags:</strong> ${post.tags.join(', ')}</p>
+    </article>
+    <section>
+      <h2>Gérez votre budget avec BudgetPro</h2>
+      <p>Rejoignez +50 000 utilisateurs qui gèrent leur budget avec BudgetPro. Application gratuite de gestion de budget personnel.</p>
+      <a href="${SITE_URL}/register">Créer un compte gratuit</a>
+    </section>
+  </main>
+  <footer>
+    <p>&copy; 2026 BudgetPro. Tous droits réservés.</p>
+    <nav>
+      <a href="${SITE_URL}/blog">Blog</a> |
+      <a href="${SITE_URL}/about">À propos</a> |
+      <a href="${SITE_URL}/contact">Contact</a> |
+      <a href="${SITE_URL}/terms">CGU</a> |
+      <a href="${SITE_URL}/privacy">Confidentialité</a>
+    </nav>
+  </footer>
+</body>
+</html>`;
+
+    res.set('Content-Type', 'text/html; charset=utf-8');
+    res.set('Cache-Control', 'public, max-age=3600'); // Cache 1h
+    res.send(html);
+  } catch (error) {
+    console.error('Prerender error:', error);
+    res.status(500).send('<html><body><h1>Erreur serveur</h1></body></html>');
+  }
+};
+
 export default {
   getAllPosts,
   getPostBySlug,
@@ -786,5 +1134,7 @@ export default {
   getFeaturedPosts,
   getBlogSitemap,
   getBlogStats,
-  addMissingImages
+  addMissingImages,
+  submitToIndexNow,
+  prerenderArticle
 };

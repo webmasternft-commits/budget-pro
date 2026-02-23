@@ -1,7 +1,8 @@
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
+import crypto from 'crypto';
 import prisma from '../lib/prisma.js';
-import { sendWelcomeEmail, sendNewUserNotification } from '../lib/emailService.js';
+import { sendVerificationEmail, sendWelcomeEmail, sendNewUserNotification, sendPasswordResetEmail, sendPasswordChangedEmail } from '../lib/emailService.js';
 
 // Validation helpers
 const isValidEmail = (email) => {
@@ -66,17 +67,24 @@ export const register = async (req, res) => {
     // Hash password (12 rounds pour plus de sécurité)
     const hashedPassword = await bcrypt.hash(password, 12);
 
-    // Calculer la date de fin d'essai (14 jours)
+    // Générer un token de vérification d'email (64 caractères hex)
+    const verificationToken = crypto.randomBytes(32).toString('hex');
+    const verificationTokenExpiry = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 heures
+
+    // Calculer la date de fin d'essai (14 jours après vérification - sera mis à jour lors de la vérification)
     const trialEndsAt = new Date();
     trialEndsAt.setDate(trialEndsAt.getDate() + 14);
 
-    // Create user
+    // Create user avec emailVerified = false
     const user = await prisma.user.create({
       data: {
         email,
         password: hashedPassword,
         firstName,
         lastName,
+        emailVerified: false,
+        verificationToken,
+        verificationTokenExpiry,
         trialEndsAt,
         trialEmailsSent: 0
       }
@@ -101,28 +109,24 @@ export const register = async (req, res) => {
       }
     });
 
-    // Generate token
-    const token = jwt.sign(
-      { userId: user.id },
-      process.env.JWT_SECRET,
-      { expiresIn: '7d' }
-    );
-
-    // Envoyer les emails (en arrière-plan, ne bloque pas la réponse)
+    // Envoyer l'email de vérification
     const userForEmail = { firstName, lastName, email };
-    sendWelcomeEmail(userForEmail).catch(err => console.error('Welcome email error:', err));
+    sendVerificationEmail(userForEmail, verificationToken).catch(err => console.error('Verification email error:', err));
+    
+    // Notification admin
     sendNewUserNotification(userForEmail).catch(err => console.error('Admin notification error:', err));
 
     res.status(201).json({
       success: true,
-      message: 'User registered successfully',
+      message: 'Inscription réussie ! Veuillez vérifier votre email pour activer votre compte.',
+      requiresVerification: true,
       data: {
-        token,
         user: {
           id: user.id,
           email: user.email,
           firstName: user.firstName,
-          lastName: user.lastName
+          lastName: user.lastName,
+          emailVerified: false
         }
       }
     });
@@ -181,6 +185,16 @@ export const login = async (req, res) => {
       });
     }
 
+    // Vérifier si l'email est confirmé
+    if (!user.emailVerified) {
+      return res.status(403).json({
+        success: false,
+        message: 'Veuillez confirmer votre adresse email avant de vous connecter.',
+        requiresVerification: true,
+        email: user.email
+      });
+    }
+
     // Generate token
     const token = jwt.sign(
       { userId: user.id },
@@ -197,7 +211,8 @@ export const login = async (req, res) => {
           id: user.id,
           email: user.email,
           firstName: user.firstName,
-          lastName: user.lastName
+          lastName: user.lastName,
+          emailVerified: user.emailVerified
         }
       }
     });
@@ -207,6 +222,284 @@ export const login = async (req, res) => {
       success: false,
       message: 'Login failed',
       error: error.message
+    });
+  }
+};
+
+// Verify Email
+export const verifyEmail = async (req, res) => {
+  try {
+    const { token } = req.query;
+
+    if (!token) {
+      return res.status(400).json({
+        success: false,
+        message: 'Token de vérification manquant'
+      });
+    }
+
+    // Trouver l'utilisateur avec ce token
+    const user = await prisma.user.findUnique({
+      where: { verificationToken: token }
+    });
+
+    if (!user) {
+      return res.status(400).json({
+        success: false,
+        message: 'Token de vérification invalide ou expiré'
+      });
+    }
+
+    // Vérifier si le token n'est pas expiré
+    if (user.verificationTokenExpiry && new Date() > user.verificationTokenExpiry) {
+      return res.status(400).json({
+        success: false,
+        message: 'Le lien de vérification a expiré. Veuillez demander un nouveau lien.',
+        expired: true
+      });
+    }
+
+    // Vérifier si l'email est déjà confirmé
+    if (user.emailVerified) {
+      return res.status(200).json({
+        success: true,
+        message: 'Votre email est déjà confirmé. Vous pouvez vous connecter.',
+        alreadyVerified: true
+      });
+    }
+
+    // Mettre à jour la date de fin d'essai (14 jours à partir de maintenant)
+    const trialEndsAt = new Date();
+    trialEndsAt.setDate(trialEndsAt.getDate() + 14);
+
+    // Marquer l'email comme vérifié
+    await prisma.user.update({
+      where: { id: user.id },
+      data: {
+        emailVerified: true,
+        verificationToken: null,
+        verificationTokenExpiry: null,
+        trialEndsAt // Démarrer l'essai maintenant
+      }
+    });
+
+    // Envoyer l'email de bienvenue maintenant que l'email est vérifié
+    const userForEmail = { firstName: user.firstName, lastName: user.lastName, email: user.email };
+    sendWelcomeEmail(userForEmail).catch(err => console.error('Welcome email error:', err));
+
+    // Générer un token JWT pour connecter l'utilisateur automatiquement
+    const authToken = jwt.sign(
+      { userId: user.id },
+      process.env.JWT_SECRET,
+      { expiresIn: '7d' }
+    );
+
+    res.json({
+      success: true,
+      message: 'Email vérifié avec succès ! Bienvenue sur BudgetPro.',
+      data: {
+        token: authToken,
+        user: {
+          id: user.id,
+          email: user.email,
+          firstName: user.firstName,
+          lastName: user.lastName,
+          emailVerified: true
+        }
+      }
+    });
+  } catch (error) {
+    console.error('Verify email error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Erreur lors de la vérification de l\'email',
+      error: error.message
+    });
+  }
+};
+
+// Resend Verification Email
+export const resendVerificationEmail = async (req, res) => {
+  try {
+    const email = sanitizeString(req.body.email).toLowerCase();
+
+    if (!email || !isValidEmail(email)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Email invalide'
+      });
+    }
+
+    // Trouver l'utilisateur
+    const user = await prisma.user.findUnique({
+      where: { email }
+    });
+
+    if (!user) {
+      // Ne pas révéler si l'email existe ou non
+      return res.status(200).json({
+        success: true,
+        message: 'Si cet email existe, un nouveau lien de vérification a été envoyé.'
+      });
+    }
+
+    // Vérifier si l'email est déjà confirmé
+    if (user.emailVerified) {
+      return res.status(400).json({
+        success: false,
+        message: 'Cet email est déjà vérifié. Vous pouvez vous connecter.'
+      });
+    }
+
+    // Générer un nouveau token
+    const verificationToken = crypto.randomBytes(32).toString('hex');
+    const verificationTokenExpiry = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 heures
+
+    // Mettre à jour le token
+    await prisma.user.update({
+      where: { id: user.id },
+      data: {
+        verificationToken,
+        verificationTokenExpiry
+      }
+    });
+
+    // Envoyer le nouvel email
+    const userForEmail = { firstName: user.firstName, lastName: user.lastName, email: user.email };
+    await sendVerificationEmail(userForEmail, verificationToken);
+
+    res.json({
+      success: true,
+      message: 'Un nouveau lien de vérification a été envoyé à votre adresse email.'
+    });
+  } catch (error) {
+    console.error('Resend verification email error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Erreur lors de l\'envoi de l\'email',
+      error: error.message
+    });
+  }
+};
+
+// Forgot Password - Demande de réinitialisation
+export const forgotPassword = async (req, res) => {
+  try {
+    const email = sanitizeString(req.body.email).toLowerCase();
+
+    if (!email || !isValidEmail(email)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Adresse email invalide'
+      });
+    }
+
+    // Toujours répondre la même chose pour ne pas révéler si l'email existe
+    const successMessage = 'Si un compte existe avec cette adresse, vous recevrez un email de réinitialisation.';
+
+    const user = await prisma.user.findUnique({
+      where: { email }
+    });
+
+    if (!user) {
+      return res.json({ success: true, message: successMessage });
+    }
+
+    // Générer un token de reset (64 chars hex)
+    const resetToken = crypto.randomBytes(32).toString('hex');
+    const resetExpiry = new Date(Date.now() + 60 * 60 * 1000); // 1 heure
+
+    await prisma.user.update({
+      where: { id: user.id },
+      data: {
+        resetPasswordToken: resetToken,
+        resetPasswordExpiry: resetExpiry
+      }
+    });
+
+    // Envoyer l'email
+    const userForEmail = { firstName: user.firstName, email: user.email };
+    sendPasswordResetEmail(userForEmail, resetToken).catch(err =>
+      console.error('Password reset email error:', err)
+    );
+
+    res.json({ success: true, message: successMessage });
+  } catch (error) {
+    console.error('Forgot password error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Erreur lors de la demande de réinitialisation'
+    });
+  }
+};
+
+// Reset Password - Réinitialiser le mot de passe avec le token
+export const resetPassword = async (req, res) => {
+  try {
+    const { token, password } = req.body;
+
+    if (!token) {
+      return res.status(400).json({
+        success: false,
+        message: 'Token de réinitialisation manquant'
+      });
+    }
+
+    if (!password || !isValidPassword(password)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Le mot de passe doit contenir au moins 8 caractères, une lettre et un chiffre'
+      });
+    }
+
+    // Trouver l'utilisateur avec ce token
+    const user = await prisma.user.findUnique({
+      where: { resetPasswordToken: token }
+    });
+
+    if (!user) {
+      return res.status(400).json({
+        success: false,
+        message: 'Lien de réinitialisation invalide ou expiré'
+      });
+    }
+
+    // Vérifier l'expiration
+    if (user.resetPasswordExpiry && new Date() > user.resetPasswordExpiry) {
+      return res.status(400).json({
+        success: false,
+        message: 'Le lien de réinitialisation a expiré. Veuillez en demander un nouveau.'
+      });
+    }
+
+    // Hasher le nouveau mot de passe
+    const hashedPassword = await bcrypt.hash(password, 12);
+
+    // Mettre à jour le mot de passe et supprimer le token
+    await prisma.user.update({
+      where: { id: user.id },
+      data: {
+        password: hashedPassword,
+        resetPasswordToken: null,
+        resetPasswordExpiry: null
+      }
+    });
+
+    // Envoyer email de confirmation
+    const userForEmail = { firstName: user.firstName, email: user.email };
+    sendPasswordChangedEmail(userForEmail).catch(err =>
+      console.error('Password changed email error:', err)
+    );
+
+    res.json({
+      success: true,
+      message: 'Mot de passe réinitialisé avec succès. Vous pouvez maintenant vous connecter.'
+    });
+  } catch (error) {
+    console.error('Reset password error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Erreur lors de la réinitialisation du mot de passe'
     });
   }
 };

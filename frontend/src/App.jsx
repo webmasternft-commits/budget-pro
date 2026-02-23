@@ -2,12 +2,16 @@ import { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { useAuth } from './context/AuthContext';
 import CookieConsent from './components/CookieConsent';
+import InstallPWA from './components/InstallPWA';
+import ExitIntent from './components/ExitIntent';
 
 // Lazy loading des pages pour améliorer les performances
 const LandingPage = lazy(() => import('./pages/LandingPage'));
 const Login = lazy(() => import('./pages/Login'));
 const Register = lazy(() => import('./pages/Register'));
 const ForgotPassword = lazy(() => import('./pages/ForgotPassword'));
+const ResetPassword = lazy(() => import('./pages/ResetPassword'));
+const VerifyEmail = lazy(() => import('./pages/VerifyEmail'));
 const Dashboard = lazy(() => import('./pages/Dashboard'));
 const Statistics = lazy(() => import('./pages/Statistics'));
 const Demo = lazy(() => import('./pages/Demo'));
@@ -104,6 +108,18 @@ function App() {
             } 
           />
           <Route 
+            path="/reset-password" 
+            element={
+              <PublicRoute>
+                <ResetPassword />
+              </PublicRoute>
+            } 
+          />
+          <Route 
+            path="/verify-email" 
+            element={<VerifyEmail />} 
+          />
+          <Route 
             path="/dashboard" 
             element={
               <PrivateRoute>
@@ -145,6 +161,8 @@ function App() {
           <Route path="*" element={<NotFound />} />
         </Routes>
         <CookieConsent />
+        <InstallPWA />
+        <ExitIntent />
       </Suspense>
     </BrowserRouter>
   );

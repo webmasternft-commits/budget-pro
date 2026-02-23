@@ -214,104 +214,47 @@
     <xhtml:link rel="alternate" hreflang="fr" href="https://budgetpro.fr/blog"/>
   </url>
   
-  <!-- Blog Articles -->
+  <!-- Blog Articles (articles réels en base de données) -->
   <url>
-    <loc>https://budgetpro.fr/blog/economiser-500-euros-par-mois</loc>
-    <lastmod>2026-02-02</lastmod>
+    <loc>https://budgetpro.fr/blog/les-erreurs-de-debutant-en-investissement-a-eviter-en-2026</loc>
+    <lastmod>2026-02-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
-    <image:image>
-      <image:loc>https://images.unsplash.com/photo-1579621970563-ebec7560ff3e?w=1200</image:loc>
-      <image:title>Comment économiser 500€ par mois</image:title>
-    </image:image>
   </url>
   
   <url>
-    <loc>https://budgetpro.fr/blog/regle-50-30-20-guide-complet</loc>
-    <lastmod>2026-01-30</lastmod>
+    <loc>https://budgetpro.fr/blog/les-5-erreurs-financieres-a-eviter-en-2026</loc>
+    <lastmod>2026-02-08</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
-    <image:image>
-      <image:loc>https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=1200</image:loc>
-      <image:title>La règle 50/30/20 : Guide complet</image:title>
-    </image:image>
   </url>
   
   <url>
-    <loc>https://budgetpro.fr/blog/investir-2026-meilleures-opportunites</loc>
-    <lastmod>2026-01-28</lastmod>
+    <loc>https://budgetpro.fr/blog/10-idees-pour-gagner-de-largent-en-complement-en-2026</loc>
+    <lastmod>2026-02-07</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
-    <image:image>
-      <image:loc>https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=1200</image:loc>
-      <image:title>Investir en 2026 : Les meilleures opportunités</image:title>
-    </image:image>
   </url>
   
   <url>
-    <loc>https://budgetpro.fr/blog/10-erreurs-premier-salaire</loc>
-    <lastmod>2026-01-25</lastmod>
+    <loc>https://budgetpro.fr/blog/15-achats-du-quotidien-a-eviter-pour-economiser-en-2026</loc>
+    <lastmod>2026-02-06</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
-    <image:image>
-      <image:loc>https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=1200</image:loc>
-      <image:title>10 erreurs à éviter avec son premier salaire</image:title>
-    </image:image>
   </url>
   
   <url>
-    <loc>https://budgetpro.fr/blog/budgetpro-objectifs-epargne-automatiques</loc>
-    <lastmod>2026-01-22</lastmod>
+    <loc>https://budgetpro.fr/blog/comment-reduire-ses-impots-legalement-en-2025-guide-pratique</loc>
+    <lastmod>2026-02-06</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-    <image:image>
-      <image:loc>https://images.unsplash.com/photo-1553729459-efe14ef6055d?w=1200</image:loc>
-      <image:title>BudgetPro lance les objectifs d'épargne automatiques</image:title>
-    </image:image>
+    <priority>0.75</priority>
   </url>
   
   <url>
-    <loc>https://budgetpro.fr/blog/creer-fonds-urgence-6-mois</loc>
-    <lastmod>2026-01-20</lastmod>
+    <loc>https://budgetpro.fr/blog/comment-epargner-500mois-meme-avec-un-petit-salaire-en-2026</loc>
+    <lastmod>2026-02-06</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
-    <image:image>
-      <image:loc>https://images.unsplash.com/photo-1633158829585-23ba8f7c8caf?w=1200</image:loc>
-      <image:title>Comment créer un fonds d'urgence en 6 mois</image:title>
-    </image:image>
-  </url>
-  
-  <url>
-    <loc>https://budgetpro.fr/blog/budget-courses-reduire-facture-30-pourcent</loc>
-    <lastmod>2026-01-18</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.75</priority>
-    <image:image>
-      <image:loc>https://images.unsplash.com/photo-1542838132-92c53300491e?w=1200</image:loc>
-      <image:title>Budget courses : réduire sa facture de 30%</image:title>
-    </image:image>
-  </url>
-  
-  <url>
-    <loc>https://budgetpro.fr/blog/inflation-2026-proteger-pouvoir-achat</loc>
-    <lastmod>2026-01-15</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.75</priority>
-    <image:image>
-      <image:loc>https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=1200</image:loc>
-      <image:title>L'inflation en 2026 : protéger son pouvoir d'achat</image:title>
-    </image:image>
-  </url>
-  
-  <url>
-    <loc>https://budgetpro.fr/blog/pea-vs-assurance-vie-que-choisir</loc>
-    <lastmod>2026-01-12</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.75</priority>
-    <image:image>
-      <image:loc>https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=1200</image:loc>
-      <image:title>PEA vs Assurance-vie : que choisir ?</image:title>
-    </image:image>
   </url>
   
   <!-- Guides -->

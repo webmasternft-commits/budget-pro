@@ -1,0 +1,211 @@
+.exit-intent-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4px);
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: fadeInOverlay 0.3s ease;
+}
+
+@keyframes fadeInOverlay {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.exit-intent-modal {
+  background: var(--bg-color, white);
+  border-radius: 20px;
+  max-width: 460px;
+  width: 100%;
+  padding: 40px 36px;
+  position: relative;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  animation: scaleIn 0.35s ease;
+}
+
+@keyframes scaleIn {
+  from {
+    transform: scale(0.9);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.exit-intent-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 36px;
+  height: 36px;
+  border: none;
+  background: var(--bg-secondary, #f3f4f6);
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary, #6b7280);
+  font-size: 14px;
+  transition: all 0.2s;
+}
+
+.exit-intent-close:hover {
+  background: var(--bg-tertiary, #e5e7eb);
+  color: var(--text-color, #1f2937);
+}
+
+.exit-intent-content {
+  text-align: center;
+}
+
+.exit-intent-icon {
+  width: 64px;
+  height: 64px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 20px;
+  font-size: 26px;
+  color: white;
+  animation: bounceIcon 1s ease infinite;
+}
+
+@keyframes bounceIcon {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+.exit-intent-content h2 {
+  margin: 0 0 8px;
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--text-color, #1f2937);
+}
+
+.exit-intent-subtitle {
+  margin: 0 0 24px;
+  color: var(--text-secondary, #6b7280);
+  font-size: 15px;
+}
+
+.exit-intent-offer {
+  background: linear-gradient(135deg, #f0f4ff 0%, #faf5ff 100%);
+  border: 2px solid #667eea;
+  border-radius: 14px;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+[data-theme="dark"] .exit-intent-offer {
+  background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%);
+}
+
+.exit-intent-badge {
+  display: inline-block;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  padding: 4px 12px;
+  border-radius: 20px;
+  margin-bottom: 10px;
+}
+
+.exit-intent-offer h3 {
+  margin: 0 0 4px;
+  font-size: 22px;
+  font-weight: 800;
+  color: #667eea;
+}
+
+.exit-intent-offer p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-secondary, #6b7280);
+}
+
+.exit-intent-features {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 24px;
+  text-align: left;
+}
+
+.exit-intent-features li {
+  padding: 6px 0;
+  font-size: 14px;
+  color: var(--text-color, #374151);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.exit-intent-features li i {
+  color: #10b981;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+
+.exit-intent-cta {
+  width: 100%;
+  padding: 14px 24px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transition: all 0.2s;
+  margin-bottom: 12px;
+}
+
+.exit-intent-cta:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(102, 126, 234, 0.4);
+}
+
+.exit-intent-dismiss {
+  background: none;
+  border: none;
+  color: var(--text-secondary, #9ca3af);
+  font-size: 12px;
+  cursor: pointer;
+  padding: 4px;
+  transition: color 0.2s;
+}
+
+.exit-intent-dismiss:hover {
+  color: var(--text-color, #6b7280);
+}
+
+@media (max-width: 480px) {
+  .exit-intent-modal {
+    padding: 28px 24px;
+    border-radius: 16px;
+  }
+
+  .exit-intent-content h2 {
+    font-size: 20px;
+  }
+
+  .exit-intent-icon {
+    width: 52px;
+    height: 52px;
+    font-size: 22px;
+  }
+}

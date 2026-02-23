@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import StaticHeader from '../components/StaticHeader';
 import { blogArticles as staticArticles } from './BlogArticle';
 import blogService from '../services/blogService';
@@ -7,6 +8,7 @@ import './StaticPages.css';
 import './Blog.css';
 
 const Blog = () => {
+  const { t, i18n } = useTranslation();
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [posts, setPosts] = useState([]);
@@ -18,15 +20,15 @@ const Blog = () => {
   const LIMIT = 12;
 
   const categories = [
-    { id: 'all', name: 'Tous', icon: 'fa-th-large' },
-    { id: 'budget', name: 'Budget', icon: 'fa-wallet' },
-    { id: 'epargne', name: 'Épargne', icon: 'fa-piggy-bank' },
-    { id: 'astuces', name: 'Astuces', icon: 'fa-lightbulb' },
-    { id: 'investissement', name: 'Investissement', icon: 'fa-chart-line' },
-    { id: 'dettes', name: 'Dettes', icon: 'fa-credit-card' },
-    { id: 'revenus', name: 'Revenus', icon: 'fa-coins' },
-    { id: 'fiscalite', name: 'Fiscalité', icon: 'fa-file-invoice-dollar' },
-    { id: 'organisation', name: 'Organisation', icon: 'fa-tasks' }
+    { id: 'all', name: t('blog.categories.all'), icon: 'fa-th-large' },
+    { id: 'budget', name: t('blog.categories.budget'), icon: 'fa-wallet' },
+    { id: 'epargne', name: t('blog.categories.epargne'), icon: 'fa-piggy-bank' },
+    { id: 'astuces', name: t('blog.categories.astuces'), icon: 'fa-lightbulb' },
+    { id: 'investissement', name: t('blog.categories.investissement'), icon: 'fa-chart-line' },
+    { id: 'dettes', name: i18n.language === 'en' ? 'Debt' : 'Dettes', icon: 'fa-credit-card' },
+    { id: 'revenus', name: i18n.language === 'en' ? 'Income' : 'Revenus', icon: 'fa-coins' },
+    { id: 'fiscalite', name: i18n.language === 'en' ? 'Taxes' : 'Fiscalité', icon: 'fa-file-invoice-dollar' },
+    { id: 'organisation', name: i18n.language === 'en' ? 'Organization' : 'Organisation', icon: 'fa-tasks' }
   ];
 
   const loadPosts = useCallback(async (reset = false) => {
@@ -130,16 +132,13 @@ const Blog = () => {
             <span className="hero-badge">
               <i className="fas fa-blog"></i> Blog BudgetPro
             </span>
-            <h1>Conseils et astuces finances</h1>
-            <p>
-              Des articles pratiques pour mieux gérer votre budget, 
-              épargner plus et atteindre vos objectifs financiers.
-            </p>
+            <h1>{t('blog.title')}</h1>
+            <p>{t('blog.subtitle')}</p>
             <div className="blog-search">
               <i className="fas fa-search"></i>
               <input 
                 type="text" 
-                placeholder="Rechercher un article..."
+                placeholder={t('blog.searchPlaceholder')}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
@@ -163,7 +162,7 @@ const Blog = () => {
                     <i className="fas fa-newspaper"></i>
                   </div>
                 )}
-                <span className="featured-label">À la une</span>
+                <span className="featured-label">{i18n.language === 'en' ? 'Featured' : 'À la une'}</span>
               </div>
               <div className="featured-content">
                 <span className="featured-category">
@@ -179,7 +178,7 @@ const Blog = () => {
                     </div>
                     <div className="featured-author-info">
                       <span className="featured-author-name">{featuredPost.author || 'BudgetPro'}</span>
-                      <span className="featured-author-role">Équipe éditoriale</span>
+                      <span className="featured-author-role">{i18n.language === 'en' ? 'Editorial Team' : 'Équipe éditoriale'}</span>
                     </div>
                   </div>
                   <div className="featured-stats">
@@ -188,7 +187,7 @@ const Blog = () => {
                   </div>
                 </div>
                 <span className="featured-cta">
-                  Lire l'article <i className="fas fa-arrow-right"></i>
+                  {t('blog.read')} <i className="fas fa-arrow-right"></i>
                 </span>
               </div>
             </Link>
@@ -257,8 +256,8 @@ const Blog = () => {
               ) : (
                 <div className="empty-state">
                   <i className="fas fa-search"></i>
-                  <h3>Aucun article trouvé</h3>
-                  <p>Essayez de modifier vos critères de recherche ou de sélectionner une autre catégorie.</p>
+                  <h3>{t('blog.noArticles')}</h3>
+                  <p>{i18n.language === 'en' ? 'Try changing your search criteria or selecting another category.' : 'Essayez de modifier vos critères de recherche ou de sélectionner une autre catégorie.'}</p>
                 </div>
               )}
 
@@ -271,11 +270,11 @@ const Blog = () => {
                   >
                     {loadingMore ? (
                       <>
-                        <i className="fas fa-spinner fa-spin"></i> Chargement...
+                        <i className="fas fa-spinner fa-spin"></i> {t('common.loading')}
                       </>
                     ) : (
                       <>
-                        <i className="fas fa-plus"></i> Voir plus d'articles
+                        <i className="fas fa-plus"></i> {t('blog.allArticles')}
                       </>
                     )}
                   </button>
@@ -291,12 +290,12 @@ const Blog = () => {
         <div className="container">
           <div className="newsletter-card">
             <i className="fas fa-envelope-open-text"></i>
-            <h3>Ne manquez aucun conseil</h3>
-            <p>Recevez nos meilleurs articles directement dans votre boîte mail.</p>
+            <h3>{i18n.language === 'en' ? "Don't miss any tips" : 'Ne manquez aucun conseil'}</h3>
+            <p>{i18n.language === 'en' ? 'Receive our best articles directly in your inbox.' : 'Recevez nos meilleurs articles directement dans votre boîte mail.'}</p>
             <form className="newsletter-form" onSubmit={(e) => e.preventDefault()}>
-              <input type="email" placeholder="Votre email" required />
+              <input type="email" placeholder={i18n.language === 'en' ? 'Your email' : 'Votre email'} required />
               <button type="submit">
-                <i className="fas fa-paper-plane"></i> S'abonner
+                <i className="fas fa-paper-plane"></i> {i18n.language === 'en' ? 'Subscribe' : "S'abonner"}
               </button>
             </form>
           </div>

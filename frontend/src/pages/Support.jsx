@@ -1,17 +1,19 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import StaticHeader from '../components/StaticHeader';
 import './StaticPages.css';
 import './ResourcePages.css';
 
 const Support = () => {
+  const { t, i18n } = useTranslation();
   const [searchQuery, setSearchQuery] = useState('');
   const [openFaq, setOpenFaq] = useState(null);
 
   useEffect(() => {
     window.scrollTo(0, 0);
-    document.title = 'Support - BudgetPro | Centre d\'aide';
-  }, []);
+    document.title = i18n.language === 'en' ? 'Support - BudgetPro | Help Center' : "Support - BudgetPro | Centre d'aide";
+  }, [i18n.language]);
 
   const categories = [
     {
@@ -131,21 +133,21 @@ const Support = () => {
         <div className="container">
           <div className="resource-hero-content">
             <span className="hero-badge">
-              <i className="fas fa-headset"></i> Support
+              <i className="fas fa-headset"></i> {t('common.support')}
             </span>
-            <h1>Comment pouvons-nous vous aider ?</h1>
+            <h1>{i18n.language === 'en' ? 'How can we help you?' : 'Comment pouvons-nous vous aider ?'}</h1>
             <p>
-              Trouvez des réponses rapides à vos questions ou contactez notre équipe.
+              {i18n.language === 'en' ? 'Find quick answers to your questions or contact our team.' : 'Trouvez des réponses rapides à vos questions ou contactez notre équipe.'}
             </p>
             <div className="search-bar large">
               <i className="fas fa-search"></i>
               <input 
                 type="text" 
-                placeholder="Rechercher dans le centre d'aide..."
+                placeholder={t('support.searchPlaceholder')}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
-              <button className="btn-primary">Rechercher</button>
+              <button className="btn-primary">{t('common.search')}</button>
             </div>
           </div>
         </div>

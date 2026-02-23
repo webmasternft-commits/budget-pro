@@ -1,5 +1,6 @@
 import Stripe from 'stripe';
 import prisma from '../lib/prisma.js';
+import { sendPaymentFailedEmail } from '../lib/emailService.js';
 
 // Initialize Stripe only if key is provided
 const stripe = process.env.STRIPE_SECRET_KEY
@@ -305,5 +306,21 @@ async function handleInvoicePaymentSucceeded(invoice) {
 
 async function handleInvoicePaymentFailed(invoice) {
   console.log('Invoice payment failed:', invoice.id);
-  // TODO: Send email notification to user
+  
+  try {
+    const customerId = invoice.customer;
+    
+    const user = await prisma.user.findFirst({
+      where: { stripeCustomerId: customerId }
+    });
+
+    if (user) {
+      await sendPaymentFailedEmail(user);
+      console.log('Payment failed email sent to:', user.email);
+    } else {
+      console.log('No user found for Stripe customer:', customerId);
+    }
+  } catch (error) {
+    console.error('Error handling payment failed:', error);
+  }
 }

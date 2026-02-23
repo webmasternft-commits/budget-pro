@@ -1,11 +1,15 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { Button, Input, Card } from '../components/ui';
+import LanguageSelector from '../components/LanguageSelector';
+import { trackSignup, trackTrialStarted } from '../lib/analytics';
 import './Auth.css';
 
 const Register = () => {
+  const { t, i18n } = useTranslation();
   const [formData, setFormData] = useState({
     firstName: '',
     lastName: '',
@@ -16,6 +20,7 @@ const Register = () => {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [step, setStep] = useState(1);
+  const [registrationComplete, setRegistrationComplete] = useState(false);
   const { register } = useAuth();
   const { isDark, toggleTheme } = useTheme();
   const navigate = useNavigate();
@@ -28,9 +33,9 @@ const Register = () => {
   };
 
   const validatePassword = (password) => {
-    if (password.length < 8) return 'Le mot de passe doit contenir au moins 8 caractères';
-    if (!/[a-zA-Z]/.test(password)) return 'Le mot de passe doit contenir au moins une lettre';
-    if (!/[0-9]/.test(password)) return 'Le mot de passe doit contenir au moins un chiffre';
+    if (password.length < 8) return t('auth.errors.passwordTooShort');
+    if (!/[a-zA-Z]/.test(password)) return i18n.language === 'en' ? 'Password must contain at least one letter' : 'Le mot de passe doit contenir au moins une lettre';
+    if (!/[0-9]/.test(password)) return i18n.language === 'en' ? 'Password must contain at least one number' : 'Le mot de passe doit contenir au moins un chiffre';
     return null;
   };
 
@@ -45,7 +50,7 @@ const Register = () => {
 
   const handleNextStep = () => {
     if (!formData.firstName.trim() || !formData.lastName.trim()) {
-      setError('Veuillez remplir votre prénom et nom');
+      setError(t('auth.errors.nameRequired'));
       return;
     }
     setError('');
@@ -57,7 +62,7 @@ const Register = () => {
     setError('');
 
     if (formData.password !== formData.confirmPassword) {
-      setError('Les mots de passe ne correspondent pas');
+      setError(t('auth.errors.passwordsNoMatch'));
       return;
     }
 
@@ -70,23 +75,84 @@ const Register = () => {
     setLoading(true);
 
     try {
-      await register({
+      const result = await register({
         email: formData.email,
         password: formData.password,
         firstName: formData.firstName,
         lastName: formData.lastName
       });
-      navigate('/dashboard');
+      
+      trackSignup('email');
+      trackTrialStarted();
+      
+      if (result?.requiresVerification) {
+        setRegistrationComplete(true);
+      } else {
+        navigate('/dashboard');
+      }
     } catch (err) {
-      setError(err.response?.data?.message || 'Erreur lors de l\'inscription');
+      setError(err.response?.data?.message || t('auth.errors.registerFailed'));
     } finally {
       setLoading(false);
     }
   };
 
   const passwordStrength = getPasswordStrength(formData.password);
-  const strengthLabels = ['Faible', 'Moyen', 'Bon', 'Fort'];
+  const strengthLabels = i18n.language === 'en' ? ['Weak', 'Fair', 'Good', 'Strong'] : ['Faible', 'Moyen', 'Bon', 'Fort'];
   const strengthColors = ['#ef4444', '#f59e0b', '#10b981', '#059669'];
+
+  // Écran de confirmation d'inscription
+  if (registrationComplete) {
+    return (
+      <div className="auth-page">
+        <div className="auth-bg-elements">
+          <div className="bg-circle bg-circle-1"></div>
+          <div className="bg-circle bg-circle-2"></div>
+          <div className="bg-circle bg-circle-3"></div>
+        </div>
+
+        <div className="auth-top-actions">
+          <LanguageSelector variant="minimal" />
+          <button className="auth-theme-toggle" onClick={toggleTheme}>
+            <i className={`fas fa-${isDark ? 'sun' : 'moon'}`}></i>
+          </button>
+        </div>
+
+        <div className="auth-container">
+          <div className="auth-success-container">
+            <div className="auth-success-card">
+              <div className="auth-success-icon">
+                <i className="fas fa-envelope-open-text"></i>
+              </div>
+              <h1>{i18n.language === 'en' ? 'Check your email!' : 'Vérifiez votre email !'}</h1>
+              <p>
+                {i18n.language === 'en' 
+                  ? `We've sent a verification link to`
+                  : `Nous avons envoyé un lien de vérification à`}
+              </p>
+              <p className="auth-success-email">{formData.email}</p>
+              <p className="auth-success-hint">
+                {i18n.language === 'en'
+                  ? 'Click the link in the email to activate your account. The link expires in 24 hours.'
+                  : 'Cliquez sur le lien dans l\'email pour activer votre compte. Le lien expire dans 24 heures.'}
+              </p>
+              
+              <div className="auth-success-tips">
+                <p><i className="fas fa-info-circle"></i> {i18n.language === 'en' ? 'No email? Check your spam folder.' : 'Pas d\'email ? Vérifiez vos spams.'}</p>
+              </div>
+              
+              <div className="auth-success-actions">
+                <Link to="/login" className="btn-secondary">
+                  <i className="fas fa-arrow-left"></i>
+                  {i18n.language === 'en' ? 'Go to Login' : 'Aller à la connexion'}
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="auth-page">
@@ -97,10 +163,13 @@ const Register = () => {
         <div className="bg-circle bg-circle-3"></div>
       </div>
 
-      {/* Theme Toggle */}
-      <button className="auth-theme-toggle" onClick={toggleTheme}>
-        <i className={`fas fa-${isDark ? 'sun' : 'moon'}`}></i>
-      </button>
+      {/* Theme Toggle & Language */}
+      <div className="auth-top-actions">
+        <LanguageSelector variant="minimal" />
+        <button className="auth-theme-toggle" onClick={toggleTheme}>
+          <i className={`fas fa-${isDark ? 'sun' : 'moon'}`}></i>
+        </button>
+      </div>
 
       <div className="auth-container">
         {/* Left Side - Branding */}
@@ -110,36 +179,36 @@ const Register = () => {
               <i className="fas fa-chart-line"></i>
               <span>BudgetPro</span>
             </div>
-            <h1>Commencez gratuitement</h1>
-            <p>Créez votre compte en quelques secondes et prenez le contrôle de vos finances.</p>
+            <h1>{t('common.startFree')}</h1>
+            <p>{t('auth.registerSubtitle')}</p>
             
             <div className="auth-benefits">
               <div className="auth-benefit">
                 <i className="fas fa-check-circle"></i>
-                <span>Gratuit à vie</span>
+                <span>{t('hero.trustFree')}</span>
               </div>
               <div className="auth-benefit">
                 <i className="fas fa-check-circle"></i>
-                <span>Sans carte bancaire</span>
+                <span>{t('hero.trustNoCard')}</span>
               </div>
               <div className="auth-benefit">
                 <i className="fas fa-check-circle"></i>
-                <span>Setup en 2 minutes</span>
+                <span>{t('hero.trustSetup')}</span>
               </div>
               <div className="auth-benefit">
                 <i className="fas fa-check-circle"></i>
-                <span>Support 24/7</span>
+                <span>{i18n.language === 'en' ? 'Support 24/7' : 'Support 24/7'}</span>
               </div>
             </div>
           </div>
           
           <div className="auth-testimonial">
-            <p>"BudgetPro m'a aidé à économiser 500€ par mois. Je recommande !"</p>
+            <p>"{t('testimonials.t1.text')}"</p>
             <div className="auth-testimonial-author">
               <div className="auth-avatar">SM</div>
               <div>
-                <strong>Sophie Martin</strong>
-                <span>Utilisatrice depuis 2024</span>
+                <strong>{t('testimonials.t1.name')}</strong>
+                <span>{i18n.language === 'en' ? 'User since 2024' : 'Utilisatrice depuis 2024'}</span>
               </div>
             </div>
           </div>
@@ -149,8 +218,8 @@ const Register = () => {
         <div className="auth-form-container">
           <Card variant="glass" padding="large" className="auth-card">
             <div className="auth-card-header">
-              <h2>Créer un compte</h2>
-              <p>Étape {step} sur 2</p>
+              <h2>{t('auth.registerTitle')}</h2>
+              <p>{i18n.language === 'en' ? `Step ${step} of 2` : `Étape ${step} sur 2`}</p>
             </div>
 
             {/* Progress Bar */}
@@ -170,21 +239,21 @@ const Register = () => {
                 <>
                   <div className="auth-form-row">
                     <Input
-                      label="Prénom"
+                      label={t('common.firstName')}
                       type="text"
                       name="firstName"
                       icon="fa-user"
-                      placeholder="Jean"
+                      placeholder={i18n.language === 'en' ? 'John' : 'Jean'}
                       value={formData.firstName}
                       onChange={handleChange}
                       required
                     />
                     <Input
-                      label="Nom"
+                      label={t('common.lastName')}
                       type="text"
                       name="lastName"
                       icon="fa-user"
-                      placeholder="Dupont"
+                      placeholder={i18n.language === 'en' ? 'Doe' : 'Dupont'}
                       value={formData.lastName}
                       onChange={handleChange}
                       required
@@ -199,7 +268,7 @@ const Register = () => {
                     icon="fa-arrow-right"
                     iconPosition="right"
                   >
-                    Continuer
+                    {i18n.language === 'en' ? 'Continue' : 'Continuer'}
                   </Button>
                 </>
               )}
@@ -207,11 +276,11 @@ const Register = () => {
               {step === 2 && (
                 <>
                   <Input
-                    label="Email"
+                    label={t('common.email')}
                     type="email"
                     name="email"
                     icon="fa-envelope"
-                    placeholder="jean.dupont@email.com"
+                    placeholder={t('auth.emailPlaceholder')}
                     value={formData.email}
                     onChange={handleChange}
                     required
@@ -220,7 +289,7 @@ const Register = () => {
 
                   <div className="auth-password-section">
                     <Input
-                      label="Mot de passe"
+                      label={t('common.password')}
                       type="password"
                       name="password"
                       icon="fa-lock"
@@ -229,7 +298,7 @@ const Register = () => {
                       onChange={handleChange}
                       required
                       disabled={loading}
-                      hint="Min. 8 caractères, 1 lettre, 1 chiffre"
+                      hint={i18n.language === 'en' ? 'Min. 8 characters, 1 letter, 1 number' : 'Min. 8 caractères, 1 lettre, 1 chiffre'}
                     />
                     
                     {formData.password && (
@@ -244,14 +313,14 @@ const Register = () => {
                           ))}
                         </div>
                         <span className="strength-label" style={{ color: passwordStrength > 0 ? strengthColors[passwordStrength - 1] : '#9ca3af' }}>
-                          {passwordStrength > 0 ? strengthLabels[passwordStrength - 1] : 'Très faible'}
+                          {passwordStrength > 0 ? strengthLabels[passwordStrength - 1] : (i18n.language === 'en' ? 'Very weak' : 'Très faible')}
                         </span>
                       </div>
                     )}
                   </div>
 
                   <Input
-                    label="Confirmer le mot de passe"
+                    label={t('common.confirmPassword')}
                     type="password"
                     name="confirmPassword"
                     icon="fa-lock"
@@ -260,13 +329,13 @@ const Register = () => {
                     onChange={handleChange}
                     required
                     disabled={loading}
-                    success={formData.confirmPassword && formData.password === formData.confirmPassword ? 'Les mots de passe correspondent' : undefined}
-                    error={formData.confirmPassword && formData.password !== formData.confirmPassword ? 'Les mots de passe ne correspondent pas' : undefined}
+                    success={formData.confirmPassword && formData.password === formData.confirmPassword ? (i18n.language === 'en' ? 'Passwords match' : 'Les mots de passe correspondent') : undefined}
+                    error={formData.confirmPassword && formData.password !== formData.confirmPassword ? t('auth.errors.passwordsNoMatch') : undefined}
                   />
 
                   <label className="auth-terms">
                     <input type="checkbox" required />
-                    <span>J'accepte les <a href="#">conditions d'utilisation</a> et la <a href="#">politique de confidentialité</a></span>
+                    <span>{t('auth.acceptTerms')} <Link to="/terms">{t('auth.termsLink')}</Link> {t('auth.and')} <Link to="/privacy">{t('auth.privacyLink')}</Link></span>
                   </label>
 
                   <div className="auth-form-actions">
@@ -277,7 +346,7 @@ const Register = () => {
                       onClick={() => setStep(1)}
                       icon="fa-arrow-left"
                     >
-                      Retour
+                      {i18n.language === 'en' ? 'Back' : 'Retour'}
                     </Button>
                     <Button
                       type="submit"
@@ -286,15 +355,15 @@ const Register = () => {
                       loading={loading}
                       icon="fa-rocket"
                     >
-                      Créer mon compte
+                      {t('auth.registerButton')}
                     </Button>
                   </div>
                 </>
               )}
 
               <p className="auth-switch">
-                Déjà un compte ?{' '}
-                <Link to="/login">Se connecter</Link>
+                {t('auth.hasAccount')}{' '}
+                <Link to="/login">{t('common.login')}</Link>
               </p>
             </form>
           </Card>

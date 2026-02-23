@@ -1,6 +1,10 @@
 import { useState, useEffect } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import StaticHeader from '../components/StaticHeader';
+import SEOHead from '../components/SEOHead';
+import ShareButtons from '../components/ShareButtons';
+import NewsletterForm from '../components/NewsletterForm';
+import BlogComments from '../components/BlogComments';
 import { useTheme } from '../context/ThemeContext';
 import './StaticPages.css';
 import './ResourcePages.css';
@@ -1140,8 +1144,52 @@ const BlogArticle = () => {
     );
   }
 
+  // Schema.org JSON-LD pour l'article
+  const articleJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": article.title,
+    "description": article.excerpt,
+    "image": article.image || 'https://budgetpro.fr/og-image.jpg',
+    "author": {
+      "@type": "Person",
+      "name": article.author
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "BudgetPro",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://budgetpro.fr/logo.png"
+      }
+    },
+    "datePublished": article.publishedAt || article.date,
+    "dateModified": article.updatedAt || article.publishedAt || article.date,
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": `https://budgetpro.fr/blog/${slug}`
+    },
+    "articleSection": article.category,
+    "keywords": article.tags?.join(', ')
+  };
+
   return (
     <div className="static-page blog-article-page">
+      <SEOHead
+        title={article.metaTitle || article.title}
+        description={article.metaDescription || article.excerpt}
+        path={`/blog/${slug}`}
+        image={article.image || 'https://budgetpro.fr/og-image.jpg'}
+        type="article"
+        article={{
+          author: article.author,
+          publishedTime: article.publishedAt || article.date,
+          modifiedTime: article.updatedAt,
+          section: article.category,
+          tags: article.tags
+        }}
+        jsonLd={articleJsonLd}
+      />
       <StaticHeader />
 
       {/* Article Header */}
@@ -1202,23 +1250,10 @@ const BlogArticle = () => {
           </div>
 
           {/* Share */}
-          <div className="share-article">
-            <span>Partager cet article :</span>
-            <div className="share-buttons">
-              <button className="share-btn twitter">
-                <i className="fab fa-twitter"></i>
-              </button>
-              <button className="share-btn facebook">
-                <i className="fab fa-facebook-f"></i>
-              </button>
-              <button className="share-btn linkedin">
-                <i className="fab fa-linkedin-in"></i>
-              </button>
-              <button className="share-btn copy">
-                <i className="fas fa-link"></i>
-              </button>
-            </div>
-          </div>
+          <ShareButtons title={article.title} slug={slug} />
+
+          {/* Comments */}
+          {article.id && <BlogComments postId={article.id} />}
         </div>
       </section>
 
@@ -1248,6 +1283,13 @@ const BlogArticle = () => {
           </div>
         </section>
       )}
+
+      {/* Newsletter */}
+      <section className="article-newsletter">
+        <div className="container">
+          <NewsletterForm source="blog-article" />
+        </div>
+      </section>
 
       {/* CTA */}
       <section className="article-cta">

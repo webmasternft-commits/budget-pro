@@ -1,9 +1,11 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import StaticHeader from '../components/StaticHeader';
 import './StaticPages.css';
 
 const Contact = () => {
+  const { t, i18n } = useTranslation();
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -16,8 +18,8 @@ const Contact = () => {
 
   useEffect(() => {
     window.scrollTo(0, 0);
-    document.title = 'Contact - BudgetPro | Contactez notre équipe';
-  }, []);
+    document.title = i18n.language === 'en' ? 'Contact - BudgetPro | Contact our team' : 'Contact - BudgetPro | Contactez notre équipe';
+  }, [i18n.language]);
 
   const handleChange = (e) => {
     setFormData({
@@ -46,29 +48,29 @@ const Contact = () => {
   const contactMethods = [
     {
       icon: 'fa-envelope',
-      title: 'Email',
-      description: 'Notre équipe répond sous 24h',
+      title: t('contact.info.email'),
+      description: i18n.language === 'en' ? 'Our team responds within 24h' : 'Notre équipe répond sous 24h',
       value: 'support@budgetpro.fr',
       link: 'mailto:support@budgetpro.fr'
     },
     {
       icon: 'fa-comments',
-      title: 'Chat en direct',
-      description: 'Disponible du lun-ven, 9h-18h',
-      value: 'Ouvrir le chat',
+      title: i18n.language === 'en' ? 'Live Chat' : 'Chat en direct',
+      description: i18n.language === 'en' ? 'Available Mon-Fri, 9am-6pm' : 'Disponible du lun-ven, 9h-18h',
+      value: i18n.language === 'en' ? 'Open chat' : 'Ouvrir le chat',
       link: '#'
     },
     {
       icon: 'fa-phone',
-      title: 'Téléphone',
-      description: 'Pour les demandes urgentes',
+      title: t('contact.info.phone'),
+      description: i18n.language === 'en' ? 'For urgent requests' : 'Pour les demandes urgentes',
       value: '+33 1 23 45 67 89',
       link: 'tel:+33123456789'
     },
     {
       icon: 'fa-map-marker-alt',
-      title: 'Adresse',
-      description: 'Siège social',
+      title: t('contact.info.address'),
+      description: i18n.language === 'en' ? 'Headquarters' : 'Siège social',
       value: '42 rue de la Finance, 75001 Paris',
       link: 'https://maps.google.com'
     }
@@ -98,13 +100,10 @@ const Contact = () => {
         <div className="container">
           <div className="hero-badge">
             <i className="fas fa-headset"></i>
-            Contactez-nous
+            {t('contact.title')}
           </div>
-          <h1>Nous sommes là pour <span className="gradient-text">vous aider</span></h1>
-          <p className="hero-subtitle">
-            Une question, un problème ou une suggestion ? Notre équipe est à votre écoute 
-            pour vous accompagner dans votre gestion financière.
-          </p>
+          <h1>{i18n.language === 'en' ? "We're here to " : 'Nous sommes là pour '}<span className="gradient-text">{i18n.language === 'en' ? 'help you' : 'vous aider'}</span></h1>
+          <p className="hero-subtitle">{t('contact.subtitle')}</p>
         </div>
       </section>
 
@@ -258,17 +257,17 @@ const Contact = () => {
               <div className="social-contact">
                 <h3>Suivez-nous</h3>
                 <div className="social-links-contact">
-                  <a href="https://twitter.com/budgetpro" target="_blank" rel="noopener noreferrer" aria-label="Twitter">
-                    <i className="fab fa-twitter"></i>
+                  <a href="https://www.instagram.com/budgetprofr/" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+                    <i className="fab fa-instagram"></i>
                   </a>
-                  <a href="https://facebook.com/budgetpro" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
+                  <a href="https://www.facebook.com/profile.php?id=61578298233209" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
                     <i className="fab fa-facebook"></i>
                   </a>
-                  <a href="https://linkedin.com/company/budgetpro" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
-                    <i className="fab fa-linkedin"></i>
+                  <a href="https://www.youtube.com/channel/UCfCfhPl-7LQXWjHcIQwaE3Q" target="_blank" rel="noopener noreferrer" aria-label="YouTube">
+                    <i className="fab fa-youtube"></i>
                   </a>
-                  <a href="https://instagram.com/budgetpro" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
-                    <i className="fab fa-instagram"></i>
+                  <a href="https://www.linkedin.com/company/budgetpro/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
+                    <i className="fab fa-linkedin"></i>
                   </a>
                 </div>
               </div>

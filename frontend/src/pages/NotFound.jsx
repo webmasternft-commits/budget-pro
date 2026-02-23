@@ -1,9 +1,11 @@
 import { Link, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
 import './NotFound.css';
 
 const NotFound = () => {
+  const { t, i18n } = useTranslation();
   const { isDark } = useTheme();
   const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
@@ -43,57 +45,61 @@ const NotFound = () => {
             <span className="digit">4</span>
           </div>
 
-          <h1 className="not-found-title">Oups ! Page introuvable</h1>
+          <h1 className="not-found-title">{t('notFound.title')}</h1>
           
           <p className="not-found-description">
-            On dirait que cette page a disparu de notre budget...
+            {i18n.language === 'en' 
+              ? "Looks like this page has disappeared from our budget..."
+              : "On dirait que cette page a disparu de notre budget..."}
             <br />
-            Pas de panique, votre argent est en sécurité !
+            {i18n.language === 'en' 
+              ? "Don't worry, your money is safe!"
+              : "Pas de panique, votre argent est en sécurité !"}
           </p>
 
           <div className="not-found-actions">
             <Link to="/" className="btn-home">
               <i className="fas fa-home"></i>
-              Retour à l'accueil
+              {t('notFound.goHome')}
             </Link>
             {isAuthenticated ? (
               <Link to="/dashboard" className="btn-dashboard">
                 <i className="fas fa-chart-line"></i>
-                Mon Dashboard
+                {i18n.language === 'en' ? 'My Dashboard' : 'Mon Dashboard'}
               </Link>
             ) : (
               <Link to="/login" className="btn-dashboard">
                 <i className="fas fa-sign-in-alt"></i>
-                Se connecter
+                {t('common.login')}
               </Link>
             )}
           </div>
 
           <div className="not-found-search">
-            <p className="search-label">Ou explorez nos pages :</p>
+            <p className="search-label">{i18n.language === 'en' ? 'Or explore our pages:' : 'Ou explorez nos pages :'}</p>
             <div className="quick-links">
               <Link to="/blog" className="quick-link">
                 <i className="fas fa-newspaper"></i>
-                Blog
+                {t('common.blog')}
               </Link>
               <Link to="/about" className="quick-link">
                 <i className="fas fa-info-circle"></i>
-                À propos
+                {t('common.about')}
               </Link>
               <Link to="/contact" className="quick-link">
                 <i className="fas fa-envelope"></i>
-                Contact
+                {t('common.contact')}
               </Link>
               <Link to="/support" className="quick-link">
                 <i className="fas fa-question-circle"></i>
-                Support
+                {t('common.support')}
               </Link>
             </div>
           </div>
 
           <button className="btn-go-back" onClick={() => navigate(-1)}>
             <i className="fas fa-arrow-left"></i>
-            Revenir en arrière
+            {t('notFound.goBack')}
           </button>
         </div>
 

@@ -65,12 +65,19 @@
 }
 
 /* ========================================
-   THEME TOGGLE
+   TOP ACTIONS (LANGUAGE + THEME)
    ======================================== */
-.auth-theme-toggle {
+.auth-top-actions {
   position: fixed;
   top: 20px;
   right: 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  z-index: 100;
+}
+
+.auth-theme-toggle {
   width: 48px;
   height: 48px;
   border-radius: 50%;
@@ -81,7 +88,6 @@
   cursor: pointer;
   box-shadow: var(--shadow-md);
   transition: all var(--transition-normal);
-  z-index: 100;
 }
 
 .auth-theme-toggle:hover {
@@ -899,5 +905,317 @@
   
   .strength-label {
     font-size: 11px;
+  }
+}
+
+/* ========================================
+   EMAIL VERIFICATION PAGE
+   ======================================== */
+.verify-email-card {
+  max-width: 480px;
+  width: 100%;
+  text-align: center;
+  padding: 48px 40px;
+  background: var(--bg-primary);
+  border-radius: 24px;
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-xl);
+}
+
+.verify-status-icon {
+  font-size: 64px;
+  margin-bottom: 24px;
+}
+
+.verify-status-icon .fa-spinner {
+  color: var(--primary);
+}
+
+.verify-message {
+  color: var(--text-secondary);
+  font-size: 16px;
+  line-height: 1.6;
+  margin-bottom: 24px;
+}
+
+.verify-wait {
+  color: var(--text-tertiary);
+  font-size: 14px;
+}
+
+.verify-actions {
+  margin-top: 24px;
+}
+
+.verify-actions .btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 28px;
+  background: var(--gradient-primary);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 15px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all var(--transition-normal);
+}
+
+.verify-actions .btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+}
+
+.resend-label {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin-bottom: 16px;
+}
+
+.resend-form {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.resend-input {
+  flex: 1;
+  padding: 12px 16px;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font-size: 14px;
+}
+
+.resend-input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.15);
+}
+
+.resend-btn {
+  padding: 12px 20px;
+  white-space: nowrap;
+}
+
+.resend-success {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 16px;
+  background: rgba(16, 185, 129, 0.1);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  border-radius: 12px;
+  color: #10b981;
+  margin-bottom: 24px;
+}
+
+.verify-links {
+  margin-top: 20px;
+}
+
+.verify-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--primary);
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.verify-links a:hover {
+  text-decoration: underline;
+}
+
+/* ========================================
+   REGISTRATION SUCCESS SCREEN
+   ======================================== */
+.auth-success-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 20px;
+}
+
+.auth-success-card {
+  max-width: 520px;
+  width: 100%;
+  text-align: center;
+  padding: 48px 40px;
+  background: var(--bg-primary);
+  border-radius: 24px;
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-xl);
+}
+
+.auth-success-icon {
+  width: 100px;
+  height: 100px;
+  background: linear-gradient(135deg, rgba(102, 126, 234, 0.15) 0%, rgba(118, 75, 162, 0.15) 100%);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 24px;
+  font-size: 48px;
+  color: var(--primary);
+}
+
+.auth-success-card h1 {
+  font-size: 28px;
+  color: var(--text-primary);
+  margin-bottom: 12px;
+}
+
+.auth-success-email {
+  font-weight: 600;
+  color: var(--primary);
+  font-size: 18px;
+  margin: 8px 0 16px;
+}
+
+.auth-success-hint {
+  color: var(--text-secondary);
+  font-size: 15px;
+  line-height: 1.6;
+  margin-bottom: 24px;
+}
+
+.auth-success-tips {
+  background: var(--bg-secondary);
+  border-radius: 12px;
+  padding: 16px 20px;
+  margin-bottom: 24px;
+}
+
+.auth-success-tips p {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-secondary);
+  font-size: 14px;
+  margin: 0;
+}
+
+.auth-success-tips i {
+  color: var(--primary);
+}
+
+.auth-success-actions {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+}
+
+.auth-success-actions .btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 24px;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  font-weight: 500;
+  font-size: 15px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all var(--transition-normal);
+}
+
+.auth-success-actions .btn-secondary:hover {
+  background: var(--bg-tertiary);
+  border-color: var(--primary);
+}
+
+/* ========================================
+   LOGIN VERIFICATION WARNING
+   ======================================== */
+.auth-alert-warning {
+  background: rgba(245, 158, 11, 0.1);
+  border-color: rgba(245, 158, 11, 0.3);
+  color: #d97706;
+}
+
+.auth-alert-warning i {
+  color: #f59e0b;
+}
+
+.auth-alert-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.auth-resend-section {
+  margin-top: 8px;
+}
+
+.auth-resend-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  background: rgba(245, 158, 11, 0.2);
+  color: #d97706;
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--transition-normal);
+}
+
+.auth-resend-btn:hover:not(:disabled) {
+  background: rgba(245, 158, 11, 0.3);
+}
+
+.auth-resend-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.auth-resend-success {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: #10b981;
+}
+
+/* Responsive adjustments for verification */
+@media (max-width: 480px) {
+  .verify-email-card,
+  .auth-success-card {
+    padding: 32px 24px;
+  }
+
+  .verify-status-icon {
+    font-size: 48px;
+  }
+
+  .auth-success-icon {
+    width: 80px;
+    height: 80px;
+    font-size: 36px;
+  }
+
+  .auth-success-card h1 {
+    font-size: 22px;
+  }
+
+  .resend-form {
+    flex-direction: column;
+  }
+
+  .resend-btn {
+    width: 100%;
+    justify-content: center;
   }
 }

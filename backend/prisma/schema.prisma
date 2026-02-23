@@ -10,18 +10,24 @@ datasource db {
 }
 
 model User {
-  id               String        @id @default(uuid())
-  email            String        @unique
-  password         String
-  firstName        String
-  lastName         String
-  stripeCustomerId String?       @unique
-  trialEndsAt      DateTime?     // Date de fin de l'essai gratuit (14 jours après inscription)
-  trialEmailsSent  Int           @default(0) // Nombre d'emails de rappel envoyés (0, 1, 2, 3)
-  createdAt        DateTime      @default(now())
-  updatedAt        DateTime      @updatedAt
-  budgets          Budget[]
-  subscription     Subscription?
+  id                       String        @id @default(uuid())
+  email                    String        @unique
+  password                 String
+  firstName                String
+  lastName                 String
+  emailVerified            Boolean       @default(false) // Email confirmé ou non
+  verificationToken        String?       @unique // Token de vérification d'email
+  verificationTokenExpiry  DateTime?     // Expiration du token (24h)
+  resetPasswordToken       String?       @unique // Token de réinitialisation mot de passe
+  resetPasswordExpiry      DateTime?     // Expiration du token reset (1h)
+  stripeCustomerId         String?       @unique
+  trialEndsAt              DateTime?     // Date de fin de l'essai gratuit (14 jours après inscription)
+  trialEmailsSent          Int           @default(0) // Nombre d'emails de rappel envoyés (0, 1, 2, 3)
+  createdAt                DateTime      @default(now())
+  updatedAt                DateTime      @updatedAt
+  budgets                  Budget[]
+  subscription             Subscription?
+  blogComments             BlogComment[]
 
   @@map("users")
 }
@@ -109,8 +115,41 @@ model BlogPost {
   publishedAt   DateTime @default(now())
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
+  comments      BlogComment[]
 
   @@index([category])
   @@index([publishedAt])
   @@map("blog_posts")
+}
+
+model NewsletterSubscriber {
+  id          String   @id @default(uuid())
+  email       String   @unique
+  firstName   String?
+  source      String   @default("blog") // blog, landing, popup, footer
+  confirmed   Boolean  @default(false)
+  confirmToken String? @unique
+  unsubscribeToken String? @unique
+  subscribedAt DateTime @default(now())
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("newsletter_subscribers")
+}
+
+model BlogComment {
+  id          String   @id @default(uuid())
+  postId      String
+  userId      String
+  content     String
+  approved    Boolean  @default(true)  // Modération
+  reported    Boolean  @default(false) // Signalé
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  post        BlogPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([postId])
+  @@index([userId])
+  @@map("blog_comments")
 }

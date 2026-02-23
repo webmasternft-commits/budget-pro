@@ -12,8 +12,8 @@ import {
  */
 export const processTrialReminders = async (req, res) => {
   try {
-    // Vérification de la clé API pour sécuriser l'endpoint
-    const cronSecret = req.headers['x-cron-secret'];
+    // Vérification de la clé API pour sécuriser l'endpoint (query param ou header)
+    const cronSecret = req.query.secret || req.headers['x-cron-secret'];
     if (cronSecret !== process.env.CRON_SECRET) {
       return res.status(401).json({ 
         success: false, 
@@ -56,8 +56,9 @@ export const processTrialReminders = async (req, res) => {
       const daysRemaining = Math.ceil((trialEndsAt - now) / (1000 * 60 * 60 * 24));
 
       try {
-        // Rappel J-7
-        if (daysRemaining === 7 && user.trialEmailsSent < 1) {
+        // Utiliser des plages au lieu de jours exacts pour rattraper les CRON manqués
+        // Rappel ~J-7 (entre 5 et 8 jours restants)
+        if (daysRemaining <= 8 && daysRemaining > 3 && user.trialEmailsSent < 1) {
           await sendTrialReminder7Days(user);
           await prisma.user.update({
             where: { id: user.id },
@@ -65,8 +66,8 @@ export const processTrialReminders = async (req, res) => {
           });
           results.reminder7Days++;
         }
-        // Rappel J-3
-        else if (daysRemaining === 3 && user.trialEmailsSent < 2) {
+        // Rappel ~J-3 (entre 2 et 3 jours restants)
+        else if (daysRemaining <= 3 && daysRemaining > 1 && user.trialEmailsSent < 2) {
           await sendTrialReminder3Days(user);
           await prisma.user.update({
             where: { id: user.id },
@@ -74,7 +75,7 @@ export const processTrialReminders = async (req, res) => {
           });
           results.reminder3Days++;
         }
-        // Rappel J-1
+        // Rappel J-1 (dernier jour)
         else if (daysRemaining === 1 && user.trialEmailsSent < 3) {
           await sendTrialReminderLastDay(user);
           await prisma.user.update({
@@ -93,6 +94,7 @@ export const processTrialReminders = async (req, res) => {
           results.expired++;
         }
       } catch (emailError) {
+        console.error(`Email error for ${user.email}:`, emailError.message);
         results.errors.push({
           userId: user.id,
           email: user.email,

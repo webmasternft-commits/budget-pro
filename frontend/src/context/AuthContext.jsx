@@ -78,10 +78,29 @@ export const AuthProvider = ({ children }) => {
       setAuthError(null);
       const response = await authService.register(userData);
       
-      if (response.data?.data?.user) {
+      // Si la vérification d'email est requise, ne pas connecter l'utilisateur
+      if (response.data?.requiresVerification) {
+        return { 
+          success: true, 
+          requiresVerification: true,
+          data: response.data 
+        };
+      }
+      
+      // Ancien comportement : connexion automatique si token retourné
+      if (response.data?.data?.token && response.data?.data?.user) {
         setUser(response.data.data.user);
         setIsAuthenticated(true);
         return { success: true, data: response.data };
+      }
+      
+      // Si pas de token mais success, c'est probablement une vérification requise
+      if (response.data?.success) {
+        return { 
+          success: true, 
+          requiresVerification: true,
+          data: response.data 
+        };
       }
       
       throw new Error('Réponse invalide du serveur');

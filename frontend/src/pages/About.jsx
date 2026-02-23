@@ -1,13 +1,16 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import StaticHeader from '../components/StaticHeader';
 import './StaticPages.css';
 
 const About = () => {
+  const { t, i18n } = useTranslation();
+  
   useEffect(() => {
     window.scrollTo(0, 0);
-    document.title = 'À propos - BudgetPro | Notre Histoire et Mission';
-  }, []);
+    document.title = i18n.language === 'en' ? 'About - BudgetPro | Our Story and Mission' : 'À propos - BudgetPro | Notre Histoire et Mission';
+  }, [i18n.language]);
 
   const team = [
     {
@@ -43,23 +46,23 @@ const About = () => {
   const values = [
     {
       icon: 'fa-heart',
-      title: 'Simplicité',
-      description: 'Nous croyons que la gestion financière doit être accessible à tous, sans jargon compliqué.'
+      title: t('about.values.simplicity.title'),
+      description: t('about.values.simplicity.description')
     },
     {
       icon: 'fa-shield-alt',
-      title: 'Sécurité',
-      description: 'Vos données financières méritent la meilleure protection. Nous utilisons un chiffrement de niveau bancaire.'
+      title: t('about.values.security.title'),
+      description: t('about.values.security.description')
     },
     {
       icon: 'fa-users',
-      title: 'Communauté',
-      description: 'Nous construisons BudgetPro avec nos utilisateurs, en écoutant leurs retours chaque jour.'
+      title: i18n.language === 'en' ? 'Community' : 'Communauté',
+      description: i18n.language === 'en' ? 'We build BudgetPro with our users, listening to their feedback every day.' : 'Nous construisons BudgetPro avec nos utilisateurs, en écoutant leurs retours chaque jour.'
     },
     {
       icon: 'fa-lightbulb',
-      title: 'Innovation',
-      description: 'Nous repoussons les limites pour créer des outils financiers toujours plus intelligents.'
+      title: t('about.values.innovation.title'),
+      description: t('about.values.innovation.description')
     }
   ];
 
@@ -80,13 +83,10 @@ const About = () => {
         <div className="container">
           <div className="hero-badge">
             <i className="fas fa-building"></i>
-            À propos de nous
+            {t('about.title')}
           </div>
-          <h1>Notre mission : <span className="gradient-text">démocratiser</span> la gestion financière</h1>
-          <p className="hero-subtitle">
-            Nous croyons que chacun mérite les outils pour prendre le contrôle de ses finances. 
-            BudgetPro est né de cette conviction et de notre passion pour la simplicité.
-          </p>
+          <h1>{i18n.language === 'en' ? 'Our mission: ' : 'Notre mission : '}<span className="gradient-text">{i18n.language === 'en' ? 'democratize' : 'démocratiser'}</span> {i18n.language === 'en' ? 'financial management' : 'la gestion financière'}</h1>
+          <p className="hero-subtitle">{t('about.subtitle')}</p>
         </div>
       </section>
 
@@ -95,25 +95,19 @@ const About = () => {
         <div className="container">
           <div className="two-column">
             <div className="column-text">
-              <span className="section-badge">Notre histoire</span>
-              <h2>De la frustration à la solution</h2>
+              <span className="section-badge">{t('about.ourStory')}</span>
+              <h2>{i18n.language === 'en' ? 'From frustration to solution' : 'De la frustration à la solution'}</h2>
+              <p>{t('about.storyText')}</p>
               <p>
-                En 2024, après des années à utiliser des tableurs Excel complexes et des applications 
-                de budget peu intuitives, nous avons décidé de créer l'outil que nous aurions aimé avoir.
-              </p>
-              <p>
-                BudgetPro est né dans un petit appartement parisien, avec une idée simple : 
-                rendre la gestion budgétaire aussi facile que de consulter ses réseaux sociaux.
-              </p>
-              <p>
-                Aujourd'hui, plus de <strong>50,000 utilisateurs</strong> nous font confiance pour 
-                gérer leurs finances au quotidien. Et ce n'est que le début de l'aventure.
+                {i18n.language === 'en' 
+                  ? 'Today, more than <strong>50,000 users</strong> trust us to manage their finances daily. And this is just the beginning of the adventure.'
+                  : "Aujourd'hui, plus de <strong>50,000 utilisateurs</strong> nous font confiance pour gérer leurs finances au quotidien. Et ce n'est que le début de l'aventure."}
               </p>
             </div>
             <div className="column-image">
               <div className="image-placeholder about-image">
                 <i className="fas fa-rocket"></i>
-                <span>Innovation & Passion</span>
+                <span>{i18n.language === 'en' ? 'Innovation & Passion' : 'Innovation & Passion'}</span>
               </div>
             </div>
           </div>
@@ -124,9 +118,9 @@ const About = () => {
       <section className="content-section bg-alt">
         <div className="container">
           <div className="section-header">
-            <span className="section-badge">Nos valeurs</span>
-            <h2>Ce qui nous guide au quotidien</h2>
-            <p>Nos valeurs fondamentales définissent chaque décision que nous prenons</p>
+            <span className="section-badge">{t('about.ourValues')}</span>
+            <h2>{i18n.language === 'en' ? 'What guides us every day' : 'Ce qui nous guide au quotidien'}</h2>
+            <p>{i18n.language === 'en' ? 'Our core values define every decision we make' : 'Nos valeurs fondamentales définissent chaque décision que nous prenons'}</p>
           </div>
           <div className="values-grid">
             {values.map((value, index) => (
@@ -217,16 +211,16 @@ const About = () => {
       {/* CTA Section */}
       <section className="static-cta">
         <div className="container">
-          <h2>Rejoignez l'aventure BudgetPro</h2>
-          <p>Découvrez comment des milliers de personnes reprennent le contrôle de leurs finances</p>
+          <h2>{i18n.language === 'en' ? 'Join the BudgetPro adventure' : "Rejoignez l'aventure BudgetPro"}</h2>
+          <p>{i18n.language === 'en' ? 'Discover how thousands of people take control of their finances' : 'Découvrez comment des milliers de personnes reprennent le contrôle de leurs finances'}</p>
           <div className="cta-buttons">
             <Link to="/register" className="btn-primary btn-large">
               <i className="fas fa-rocket"></i>
-              Commencer gratuitement
+              {t('common.startFree')}
             </Link>
             <Link to="/careers" className="btn-secondary btn-large">
               <i className="fas fa-briefcase"></i>
-              Nous rejoindre
+              {i18n.language === 'en' ? 'Join us' : 'Nous rejoindre'}
             </Link>
           </div>
         </div>

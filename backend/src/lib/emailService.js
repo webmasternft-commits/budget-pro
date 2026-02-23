@@ -4,11 +4,14 @@ import nodemailer from 'nodemailer';
 const transporter = nodemailer.createTransport({
   host: 'smtp.hostinger.com',
   port: 465,
-  secure: true, // SSL
+  secure: true,
   auth: {
     user: process.env.SMTP_USER || 'contact@budgetpro.fr',
     pass: process.env.SMTP_PASSWORD
-  }
+  },
+  connectionTimeout: 8000,
+  greetingTimeout: 8000,
+  socketTimeout: 10000
 });
 
 // Vérifier la connexion SMTP au démarrage
@@ -64,6 +67,49 @@ const baseTemplate = (content) => `
 </body>
 </html>
 `;
+
+// Email de vérification d'adresse email
+export const sendVerificationEmail = async (user, verificationToken) => {
+  const verifyUrl = `https://budgetpro.fr/verify-email?token=${verificationToken}`;
+  
+  const content = `
+    <h1>Confirmez votre adresse email 📧</h1>
+    <p>Bonjour <strong>${user.firstName}</strong>,</p>
+    <p>Merci de vous être inscrit(e) sur BudgetPro ! Pour activer votre compte, veuillez confirmer votre adresse email.</p>
+    
+    <p style="text-align: center;">
+      <a href="${verifyUrl}" class="btn">Confirmer mon email</a>
+    </p>
+    
+    <div class="info-box">
+      <strong>⏰ Important :</strong> Ce lien expire dans 24 heures. Si vous n'avez pas créé de compte sur BudgetPro, ignorez cet email.
+    </div>
+    
+    <p>Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur :</p>
+    <p style="word-break: break-all; color: #667eea;">${verifyUrl}</p>
+    
+    <div class="highlight">
+      <strong>Une fois votre email confirmé, vous pourrez :</strong><br>
+      ✅ Accéder à votre tableau de bord<br>
+      ✅ Créer et gérer vos budgets<br>
+      ✅ Profiter de 14 jours d'essai gratuit
+    </div>
+  `;
+
+  try {
+    await transporter.sendMail({
+      from: '"BudgetPro" <contact@budgetpro.fr>',
+      to: user.email,
+      subject: '📧 Confirmez votre inscription BudgetPro',
+      html: baseTemplate(content)
+    });
+    console.log('Verification email sent to:', user.email);
+    return true;
+  } catch (error) {
+    console.error('Error sending verification email:', error);
+    return false;
+  }
+};
 
 // Email de bienvenue après inscription
 export const sendWelcomeEmail = async (user) => {
@@ -449,7 +495,53 @@ export const sendTrialExpiredEmail = async (user) => {
   }
 };
 
+// Email d'échec de paiement
+export const sendPaymentFailedEmail = async (user) => {
+  const content = `
+    <h1>⚠️ Échec de paiement</h1>
+    <p>Bonjour <strong>${user.firstName}</strong>,</p>
+    <p>Nous n'avons pas pu traiter votre dernier paiement pour votre abonnement BudgetPro.</p>
+    
+    <div class="highlight" style="background: #fef3c7; border-color: #f59e0b;">
+      <strong>Que se passe-t-il ?</strong><br>
+      Votre carte bancaire a été refusée. Cela peut arriver si :<br>
+      • Votre carte a expiré<br>
+      • Le solde est insuffisant<br>
+      • Votre banque a bloqué le paiement
+    </div>
+    
+    <p>Pour éviter la suspension de votre compte, veuillez mettre à jour vos informations de paiement :</p>
+    
+    <p style="text-align: center;">
+      <a href="https://budgetpro.fr/dashboard" class="btn" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);">
+        Mettre à jour mon moyen de paiement
+      </a>
+    </p>
+    
+    <div class="info-box">
+      <strong>💡 Bon à savoir :</strong> Stripe réessaiera automatiquement dans quelques jours. Si le paiement échoue à nouveau, votre abonnement sera suspendu.
+    </div>
+    
+    <p>Besoin d'aide ? Contactez-nous à <a href="mailto:support@budgetpro.fr">support@budgetpro.fr</a></p>
+  `;
+
+  try {
+    await transporter.sendMail({
+      from: '"BudgetPro" <contact@budgetpro.fr>',
+      to: user.email,
+      subject: '⚠️ Échec de paiement - Action requise',
+      html: baseTemplate(content)
+    });
+    console.log('Payment failed email sent to:', user.email);
+    return true;
+  } catch (error) {
+    console.error('Error sending payment failed email:', error);
+    return false;
+  }
+};
+
 export default {
+  sendVerificationEmail,
   sendWelcomeEmail,
   sendNewUserNotification,
   sendPasswordResetEmail,
@@ -458,5 +550,6 @@ export default {
   sendTrialReminder7Days,
   sendTrialReminder3Days,
   sendTrialReminderLastDay,
-  sendTrialExpiredEmail
+  sendTrialExpiredEmail,
+  sendPaymentFailedEmail
 };

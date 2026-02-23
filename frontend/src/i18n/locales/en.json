@@ -1,0 +1,720 @@
+{
+  "common": {
+    "login": "Login",
+    "register": "Sign Up",
+    "tryFree": "Try for Free",
+    "startFree": "Start for Free",
+    "watchDemo": "Watch Demo",
+    "learnMore": "Learn More",
+    "readMore": "Read",
+    "viewAll": "View All",
+    "viewAllArticles": "View All Articles",
+    "contact": "Contact",
+    "support": "Support",
+    "blog": "Blog",
+    "about": "About",
+    "email": "Email",
+    "password": "Password",
+    "confirmPassword": "Confirm Password",
+    "name": "Name",
+    "firstName": "First Name",
+    "lastName": "Last Name",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "add": "Add",
+    "close": "Close",
+    "loading": "Loading...",
+    "error": "Error",
+    "success": "Success",
+    "warning": "Warning",
+    "free": "Free",
+    "month": "month",
+    "year": "year",
+    "monthly": "Monthly",
+    "annual": "Annual",
+    "forever": "Forever",
+    "popular": "POPULAR",
+    "min": "min",
+    "lightMode": "Light Mode",
+    "darkMode": "Dark Mode",
+    "back": "Back",
+    "next": "Next",
+    "continue": "Continue",
+    "submit": "Submit",
+    "send": "Send",
+    "search": "Search",
+    "filter": "Filter",
+    "sort": "Sort",
+    "export": "Export",
+    "import": "Import",
+    "download": "Download",
+    "upload": "Upload",
+    "share": "Share",
+    "copy": "Copy",
+    "print": "Print",
+    "refresh": "Refresh",
+    "reset": "Reset",
+    "confirm": "Confirm",
+    "yes": "Yes",
+    "no": "No",
+    "or": "or",
+    "and": "and",
+    "from": "from",
+    "to": "to",
+    "all": "All",
+    "none": "None",
+    "other": "Other",
+    "total": "Total",
+    "subtotal": "Subtotal",
+    "amount": "Amount",
+    "date": "Date",
+    "time": "Time",
+    "status": "Status",
+    "type": "Type",
+    "category": "Category",
+    "description": "Description",
+    "details": "Details",
+    "actions": "Actions",
+    "options": "Options",
+    "settings": "Settings",
+    "help": "Help",
+    "info": "Info",
+    "new": "New",
+    "update": "Update",
+    "create": "Create",
+    "remove": "Remove",
+    "clear": "Clear",
+    "select": "Select",
+    "selected": "Selected",
+    "required": "Required",
+    "optional": "Optional",
+    "enabled": "Enabled",
+    "disabled": "Disabled",
+    "active": "Active",
+    "inactive": "Inactive",
+    "pending": "Pending",
+    "completed": "Completed",
+    "failed": "Failed",
+    "currency": "$"
+  },
+  "nav": {
+    "features": "Features",
+    "pricing": "Pricing",
+    "faq": "FAQ",
+    "dashboard": "Dashboard",
+    "statistics": "Statistics",
+    "settings": "Settings",
+    "logout": "Logout",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "home": "Home",
+    "budget": "Budget",
+    "reports": "Reports",
+    "goals": "Goals",
+    "profile": "Profile",
+    "notifications": "Notifications",
+    "proFeatures": "Pro Features",
+    "enterpriseFeatures": "Enterprise Features"
+  },
+  "hero": {
+    "badge": "🚀 +10,000 new users this month",
+    "title": "Take control of",
+    "titleHighlight": "your finances",
+    "titleEnd": "today",
+    "description": "BudgetPro is the #1 free personal and family budget management app. Manage your monthly budget online, track expenses, plan your savings and reach your financial goals 3x faster with our smart budgeting tool.",
+    "trustFree": "Free forever",
+    "trustNoCard": "No credit card required",
+    "trustSetup": "Setup in 2 minutes"
+  },
+  "preview": {
+    "dashboard": "Dashboard",
+    "live": "🟢 Live",
+    "income": "Income",
+    "expenses": "Expenses",
+    "savings": "Savings"
+  },
+  "stats": {
+    "activeUsers": "Active Users",
+    "savingsGenerated": "Savings Generated",
+    "averageRating": "Average Rating",
+    "uptime": "Uptime"
+  },
+  "features": {
+    "title": "Everything you need to manage your budget",
+    "subtitle": "Powerful tools for simplified financial management",
+    "badge": "Features",
+    "security": {
+      "title": "Bank-Level Security",
+      "description": "Budget management app with no bank connection required. Your data is encrypted (AES-256), hosted in Europe and GDPR compliant. Easy and secure budgeting."
+    },
+    "sync": {
+      "title": "Cloud Sync",
+      "description": "Access your online budget management from any device: Android, iPhone, PC or Windows. Automatic real-time synchronization."
+    },
+    "analytics": {
+      "title": "Smart Analytics",
+      "description": "Visual budget dashboard and built-in budget simulator. Visualize your expenses with clear charts, predictions and personalized recommendations to better manage your monthly budget."
+    },
+    "goals": {
+      "title": "Savings Goals",
+      "description": "Automatic savings planning and simplified budget management. Set your goals, track your progress and see the estimated time to reach them based on your income."
+    },
+    "export": {
+      "title": "Flexible Export",
+      "description": "Export your data to Excel, Google Sheets, PDF or CSV in one click. A modern alternative to spreadsheet budget tracking, compatible with all accounting software."
+    },
+    "ai": {
+      "title": "AI Advice",
+      "description": "AI-powered budget management: get personalized advice based on your spending habits. Our smart budget assistant helps you optimize your finances and savings."
+    }
+  },
+  "pricing": {
+    "title": "A plan for every need",
+    "subtitle": "Start for free, upgrade when you want",
+    "badge": "Pricing",
+    "toggle": "Toggle between monthly and annual",
+    "savings": "-17%",
+    "guarantee": "💳 All plans include a 30-day money-back guarantee",
+    "secure": "🔒 Secure payment • No commitment • Cancel anytime",
+    "free": {
+      "name": "Free",
+      "description": "Perfect to get started",
+      "cta": "Get Started"
+    },
+    "pro": {
+      "name": "Pro",
+      "description": "For advanced users",
+      "cta": "Try 14 days free"
+    },
+    "enterprise": {
+      "name": "Enterprise",
+      "description": "For teams and businesses",
+      "cta": "Contact Sales"
+    }
+  },
+  "testimonials": {
+    "title": "They trust us",
+    "subtitle": "Discover what our users say",
+    "badge": "Testimonials",
+    "t1": {
+      "text": "BudgetPro revolutionized my financial management. I saved 30% on my expenses in just 3 months!",
+      "name": "Sophie Martin",
+      "role": "Entrepreneur"
+    },
+    "t2": {
+      "text": "Intuitive and fast interface. Cloud sync is perfect. I recommend it 100%!",
+      "name": "Thomas Dubois",
+      "role": "Developer"
+    },
+    "t3": {
+      "text": "Perfect for my student budget. The free version is already very complete. Thanks BudgetPro!",
+      "name": "Marie Lefebvre",
+      "role": "Student"
+    }
+  },
+  "blog": {
+    "title": "Tips to better manage your money",
+    "subtitle": "Discover our latest articles to optimize your finances",
+    "badge": "Tips",
+    "readTime": "min read",
+    "read": "Read",
+    "allArticles": "All Articles",
+    "latestArticles": "Latest articles",
+    "popularArticles": "Popular articles",
+    "relatedArticles": "Related articles",
+    "noArticles": "No articles available",
+    "searchPlaceholder": "Search for an article...",
+    "publishedOn": "Published on",
+    "updatedOn": "Updated on",
+    "author": "Author",
+    "shareArticle": "Share this article",
+    "tableOfContents": "Table of contents",
+    "categories": {
+      "all": "All categories",
+      "epargne": "Savings",
+      "astuces": "Tips",
+      "budget": "Budget",
+      "investissement": "Investment",
+      "economie": "Economy",
+      "immobilier": "Real Estate",
+      "retraite": "Retirement"
+    }
+  },
+  "faq": {
+    "title": "Frequently Asked Questions",
+    "subtitle": "Everything you need to know about budget management with BudgetPro",
+    "badge": "FAQ",
+    "q1": {
+      "question": "What are the best mobile apps for personal budget management?",
+      "answer": "BudgetPro is the #1 budget management app in France. It combines real-time expense tracking, automatic categorization, savings goals and visual dashboards. Available on mobile and desktop, it's free to start with Pro plans for advanced features."
+    },
+    "q2": {
+      "question": "How to use an online platform to create a forecast budget?",
+      "answer": "With BudgetPro, create your forecast budget in a few clicks: set your income, allocate by category (rent, food, leisure, savings), and track the gap between forecasts and actual spending with interactive charts. The app alerts you when you exceed limits."
+    },
+    "q3": {
+      "question": "What digital tools are recommended for tracking monthly expenses?",
+      "answer": "BudgetPro is recommended by thousands of users for monthly expense tracking. The tool offers category-based tracking, detailed statistics, spreadsheet export, and custom alerts. Everything is accessible from your browser, no installation needed."
+    },
+    "q4": {
+      "question": "How does a budget app with automatic expense categorization work?",
+      "answer": "BudgetPro automatically categorizes your expenses (food, transport, leisure, health, etc.) as you enter them. The smart algorithm learns from your habits to refine categories. You can also create custom categories for tailored tracking."
+    },
+    "q5": {
+      "question": "How to choose budget management software for small businesses?",
+      "answer": "BudgetPro offers an Enterprise plan with multi-portfolios to manage multiple budgets (personal, professional, project). Ideal for freelancers and small businesses: income and expense tracking, accounting exports, dashboards and detailed reports."
+    },
+    "q6": {
+      "question": "Where to find online services to easily manage a family budget?",
+      "answer": "BudgetPro is designed for family budget management. With the Pro plan, manage multiple portfolios (couple, family, children) and visualize household expense distribution. The intuitive interface allows every family member to track their spending easily."
+    },
+    "q7": {
+      "question": "Which budget software includes savings planning features?",
+      "answer": "BudgetPro includes automatic savings goals. Set your goal (vacation, emergency fund, purchase...), target amount and desired date. The app calculates how much to save monthly and tracks your progress with clear charts."
+    },
+    "q8": {
+      "question": "How to use an online service to track and optimize monthly subscriptions?",
+      "answer": "With BudgetPro, identify all your subscriptions (streaming, phone, insurance, internet...) at a glance. The app helps you spot duplicates and forgotten subscriptions to optimize recurring expenses. Users save an average of €150/month."
+    },
+    "q9": {
+      "question": "What are the best budget management tools for students?",
+      "answer": "BudgetPro is perfect for students thanks to its comprehensive free plan. Track your student budget, manage daily expenses, visualize where your money goes and set savings goals. Simple interface, no credit card required to start."
+    },
+    "q10": {
+      "question": "Where to download a free budget management tool with data export?",
+      "answer": "BudgetPro is accessible for free at budgetpro.fr, no download needed. The app works directly in your browser and offers data export in Excel and Google Sheets compatible formats for in-depth analysis."
+    },
+    "q11": {
+      "question": "How to automate budget management with a bank-connected app?",
+      "answer": "BudgetPro lets you enter transactions manually or import them. Automatic categorization and smart alerts simplify tracking. Pro and Enterprise plans offer advanced features like cloud sync and automated reports."
+    },
+    "q12": {
+      "question": "Which services offer personalized budget management advice through an app?",
+      "answer": "BudgetPro combines technology and personalized advice. The app analyzes your spending habits and suggests savings tips tailored to your profile. Our blog publishes daily expert articles on savings, budgeting and investing."
+    },
+    "q13": {
+      "question": "How to subscribe to a premium budget app and what additional features?",
+      "answer": "BudgetPro offers 3 plans: Free (essentials), Pro (multi-portfolios, advanced stats, unlimited export) and Enterprise (everything unlimited, priority support, API). Subscribe in a few clicks with secure Stripe payment. 14-day free trial on all paid plans."
+    },
+    "q14": {
+      "question": "Where to find a comparison of the most popular budget apps?",
+      "answer": "BudgetPro stands out from other apps with its 100% localized interface, European servers (GDPR), generous free plan and advanced features. Check our blog for detailed comparisons and guides to choose the right tool for your needs."
+    },
+    "q15": {
+      "question": "How to export budget data to a spreadsheet?",
+      "answer": "BudgetPro lets you export all your data (transactions, categories, monthly budgets) to Excel or Google Sheets in one click. Available on all plans, this feature facilitates in-depth analysis and sharing with your accountant or financial advisor."
+    },
+    "q16": {
+      "question": "Which digital tools offer multi-currency budget management for expats?",
+      "answer": "BudgetPro supports multi-currency management (€, $, £, CHF...) ideal for expats and travelers. The interface is available in French and English. Manage your budgets in different currencies with automatic conversion."
+    },
+    "q17": {
+      "question": "How to use a virtual assistant to optimize monthly budget management?",
+      "answer": "BudgetPro integrates smart recommendations based on your habit analysis. The app identifies potential savings areas, suggests realistic savings goals and sends proactive alerts to keep you on budget each month."
+    },
+    "q18": {
+      "question": "Which services offer collaborative budget management for couples?",
+      "answer": "With BudgetPro Pro, manage a couple's budget with multi-portfolios. Create a shared portfolio for common expenses (rent, groceries, bills) and keep your individual portfolios. Each partner can track their contribution and shared expenses."
+    },
+    "q19": {
+      "question": "How to enable budget management notifications on a mobile app?",
+      "answer": "BudgetPro sends alerts by email and in-app when you approach your budget limits. Notifications are customizable by category and threshold. Also receive weekly summaries and daily savings tips."
+    },
+    "q20": {
+      "question": "Is my financial data secure on BudgetPro?",
+      "answer": "Absolutely. BudgetPro uses AES-256 encryption, the same standard as banks. Your data is hosted on secure European servers, GDPR compliant. We never sell your data and never store any banking credentials."
+    },
+    "q21": {
+      "question": "Is there a budget management app that works without a bank connection?",
+      "answer": "Yes! BudgetPro works without any bank connection. No linking to your bank account is required. You enter your income and expenses manually or via CSV import. It's the ideal app for those who want bankless budget management in complete privacy."
+    },
+    "q22": {
+      "question": "How to manage a shared budget for roommates or friends?",
+      "answer": "BudgetPro makes shared living budget management easy with shared portfolios. Create a common portfolio, add shared expenses (rent, groceries, bills) and see each person's contribution. Also perfect for managing a travel or vacation budget with friends."
+    },
+    "q23": {
+      "question": "How to manage a daily budget and track spending day by day?",
+      "answer": "With BudgetPro, daily budget management is simple: add each expense in real-time, auto-categorize it, and track your remaining balance. The app helps with grocery budgeting, household budget management and daily expense tracking. Alerts notify you if you're over budget."
+    },
+    "q24": {
+      "question": "Where to find a free Excel budget template or budget spreadsheet?",
+      "answer": "BudgetPro lets you export your data to an Excel budget file or Google Sheets. Looking for a free Excel budget template, a personal budget spreadsheet, or a family budget model? BudgetPro is more complete than a simple file: visual dashboard, automatic categorization and real-time tracking."
+    },
+    "q25": {
+      "question": "Does BudgetPro offer budget coaching, training or financial guidance?",
+      "answer": "BudgetPro offers multiple resources: a daily blog with budget management tips, budget training through our guides and tutorials, and personalized AI recommendations. For deeper budget coaching, our Pro plan includes detailed analysis and smart alerts."
+    },
+    "q26": {
+      "question": "How to manage a budget with a mid-range salary?",
+      "answer": "BudgetPro helps you optimize your budget with any salary using the 50/30/20 method: 50% for essentials, 30% for wants, and 20% for savings. Our simulator automatically calculates the ideal breakdown based on your income and fixed expenses."
+    },
+    "q27": {
+      "question": "How to manage a budget when living alone as a single person?",
+      "answer": "Solo budget management has its own challenges: no shared income, all expenses on you. BudgetPro helps with a personalized dashboard, tailored savings goals and specific advice. Track expenses, identify potential savings and build your nest egg with peace of mind."
+    },
+    "q28": {
+      "question": "Can I use BudgetPro for travel, vacation or renovation budgets?",
+      "answer": "Absolutely! BudgetPro is perfect for travel budgets, vacation budgets and renovation budgets. Create a dedicated portfolio, set a target budget, track each expense and see remaining funds in real-time. Also works for project budgets and event budgets."
+    },
+    "q29": {
+      "question": "Is BudgetPro suitable for people with ADHD or who need simplified management?",
+      "answer": "Yes, BudgetPro is designed for easy, accessible budget management. For people with ADHD, our interface is clean and uncluttered, with automatic alerts, smart categorization and a virtual envelope system that simplifies tracking. No information overload, just the essentials to stay organized."
+    },
+    "q30": {
+      "question": "Does BudgetPro work for freelancer and small business budget management?",
+      "answer": "Yes! Our Enterprise plan is ideal for freelancers and small businesses. Separate personal and professional budgets with multi-portfolios, track income and expenses, prepare your tax returns with Excel export and benefit from a complete budget dashboard to manage your business."
+    }
+  },
+  "cta": {
+    "title": "Ready to transform your financial management?",
+    "subtitle": "Join 50,000+ users already saving with BudgetPro",
+    "note": "✓ Free forever • ✓ No credit card • ✓ Setup in 2 min"
+  },
+  "footer": {
+    "tagline": "The #1 budget management app",
+    "product": "Product",
+    "resources": "Resources",
+    "legal": "Legal",
+    "terms": "Terms",
+    "privacy": "Privacy",
+    "cookies": "Cookies",
+    "legalNotice": "Legal Notice",
+    "copyright": "© 2026 BudgetPro. All rights reserved.",
+    "madeWith": "Made with ❤️ in France"
+  },
+  "auth": {
+    "loginTitle": "Login to your account",
+    "loginSubtitle": "Access your BudgetPro dashboard",
+    "registerTitle": "Create your account",
+    "registerSubtitle": "Join +50,000 users who manage their money better",
+    "forgotPassword": "Forgot password?",
+    "forgotPasswordTitle": "Reset your password",
+    "forgotPasswordSubtitle": "Enter your email to receive a reset link",
+    "resetPassword": "Reset Password",
+    "backToLogin": "Back to login",
+    "emailSent": "Email sent! Check your inbox.",
+    "noAccount": "Don't have an account?",
+    "hasAccount": "Already have an account?",
+    "orContinueWith": "Or continue with",
+    "loginButton": "Sign In",
+    "registerButton": "Create Account",
+    "rememberMe": "Remember me",
+    "acceptTerms": "I accept the",
+    "termsLink": "terms of service",
+    "and": "and the",
+    "privacyLink": "privacy policy",
+    "emailPlaceholder": "your@email.com",
+    "passwordPlaceholder": "Your password",
+    "confirmPasswordPlaceholder": "Confirm password",
+    "namePlaceholder": "Your full name",
+    "errors": {
+      "invalidEmail": "Invalid email",
+      "passwordTooShort": "Password must be at least 8 characters",
+      "passwordsNoMatch": "Passwords do not match",
+      "nameRequired": "Name is required",
+      "loginFailed": "Login failed. Check your credentials.",
+      "registerFailed": "Registration failed. Please try again later."
+    }
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "welcome": "Welcome",
+    "overview": "Overview",
+    "totalIncome": "Total Income",
+    "totalExpenses": "Total Expenses",
+    "balance": "Balance",
+    "remaining": "Remaining",
+    "savingsRate": "Savings Rate",
+    "budget": "Budget",
+    "myBudget": "My Budget",
+    "addTransaction": "Add Transaction",
+    "recentTransactions": "Recent Transactions",
+    "income": "Income",
+    "expenses": "Expenses",
+    "savings": "Savings",
+    "fixedExpenses": "Fixed Expenses",
+    "variableExpenses": "Variable Expenses",
+    "planned": "Planned",
+    "actual": "Actual",
+    "difference": "Difference",
+    "noTransactions": "No transactions",
+    "addFirst": "Add your first transaction",
+    "savingSuccess": "Budget saved successfully",
+    "savingError": "Error saving budget",
+    "loadingError": "Unable to load budget",
+    "autoSave": "Auto-save",
+    "lastSaved": "Last saved",
+    "saving": "Saving...",
+    "saved": "Saved",
+    "unsavedChanges": "Unsaved changes",
+    "exportPDF": "Export to PDF",
+    "exportCSV": "Export to CSV",
+    "exportExcel": "Export to Excel",
+    "showCharts": "Show charts",
+    "hideCharts": "Hide charts",
+    "incomeVsExpenses": "Income vs Expenses",
+    "expenseBreakdown": "Expense Breakdown",
+    "monthlyTrend": "Monthly Trend",
+    "addIncome": "Add income",
+    "addExpense": "Add expense",
+    "source": "Source",
+    "bill": "Bill",
+    "purchase": "Purchase",
+    "months": {
+      "january": "January",
+      "february": "February",
+      "march": "March",
+      "april": "April",
+      "may": "May",
+      "june": "June",
+      "july": "July",
+      "august": "August",
+      "september": "September",
+      "october": "October",
+      "november": "November",
+      "december": "December"
+    },
+    "categories": {
+      "salary": "Salary",
+      "freelance": "Freelance",
+      "investments": "Investments",
+      "rental": "Rental Income",
+      "other_income": "Other Income",
+      "rent": "Rent",
+      "utilities": "Utilities",
+      "groceries": "Groceries",
+      "transport": "Transport",
+      "health": "Health",
+      "entertainment": "Entertainment",
+      "shopping": "Shopping",
+      "restaurants": "Restaurants",
+      "subscriptions": "Subscriptions",
+      "insurance": "Insurance",
+      "phone": "Phone",
+      "internet": "Internet",
+      "education": "Education",
+      "other_expenses": "Other Expenses"
+    },
+    "portfolio": {
+      "personal": "Personal",
+      "professional": "Professional",
+      "family": "Family",
+      "select": "Select a portfolio",
+      "switch": "Switch portfolio"
+    },
+    "pro": {
+      "title": "Pro Features",
+      "savingsGoals": "Savings Goals",
+      "financialHealth": "Financial Health Score",
+      "smartAlerts": "Smart Alerts",
+      "predictions": "Predictions",
+      "aiAdvice": "AI Advice",
+      "csvImport": "CSV Import",
+      "calendar": "Calendar",
+      "customCategories": "Custom Categories",
+      "quickAdd": "Quick Add"
+    },
+    "enterprise": {
+      "title": "Enterprise Features",
+      "multiPortfolio": "Multi-portfolios",
+      "revenueTracker": "Revenue Tracker",
+      "invoiceTracker": "Invoice Tracker",
+      "taxCalculator": "Tax Calculator",
+      "taxReminders": "Tax Reminders",
+      "expenseReports": "Expense Reports",
+      "financialReports": "Financial Reports",
+      "accountantShare": "Accountant Sharing"
+    }
+  },
+  "demo": {
+    "title": "See BudgetPro in action",
+    "subtitle": "Explore our interactive interface and discover how BudgetPro can transform your financial management",
+    "tryItYourself": "Try it yourself",
+    "interactiveDemo": "Interactive demo",
+    "features": "Featured capabilities",
+    "startFreeTrial": "Start free trial",
+    "noCardRequired": "No credit card required"
+  },
+  "about": {
+    "title": "About BudgetPro",
+    "subtitle": "Our mission is to make financial management accessible to everyone",
+    "ourStory": "Our Story",
+    "ourMission": "Our Mission",
+    "ourValues": "Our Values",
+    "ourTeam": "Our Team",
+    "storyText": "BudgetPro was born from a simple observation: managing money shouldn't be complicated. Founded in 2024, our French startup develops innovative tools to help everyone take control of their finances.",
+    "missionText": "We believe everyone deserves a clear view of their finances. Our mission is to democratize budget management through simple, powerful and accessible tools.",
+    "values": {
+      "simplicity": {
+        "title": "Simplicity",
+        "description": "An intuitive interface that everyone can use"
+      },
+      "security": {
+        "title": "Security",
+        "description": "Your data is our absolute priority"
+      },
+      "innovation": {
+        "title": "Innovation",
+        "description": "Always at the forefront of technology"
+      },
+      "transparency": {
+        "title": "Transparency",
+        "description": "No hidden fees, no surprises"
+      }
+    },
+    "stats": {
+      "users": "Active users",
+      "countries": "Countries",
+      "savings": "Savings generated",
+      "rating": "Average rating"
+    }
+  },
+  "contact": {
+    "title": "Contact Us",
+    "subtitle": "Have a question? Our team is here to help",
+    "getInTouch": "Get in touch",
+    "sendMessage": "Send a message",
+    "fullName": "Full name",
+    "emailAddress": "Email address",
+    "subject": "Subject",
+    "message": "Message",
+    "messagePlaceholder": "How can we help you?",
+    "send": "Send",
+    "sending": "Sending...",
+    "sent": "Message sent!",
+    "sentMessage": "Thank you for your message. We'll get back to you shortly.",
+    "errorSending": "Error sending message. Please try again.",
+    "subjects": {
+      "general": "General question",
+      "support": "Technical support",
+      "billing": "Billing",
+      "partnership": "Partnership",
+      "press": "Press",
+      "other": "Other"
+    },
+    "info": {
+      "email": "Email",
+      "phone": "Phone",
+      "address": "Address",
+      "hours": "Hours"
+    },
+    "followUs": "Follow us"
+  },
+  "support": {
+    "title": "Help Center",
+    "subtitle": "Find answers to your questions quickly",
+    "searchPlaceholder": "Search help...",
+    "popularTopics": "Popular topics",
+    "allTopics": "All topics",
+    "contactSupport": "Contact support",
+    "helpCategories": {
+      "gettingStarted": "Getting Started",
+      "account": "Account",
+      "billing": "Billing",
+      "features": "Features",
+      "security": "Security",
+      "troubleshooting": "Troubleshooting"
+    },
+    "responseTime": "Average response time: 2h",
+    "availableHours": "Available Monday to Friday, 9am-6pm"
+  },
+  "legal": {
+    "terms": {
+      "title": "Terms of Service",
+      "lastUpdated": "Last updated"
+    },
+    "privacy": {
+      "title": "Privacy Policy",
+      "lastUpdated": "Last updated"
+    },
+    "cookies": {
+      "title": "Cookie Policy",
+      "lastUpdated": "Last updated",
+      "accept": "Accept",
+      "decline": "Decline",
+      "customize": "Customize"
+    },
+    "legalNotice": {
+      "title": "Legal Notice",
+      "company": "Company information",
+      "hosting": "Hosting",
+      "contact": "Contact"
+    }
+  },
+  "notFound": {
+    "title": "Page Not Found",
+    "subtitle": "Oops! The page you're looking for doesn't exist.",
+    "description": "It may have been moved, deleted, or you may have mistyped the address.",
+    "goHome": "Go Home",
+    "goBack": "Go Back",
+    "searchSite": "Search the site"
+  },
+  "errors": {
+    "pageNotFound": "Page Not Found",
+    "pageNotFoundDesc": "The page you're looking for doesn't exist or has been moved.",
+    "goHome": "Go Home",
+    "somethingWrong": "Something went wrong",
+    "tryAgain": "Try Again",
+    "sessionExpired": "Session Expired",
+    "pleaseLogin": "Please log in again",
+    "networkError": "Connection Error",
+    "checkConnection": "Check your internet connection",
+    "serverError": "Server Error",
+    "unauthorized": "Unauthorized Access",
+    "forbidden": "Access Denied",
+    "notFound": "Resource Not Found",
+    "timeout": "Request Timeout",
+    "unknown": "Unknown Error"
+  },
+  "careers": {
+    "title": "Join the BudgetPro Team",
+    "subtitle": "Let's build the future of financial management together",
+    "openPositions": "Open Positions",
+    "noOpenings": "No open positions currently",
+    "checkBack": "Check back soon!",
+    "whyJoinUs": "Why Join Us?",
+    "benefits": {
+      "remote": "Flexible remote work",
+      "equity": "Company equity",
+      "learning": "Learning budget",
+      "health": "Premium healthcare",
+      "vacation": "Unlimited PTO",
+      "equipment": "Quality equipment"
+    },
+    "apply": "Apply",
+    "applyNow": "Apply Now"
+  },
+  "partners": {
+    "title": "Become a Partner",
+    "subtitle": "Join our partner ecosystem",
+    "becomePartner": "Become a Partner",
+    "partnerTypes": {
+      "affiliate": "Affiliate Program",
+      "integration": "Technical Integration",
+      "reseller": "Reseller",
+      "consultant": "Consultant"
+    },
+    "benefits": "Partner Benefits",
+    "contact": "Contact Us"
+  },
+  "api": {
+    "title": "BudgetPro API",
+    "subtitle": "Integrate BudgetPro into your applications",
+    "documentation": "Documentation",
+    "getStarted": "Get Started",
+    "authentication": "Authentication",
+    "endpoints": "Endpoints",
+    "rateLimit": "Rate Limits",
+    "support": "API Support"
+  },
+  "guides": {
+    "title": "Guides & Tutorials",
+    "subtitle": "Learn to master BudgetPro",
+    "gettingStarted": "Getting Started",
+    "advanced": "Advanced Usage",
+    "tips": "Tips & Tricks",
+    "videos": "Video Tutorials"
+  }
+}
