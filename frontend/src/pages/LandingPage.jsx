@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '../context/ThemeContext';
+import SEOHead from '../components/SEOHead';
 import PricingCard from '../components/PricingCard';
 import LanguageSelector from '../components/LanguageSelector';
 import { PRICING_DISPLAY, PRICING } from '../config/subscriptionConfig';
@@ -255,6 +256,11 @@ const LandingPage = () => {
 
   return (
     <div className="landing-page">
+      <SEOHead
+        title={isEn ? 'BudgetPro - Free Budget Management App | #1 in France' : 'BudgetPro - Gestion de Budget Gratuite | App #1 France'}
+        description={isEn ? 'Free personal and family budget management app. Track your monthly budget, monitor spending, and reach your financial goals.' : 'Application gratuite de gestion de budget personnel et familial. Gérez votre budget mensuel, suivez vos dépenses et atteignez vos objectifs financiers.'}
+        path="/"
+      />
       {/* Header / Navigation */}
       <header className="landing-header">
         <div className="container">

@@ -29,6 +29,8 @@ model User {
   subscription             Subscription?
   blogComments             BlogComment[]
 
+  @@index([trialEndsAt])
+  @@index([emailVerified])
   @@map("users")
 }
 
@@ -44,6 +46,7 @@ model Budget {
   user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, portfolioId, month, year])
+  @@index([userId, year])
   @@map("budgets")
 }
 

@@ -113,7 +113,7 @@ const Register = () => {
 
         <div className="auth-top-actions">
           <LanguageSelector variant="minimal" />
-          <button className="auth-theme-toggle" onClick={toggleTheme}>
+          <button className="auth-theme-toggle" onClick={toggleTheme} aria-label={isDark ? (i18n.language === 'en' ? 'Switch to light mode' : 'Passer en mode clair') : (i18n.language === 'en' ? 'Switch to dark mode' : 'Passer en mode sombre')}>
             <i className={`fas fa-${isDark ? 'sun' : 'moon'}`}></i>
           </button>
         </div>
@@ -166,7 +166,7 @@ const Register = () => {
       {/* Theme Toggle & Language */}
       <div className="auth-top-actions">
         <LanguageSelector variant="minimal" />
-        <button className="auth-theme-toggle" onClick={toggleTheme}>
+        <button className="auth-theme-toggle" onClick={toggleTheme} aria-label={isDark ? (i18n.language === 'en' ? 'Switch to light mode' : 'Passer en mode clair') : (i18n.language === 'en' ? 'Switch to dark mode' : 'Passer en mode sombre')}>
           <i className={`fas fa-${isDark ? 'sun' : 'moon'}`}></i>
         </button>
       </div>

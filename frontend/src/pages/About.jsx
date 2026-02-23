@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import StaticHeader from '../components/StaticHeader';
+import SEOHead from '../components/SEOHead';
 import './StaticPages.css';
 
 const About = () => {
@@ -76,6 +77,11 @@ const About = () => {
 
   return (
     <div className="static-page">
+      <SEOHead
+        title={i18n.language === 'en' ? 'About - Our Story and Mission' : 'À propos - Notre Histoire et Mission'}
+        description={i18n.language === 'en' ? 'Learn about BudgetPro, our mission to make budget management accessible to everyone, and our passionate team.' : 'Découvrez BudgetPro, notre mission de rendre la gestion de budget accessible à tous, et notre équipe passionnée.'}
+        path="/about"
+      />
       <StaticHeader />
 
       {/* Hero Section */}

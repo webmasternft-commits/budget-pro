@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import StaticHeader from '../components/StaticHeader';
+import SEOHead from '../components/SEOHead';
 import './StaticPages.css';
 import './ResourcePages.css';
 
@@ -116,6 +117,11 @@ await fetch('https://your-backend.com/api/budgets/Janvier/2026', {
 
   return (
     <div className="static-page resource-page api-page">
+      <SEOHead
+        title={isEn ? 'API Documentation - Developer Integration' : 'API Documentation - Intégration Développeurs'}
+        description={isEn ? 'BudgetPro REST API documentation. JWT authentication, budget management endpoints, Stripe integration. Build on top of BudgetPro.' : 'Documentation API REST BudgetPro. Authentification JWT, endpoints gestion de budget, intégration Stripe. Construisez sur BudgetPro.'}
+        path="/api"
+      />
       <StaticHeader />
 
       {/* Hero */}

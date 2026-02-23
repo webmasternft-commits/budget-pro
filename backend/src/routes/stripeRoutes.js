@@ -5,14 +5,11 @@ import {
   getSubscription
 } from '../controllers/stripeController.js';
 import { authMiddleware } from '../middleware/auth.js';
+import { validate, checkoutSchema } from '../lib/validation.js';
 
 const router = express.Router();
 
-// Note: La route /webhook est définie directement dans server.js
-// car elle nécessite express.raw() avant express.json()
-
-// Protected routes
-router.post('/create-checkout-session', authMiddleware, createCheckoutSession);
+router.post('/create-checkout-session', authMiddleware, validate(checkoutSchema), createCheckoutSession);
 router.post('/create-portal-session', authMiddleware, createPortalSession);
 router.get('/subscription', authMiddleware, getSubscription);
 

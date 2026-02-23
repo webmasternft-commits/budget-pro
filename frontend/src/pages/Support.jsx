@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import StaticHeader from '../components/StaticHeader';
+import SEOHead from '../components/SEOHead';
 import './StaticPages.css';
 import './ResourcePages.css';
 
@@ -126,6 +127,11 @@ const Support = () => {
 
   return (
     <div className="static-page resource-page support-page">
+      <SEOHead
+        title={i18n.language === 'en' ? 'Support - Help Center' : 'Support - Centre d\'aide'}
+        description={i18n.language === 'en' ? 'BudgetPro Help Center. Find answers to your questions, tutorials and guides to make the most of your budget management.' : 'Centre d\'aide BudgetPro. Trouvez des réponses à vos questions, tutoriels et guides pour tirer le meilleur parti de votre gestion de budget.'}
+        path="/support"
+      />
       <StaticHeader />
 
       {/* Hero */}

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import StaticHeader from '../components/StaticHeader';
+import SEOHead from '../components/SEOHead';
 import './StaticPages.css';
 
 const Contact = () => {
@@ -93,6 +94,11 @@ const Contact = () => {
 
   return (
     <div className="static-page">
+      <SEOHead
+        title={i18n.language === 'en' ? 'Contact Us - BudgetPro' : 'Contactez-nous - BudgetPro'}
+        description={i18n.language === 'en' ? 'Contact the BudgetPro team. We are available to answer all your questions about budget management.' : 'Contactez l\'équipe BudgetPro. Nous sommes disponibles pour répondre à toutes vos questions sur la gestion de budget.'}
+        path="/contact"
+      />
       <StaticHeader />
 
       {/* Hero Section */}

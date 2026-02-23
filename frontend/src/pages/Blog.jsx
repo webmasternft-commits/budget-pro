@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import StaticHeader from '../components/StaticHeader';
+import SEOHead from '../components/SEOHead';
 import { blogArticles as staticArticles } from './BlogArticle';
 import blogService from '../services/blogService';
 import './StaticPages.css';
@@ -123,6 +124,11 @@ const Blog = () => {
 
   return (
     <div className="static-page blog-page">
+      <SEOHead
+        title={i18n.language === 'en' ? 'Blog - Budget Tips & Personal Finance' : 'Blog - Conseils Budget & Finances Personnelles'}
+        description={i18n.language === 'en' ? 'Discover our expert articles on budget management, savings, investing, and personal finance tips.' : 'Découvrez nos articles d\'experts sur la gestion de budget, l\'épargne, l\'investissement et les finances personnelles.'}
+        path="/blog"
+      />
       <StaticHeader />
 
       {/* Hero Section */}

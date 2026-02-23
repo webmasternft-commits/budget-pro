@@ -46,6 +46,9 @@ Colors: soft pastels with purple (#667eea) and blue (#764ba2) accents.
 Square format 1:1. Clean white space. Professional and modern.`;
 
   try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 45000);
+
     const response = await fetch('https://api.openai.com/v1/images/generations', {
       method: 'POST',
       headers: {
@@ -58,8 +61,11 @@ Square format 1:1. Clean white space. Professional and modern.`;
         n: 1,
         size: '1024x1024',
         quality: 'standard',
-      })
+      }),
+      signal: controller.signal
     });
+
+    clearTimeout(timeout);
 
     if (!response.ok) {
       const error = await response.text();
@@ -78,7 +84,12 @@ Square format 1:1. Clean white space. Professional and modern.`;
 // Télécharger une image depuis une URL et la convertir en Buffer
 const downloadImageAsBuffer = async (imageUrl) => {
   try {
-    const response = await fetch(imageUrl);
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 15000);
+
+    const response = await fetch(imageUrl, { signal: controller.signal });
+    clearTimeout(timeout);
+
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const arrayBuffer = await response.arrayBuffer();
     return Buffer.from(arrayBuffer);
@@ -144,6 +155,9 @@ FACEBOOK :
 }`;
 
   try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 40000);
+
     const response = await fetch('https://api.openai.com/v1/chat/completions', {
       method: 'POST',
       headers: {
@@ -159,8 +173,11 @@ FACEBOOK :
         temperature: 0.8,
         max_tokens: 2000,
         response_format: { type: 'json_object' }
-      })
+      }),
+      signal: controller.signal
     });
+
+    clearTimeout(timeout);
 
     if (!response.ok) {
       const error = await response.text();

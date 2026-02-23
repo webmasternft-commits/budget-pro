@@ -2,6 +2,7 @@ import { useState, useMemo, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '../context/ThemeContext';
+import SEOHead from '../components/SEOHead';
 import { DonutChart, BarChart, ProgressRing } from '../components/Charts';
 import { trackDemoViewed } from '../lib/analytics';
 import './Demo.css';
@@ -121,6 +122,11 @@ const Demo = () => {
 
   return (
     <div className="demo-container">
+      <SEOHead
+        title={i18n.language === 'en' ? 'Demo - Try BudgetPro Free' : 'Démo - Essayez BudgetPro Gratuitement'}
+        description={i18n.language === 'en' ? 'Try BudgetPro for free with our interactive demo. See how to manage your budget, track expenses, and save money.' : 'Essayez BudgetPro gratuitement avec notre démo interactive. Découvrez comment gérer votre budget, suivre vos dépenses et économiser.'}
+        path="/demo"
+      />
       {/* Demo Banner */}
       <div className="demo-banner">
         <div className="demo-banner-content">
