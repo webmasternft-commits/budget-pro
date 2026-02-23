@@ -177,10 +177,12 @@ export const getSubscription = async (req, res) => {
 // Webhook Handler
 export const handleWebhook = async (req, res) => {
   if (!stripe) {
-    return res.status(503).json({
-      success: false,
-      message: 'Stripe is not configured'
-    });
+    return res.status(503).json({ success: false, message: 'Stripe is not configured' });
+  }
+
+  if (!process.env.STRIPE_WEBHOOK_SECRET) {
+    console.error('STRIPE_WEBHOOK_SECRET is not configured');
+    return res.status(503).json({ success: false, message: 'Webhook not configured' });
   }
 
   const sig = req.headers['stripe-signature'];
@@ -194,7 +196,7 @@ export const handleWebhook = async (req, res) => {
     );
   } catch (err) {
     console.error('Webhook signature verification failed:', err.message);
-    return res.status(400).send(`Webhook Error: ${err.message}`);
+    return res.status(400).json({ success: false, message: 'Webhook signature verification failed' });
   }
 
   try {

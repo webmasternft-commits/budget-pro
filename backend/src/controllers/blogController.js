@@ -3,8 +3,8 @@ import prisma from '../lib/prisma.js';
 // ============================================
 // INDEXNOW - Notification instantanée Bing/Yandex
 // ============================================
-const INDEXNOW_KEY = '7c5ea727adff4b6ea19add13f95871ec';
-const SITE_URL = 'https://budgetpro.fr';
+const INDEXNOW_KEY = process.env.INDEXNOW_KEY || '';
+const SITE_URL = process.env.SITE_URL || 'https://budgetpro.fr';
 
 const notifyIndexNow = async (slug) => {
   const articleUrl = `${SITE_URL}/blog/${slug}`;

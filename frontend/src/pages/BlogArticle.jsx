@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
+import DOMPurify from 'dompurify';
 import StaticHeader from '../components/StaticHeader';
 import SEOHead from '../components/SEOHead';
 import ShareButtons from '../components/ShareButtons';
@@ -1326,29 +1327,21 @@ const BlogArticle = () => {
   );
 };
 
-// Fonction pour formater le contenu Markdown en HTML
+// Fonction pour formater le contenu Markdown en HTML (sanitized against XSS)
 function formatContent(content) {
   if (!content) return '';
   
   let html = content
-    // Headers
     .replace(/^## (.*$)/gim, '<h2>$1</h2>')
     .replace(/^### (.*$)/gim, '<h3>$1</h3>')
     .replace(/^#### (.*$)/gim, '<h4>$1</h4>')
-    // Bold
     .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-    // Italic
     .replace(/\*(.*?)\*/g, '<em>$1</em>')
-    // Blockquotes
     .replace(/^> (.*$)/gim, '<blockquote>$1</blockquote>')
-    // Lists
     .replace(/^- (.*$)/gim, '<li>$1</li>')
     .replace(/^(\d+)\. (.*$)/gim, '<li>$2</li>')
-    // Horizontal rule
     .replace(/^---$/gim, '<hr>')
-    // Paragraphs
     .replace(/\n\n/g, '</p><p>')
-    // Tables (simple)
     .replace(/\|(.+)\|/g, (match) => {
       const cells = match.split('|').filter(c => c.trim());
       if (cells.some(c => c.includes('---'))) {
@@ -1358,7 +1351,6 @@ function formatContent(content) {
       const tag = isHeader ? 'th' : 'td';
       return `<tr>${cells.map(c => `<${tag}>${c.trim()}</${tag}>`).join('')}</tr>`;
     })
-    // Checkmarks
     .replace(/✅/g, '<span class="checkmark">✅</span>')
     .replace(/✨/g, '<span class="sparkle">✨</span>')
     .replace(/💡/g, '<span class="bulb">💡</span>')
@@ -1366,24 +1358,23 @@ function formatContent(content) {
     .replace(/🔔/g, '<span class="bell">🔔</span>')
     .replace(/🎯/g, '<span class="target">🎯</span>');
 
-  // Wrap in paragraphs
   html = '<p>' + html + '</p>';
   
-  // Fix list items
   html = html.replace(/<\/li>\s*<li>/g, '</li><li>');
   html = html.replace(/<p><li>/g, '<ul><li>');
   html = html.replace(/<\/li><\/p>/g, '</li></ul>');
   
-  // Fix tables
   html = html.replace(/<p><tr>/g, '<table><tr>');
   html = html.replace(/<\/tr><\/p>/g, '</tr></table>');
   
-  // Clean up empty paragraphs
   html = html.replace(/<p>\s*<\/p>/g, '');
   html = html.replace(/<p>\s*<h/g, '<h');
   html = html.replace(/<\/h(\d)>\s*<\/p>/g, '</h$1>');
   
-  return html;
+  return DOMPurify.sanitize(html, {
+    ALLOWED_TAGS: ['h2', 'h3', 'h4', 'p', 'strong', 'em', 'blockquote', 'ul', 'ol', 'li', 'hr', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'span', 'br', 'a'],
+    ALLOWED_ATTR: ['class', 'href', 'target', 'rel'],
+  });
 }
 
 export default BlogArticle;
