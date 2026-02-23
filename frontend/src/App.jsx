@@ -4,6 +4,7 @@ import { useAuth } from './context/AuthContext';
 import CookieConsent from './components/CookieConsent';
 import InstallPWA from './components/InstallPWA';
 import ExitIntent from './components/ExitIntent';
+import useKeyboardShortcuts from './lib/useKeyboardShortcuts';
 
 // Lazy loading des pages pour améliorer les performances
 const LandingPage = lazy(() => import('./pages/LandingPage'));
@@ -78,9 +79,15 @@ const PublicRoute = ({ children }) => {
   return !isAuthenticated ? children : <Navigate to="/dashboard" />;
 };
 
+function KeyboardShortcutsProvider({ children }) {
+  useKeyboardShortcuts();
+  return children;
+}
+
 function App() {
   return (
     <BrowserRouter>
+      <KeyboardShortcutsProvider>
       <Suspense fallback={<PageLoader />}>
         <Routes>
           <Route 
@@ -164,6 +171,7 @@ function App() {
         <InstallPWA />
         <ExitIntent />
       </Suspense>
+      </KeyboardShortcutsProvider>
     </BrowserRouter>
   );
 }

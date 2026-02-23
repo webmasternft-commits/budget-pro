@@ -23,6 +23,30 @@ transporter.verify((error, success) => {
   }
 });
 
+// Retry wrapper: retries transient SMTP failures with exponential backoff
+async function sendWithRetry(mailOptions, maxRetries = 2) {
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    try {
+      await transporter.sendMail(mailOptions);
+      return true;
+    } catch (error) {
+      const isTransient = error.code === 'ECONNRESET' || error.code === 'ETIMEDOUT' || error.code === 'ESOCKET' || error.responseCode >= 400;
+      if (attempt < maxRetries && isTransient) {
+        const delay = 1000 * Math.pow(2, attempt);
+        console.log(`[EMAIL] Retry ${attempt + 1}/${maxRetries} in ${delay}ms for ${mailOptions.to}: ${error.code || error.message}`);
+        await new Promise(r => setTimeout(r, delay));
+      } else {
+        throw error;
+      }
+    }
+  }
+}
+
+// Fire-and-forget wrapper for non-critical emails
+export function sendEmailAsync(fn, ...args) {
+  fn(...args).catch(err => console.error('[EMAIL-ASYNC] Failed:', err.message));
+}
+
 // Template de base pour les emails
 const baseTemplate = (content) => `
 <!DOCTYPE html>
@@ -97,7 +121,7 @@ export const sendVerificationEmail = async (user, verificationToken) => {
   `;
 
   try {
-    await transporter.sendMail({
+    await sendWithRetry({
       from: '"BudgetPro" <contact@budgetpro.fr>',
       to: user.email,
       subject: '📧 Confirmez votre inscription BudgetPro',
@@ -106,7 +130,7 @@ export const sendVerificationEmail = async (user, verificationToken) => {
     console.log('Verification email sent to:', user.email);
     return true;
   } catch (error) {
-    console.error('Error sending verification email:', error);
+    console.error('Error sending verification email:', error.message);
     return false;
   }
 };
@@ -161,7 +185,7 @@ export const sendWelcomeEmail = async (user) => {
   `;
 
   try {
-    await transporter.sendMail({
+    await sendWithRetry({
       from: '"BudgetPro" <contact@budgetpro.fr>',
       to: user.email,
       subject: '🎉 Bienvenue sur BudgetPro !',
@@ -170,7 +194,7 @@ export const sendWelcomeEmail = async (user) => {
     console.log('Welcome email sent to:', user.email);
     return true;
   } catch (error) {
-    console.error('Error sending welcome email:', error);
+    console.error('Error sending welcome email:', error.message);
     return false;
   }
 };
@@ -192,16 +216,16 @@ export const sendNewUserNotification = async (user) => {
   `;
 
   try {
-    await transporter.sendMail({
+    await sendWithRetry({
       from: '"BudgetPro Notifications" <contact@budgetpro.fr>',
-      to: 'contact@budgetpro.fr', // Vous recevrez la notification
+      to: 'contact@budgetpro.fr',
       subject: `🆕 Nouvel inscrit : ${user.firstName} ${user.lastName}`,
       html: baseTemplate(content)
     });
     console.log('Admin notification sent for new user:', user.email);
     return true;
   } catch (error) {
-    console.error('Error sending admin notification:', error);
+    console.error('Error sending admin notification:', error.message);
     return false;
   }
 };
@@ -228,7 +252,7 @@ export const sendPasswordResetEmail = async (user, resetToken) => {
   `;
 
   try {
-    await transporter.sendMail({
+    await sendWithRetry({
       from: '"BudgetPro" <contact@budgetpro.fr>',
       to: user.email,
       subject: '🔐 Réinitialisation de votre mot de passe BudgetPro',
@@ -237,7 +261,7 @@ export const sendPasswordResetEmail = async (user, resetToken) => {
     console.log('Password reset email sent to:', user.email);
     return true;
   } catch (error) {
-    console.error('Error sending password reset email:', error);
+    console.error('Error sending password reset email:', error.message);
     return false;
   }
 };
@@ -257,7 +281,7 @@ export const sendPasswordChangedEmail = async (user) => {
   `;
 
   try {
-    await transporter.sendMail({
+    await sendWithRetry({
       from: '"BudgetPro" <contact@budgetpro.fr>',
       to: user.email,
       subject: '🔒 Mot de passe modifié - BudgetPro',
@@ -266,7 +290,7 @@ export const sendPasswordChangedEmail = async (user) => {
     console.log('Password changed email sent to:', user.email);
     return true;
   } catch (error) {
-    console.error('Error sending password changed email:', error);
+    console.error('Error sending password changed email:', error.message);
     return false;
   }
 };
@@ -304,7 +328,7 @@ export const sendSubscriptionConfirmation = async (user, plan) => {
   `;
 
   try {
-    await transporter.sendMail({
+    await sendWithRetry({
       from: '"BudgetPro" <contact@budgetpro.fr>',
       to: user.email,
       subject: '🎉 Votre abonnement BudgetPro Pro est actif !',
@@ -313,7 +337,7 @@ export const sendSubscriptionConfirmation = async (user, plan) => {
     console.log('Subscription confirmation sent to:', user.email);
     return true;
   } catch (error) {
-    console.error('Error sending subscription confirmation:', error);
+    console.error('Error sending subscription confirmation:', error.message);
     return false;
   }
 };
@@ -350,7 +374,7 @@ export const sendTrialReminder7Days = async (user) => {
   `;
 
   try {
-    await transporter.sendMail({
+    await sendWithRetry({
       from: '"BudgetPro" <contact@budgetpro.fr>',
       to: user.email,
       subject: '⏰ Plus que 7 jours d\'essai - Passez au Pro !',
@@ -359,7 +383,7 @@ export const sendTrialReminder7Days = async (user) => {
     console.log('Trial reminder (7 days) sent to:', user.email);
     return true;
   } catch (error) {
-    console.error('Error sending trial reminder:', error);
+    console.error('Error sending trial reminder:', error.message);
     return false;
   }
 };
@@ -393,7 +417,7 @@ export const sendTrialReminder3Days = async (user) => {
   `;
 
   try {
-    await transporter.sendMail({
+    await sendWithRetry({
       from: '"BudgetPro" <contact@budgetpro.fr>',
       to: user.email,
       subject: '⚠️ 3 jours restants - Ne perdez pas vos données !',
@@ -402,7 +426,7 @@ export const sendTrialReminder3Days = async (user) => {
     console.log('Trial reminder (3 days) sent to:', user.email);
     return true;
   } catch (error) {
-    console.error('Error sending trial reminder:', error);
+    console.error('Error sending trial reminder:', error.message);
     return false;
   }
 };
@@ -438,7 +462,7 @@ export const sendTrialReminderLastDay = async (user) => {
   `;
 
   try {
-    await transporter.sendMail({
+    await sendWithRetry({
       from: '"BudgetPro" <contact@budgetpro.fr>',
       to: user.email,
       subject: '🚨 DERNIER JOUR - Votre essai BudgetPro expire demain !',
@@ -447,7 +471,7 @@ export const sendTrialReminderLastDay = async (user) => {
     console.log('Trial reminder (last day) sent to:', user.email);
     return true;
   } catch (error) {
-    console.error('Error sending trial reminder:', error);
+    console.error('Error sending trial reminder:', error.message);
     return false;
   }
 };
@@ -481,7 +505,7 @@ export const sendTrialExpiredEmail = async (user) => {
   `;
 
   try {
-    await transporter.sendMail({
+    await sendWithRetry({
       from: '"BudgetPro" <contact@budgetpro.fr>',
       to: user.email,
       subject: '😢 Votre essai BudgetPro a expiré - Réactivez votre compte',
@@ -490,7 +514,7 @@ export const sendTrialExpiredEmail = async (user) => {
     console.log('Trial expired email sent to:', user.email);
     return true;
   } catch (error) {
-    console.error('Error sending trial expired email:', error);
+    console.error('Error sending trial expired email:', error.message);
     return false;
   }
 };
@@ -526,7 +550,7 @@ export const sendPaymentFailedEmail = async (user) => {
   `;
 
   try {
-    await transporter.sendMail({
+    await sendWithRetry({
       from: '"BudgetPro" <contact@budgetpro.fr>',
       to: user.email,
       subject: '⚠️ Échec de paiement - Action requise',
@@ -535,7 +559,7 @@ export const sendPaymentFailedEmail = async (user) => {
     console.log('Payment failed email sent to:', user.email);
     return true;
   } catch (error) {
-    console.error('Error sending payment failed email:', error);
+    console.error('Error sending payment failed email:', error.message);
     return false;
   }
 };
@@ -551,5 +575,6 @@ export default {
   sendTrialReminder3Days,
   sendTrialReminderLastDay,
   sendTrialExpiredEmail,
-  sendPaymentFailedEmail
+  sendPaymentFailedEmail,
+  sendEmailAsync
 };

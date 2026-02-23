@@ -1,6 +1,33 @@
 import prisma from '../lib/prisma.js';
 
 // ============================================
+// IN-MEMORY CACHE (serverless-friendly, TTL-based)
+// ============================================
+const cache = new Map();
+const CACHE_TTL = 5 * 60 * 1000; // 5 min
+
+function cacheGet(key) {
+  const entry = cache.get(key);
+  if (!entry) return null;
+  if (Date.now() - entry.ts > CACHE_TTL) { cache.delete(key); return null; }
+  return entry.data;
+}
+
+function cacheSet(key, data) {
+  cache.set(key, { data, ts: Date.now() });
+  if (cache.size > 200) {
+    const oldest = cache.keys().next().value;
+    cache.delete(oldest);
+  }
+}
+
+function cacheInvalidate(prefix) {
+  for (const key of cache.keys()) {
+    if (key.startsWith(prefix)) cache.delete(key);
+  }
+}
+
+// ============================================
 // INDEXNOW - Notification instantanée Bing/Yandex
 // ============================================
 const INDEXNOW_KEY = process.env.INDEXNOW_KEY || '';
@@ -553,7 +580,13 @@ const selectUnusedTopic = async () => {
 export const getAllPosts = async (req, res) => {
   try {
     const { category, limit = 20, offset = 0 } = req.query;
-    
+    const cacheKey = `posts:${category || 'all'}:${limit}:${offset}`;
+    const cached = cacheGet(cacheKey);
+    if (cached) {
+      res.set('X-Cache', 'HIT');
+      return res.json(cached);
+    }
+
     const where = { published: true };
     if (category) {
       where.category = category;
@@ -580,10 +613,13 @@ export const getAllPosts = async (req, res) => {
 
     const total = await prisma.blogPost.count({ where });
 
-    res.json({
+    const response = {
       success: true,
       data: { posts, total, hasMore: offset + posts.length < total }
-    });
+    };
+    cacheSet(cacheKey, response);
+    res.set('X-Cache', 'MISS');
+    res.json(response);
   } catch (error) {
     console.error('Get all posts error:', error);
     res.status(500).json({
@@ -598,6 +634,12 @@ export const getAllPosts = async (req, res) => {
 export const getPostBySlug = async (req, res) => {
   try {
     const { slug } = req.params;
+    const cacheKey = `post:${slug}`;
+    const cached = cacheGet(cacheKey);
+    if (cached) {
+      res.set('X-Cache', 'HIT');
+      return res.json(cached);
+    }
 
     const post = await prisma.blogPost.findUnique({
       where: { slug }
@@ -610,10 +652,10 @@ export const getPostBySlug = async (req, res) => {
       });
     }
 
-    res.json({
-      success: true,
-      data: { post }
-    });
+    const response = { success: true, data: { post } };
+    cacheSet(cacheKey, response);
+    res.set('X-Cache', 'MISS');
+    res.json(response);
   } catch (error) {
     console.error('Get post error:', error);
     res.status(500).json({
@@ -741,6 +783,8 @@ export const generateDailyPost = async (req, res) => {
     });
 
     console.log(`Article publié: ${post.title}`);
+    cacheInvalidate('posts:');
+    cacheInvalidate('categories');
 
     // Notifier IndexNow (Bing, Yandex, etc.) pour indexation rapide
     try {
@@ -772,6 +816,10 @@ export const generateDailyPost = async (req, res) => {
 // Récupérer les catégories disponibles
 export const getCategories = async (req, res) => {
   try {
+    const cacheKey = 'categories';
+    const cached = cacheGet(cacheKey);
+    if (cached) { res.set('X-Cache', 'HIT'); return res.json(cached); }
+
     const categories = await prisma.blogPost.groupBy({
       by: ['category'],
       _count: { category: true },
@@ -795,10 +843,10 @@ export const getCategories = async (req, res) => {
       count: c._count.category
     }));
 
-    res.json({
-      success: true,
-      data: { categories: result }
-    });
+    const response = { success: true, data: { categories: result } };
+    cacheSet(cacheKey, response);
+    res.set('X-Cache', 'MISS');
+    res.json(response);
   } catch (error) {
     console.error('Get categories error:', error);
     res.status(500).json({
