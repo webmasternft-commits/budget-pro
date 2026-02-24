@@ -44,6 +44,7 @@ import '../components/TrialBanner.css';
 import BankImport from '../components/BankImport';
 import '../components/BankImport.css';
 import WelcomeOnboarding from '../components/WelcomeOnboarding';
+import OnboardingWizard from '../components/OnboardingWizard';
 import { trackCheckoutCompleted, trackExport } from '../lib/analytics';
 
 // Lazy load des graphiques pour améliorer les performances initiales
@@ -2073,6 +2074,16 @@ const Dashboard = () => {
 
       {/* Onboarding pour les nouveaux utilisateurs */}
       <WelcomeOnboarding />
+
+      {/* Wizard interactif de configuration du budget */}
+      <OnboardingWizard
+        onComplete={() => {
+          loadBudget();
+          loadAllBudgets();
+          toast.success(i18n.language === 'en' ? 'Budget created successfully!' : 'Budget créé avec succès !');
+        }}
+        onSkip={() => {}}
+      />
     </div>
   );
 };
