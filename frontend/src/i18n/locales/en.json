@@ -119,14 +119,14 @@
     "enterpriseFeatures": "Enterprise Features"
   },
   "hero": {
-    "badge": "🚀 +10,000 new users this month",
+    "badge": "🚀 +50,000 active users",
     "title": "Take control of",
     "titleHighlight": "your finances",
     "titleEnd": "today",
-    "description": "BudgetPro is the #1 free personal and family budget management app. Manage your monthly budget online, track expenses, plan your savings and reach your financial goals 3x faster with our smart budgeting tool.",
-    "trustFree": "Free forever",
+    "description": "Manage your budget simply, track your expenses in real-time and reach your savings goals. The favorite budgeting app for smart money management.",
+    "trustFree": "Start for free",
     "trustNoCard": "No credit card required",
-    "trustSetup": "Setup in 2 minutes"
+    "trustSetup": "Ready in 2 min"
   },
   "preview": {
     "dashboard": "Dashboard",
@@ -159,15 +159,15 @@
     },
     "goals": {
       "title": "Savings Goals",
-      "description": "Automatic savings planning and simplified budget management. Set your goals, track your progress and see the estimated time to reach them based on your income."
+      "description": "Set your savings goals, track your progress visually and reach your targets faster. Available with Pro plan."
     },
     "export": {
       "title": "Flexible Export",
-      "description": "Export your data to Excel, Google Sheets, PDF or CSV in one click. A modern alternative to spreadsheet budget tracking, compatible with all accounting software."
+      "description": "Export your data to Excel, PDF or CSV in one click. Accounting export available with Business plan for professionals."
     },
     "ai": {
       "title": "AI Advice",
-      "description": "AI-powered budget management: get personalized advice based on your spending habits. Our smart budget assistant helps you optimize your finances and savings."
+      "description": "Get personalized advice based on your spending habits. Our smart assistant helps you optimize your finances. Available with Pro plan."
     }
   },
   "pricing": {
@@ -209,7 +209,7 @@
       "role": "Developer"
     },
     "t3": {
-      "text": "Perfect for my student budget. The free version is already very complete. Thanks BudgetPro!",
+      "text": "I started with the free plan and quickly upgraded to Pro for savings goals. Highly recommend!",
       "name": "Marie Lefebvre",
       "role": "Student"
     }
@@ -296,11 +296,11 @@
     },
     "q13": {
       "question": "How to subscribe to a premium budget app and what additional features?",
-      "answer": "BudgetPro offers 3 plans: Free (essentials), Pro (multi-portfolios, advanced stats, unlimited export) and Enterprise (everything unlimited, priority support, API). Subscribe in a few clicks with secure Stripe payment. 14-day free trial on all paid plans."
+      "answer": "BudgetPro offers 3 plans: Free (essentials), Pro (unlimited budgets, AI advice, savings goals, unlimited history) and Business (multi-portfolios, tax calculator, accounting export). Subscribe in a few clicks with secure payment. 7-day free trial on paid plans."
     },
     "q14": {
       "question": "Where to find a comparison of the most popular budget apps?",
-      "answer": "BudgetPro stands out from other apps with its 100% localized interface, European servers (GDPR), generous free plan and advanced features. Check our blog for detailed comparisons and guides to choose the right tool for your needs."
+      "answer": "BudgetPro stands out from other apps with its 100% localized interface, European servers (GDPR), free plan to start and advanced Pro features. Check our blog for detailed comparisons and guides to choose the right tool for your needs."
     },
     "q15": {
       "question": "How to export budget data to a spreadsheet?",
@@ -370,7 +370,7 @@
   "cta": {
     "title": "Ready to transform your financial management?",
     "subtitle": "Join 50,000+ users already saving with BudgetPro",
-    "note": "✓ Free forever • ✓ No credit card • ✓ Setup in 2 min"
+    "note": "✓ Start for free • ✓ No credit card • ✓ 7-day Pro trial"
   },
   "footer": {
     "tagline": "The #1 budget management app",

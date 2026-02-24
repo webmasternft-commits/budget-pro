@@ -164,7 +164,7 @@ const LandingPage = () => {
 
   // Textes de pricing selon la langue
   const pricingTexts = {
-    freeTrial: i18n.language === 'en' ? '14-day trial' : '14 jours d\'essai',
+    freeForever: i18n.language === 'en' ? 'forever' : 'pour toujours',
     perMonth: i18n.language === 'en' ? '/month' : '/mois',
     perYear: i18n.language === 'en' ? '/year' : '/an',
     popular: i18n.language === 'en' ? 'POPULAR' : 'POPULAIRE'
@@ -184,7 +184,7 @@ const LandingPage = () => {
       name: t(`pricing.${planConfig.plan}.name`),
       monthlyPrice: formatPrice(planConfig.monthlyPrice),
       annualPrice: formatPrice(planConfig.annualPrice),
-      period: planConfig.monthlyPrice === 0 ? pricingTexts.freeTrial : pricingTexts.perMonth,
+      period: planConfig.monthlyPrice === 0 ? pricingTexts.freeForever : pricingTexts.perMonth,
       annualPeriod: pricingTexts.perYear,
       description: t(`pricing.${planConfig.plan}.description`),
       planName: planConfig.plan,
@@ -197,12 +197,17 @@ const LandingPage = () => {
       notIncluded: planConfig.notIncluded || planConfig.features.filter(f => !f.included).map(f => f.text),
       badge: planConfig.badge || (planConfig.popular ? pricingTexts.popular : null),
       cta: t(`pricing.${planConfig.plan}.cta`),
+      ctaSubtext: planConfig.ctaSubtext || null,
+      ctaSecondary: planConfig.ctaSecondary || null,
       ctaIcon: planConfig.ctaIcon,
       highlighted: planConfig.popular,
       enterprise: planConfig.enterprise || false,
       savings: planConfig.savings || null,
       trialDays: planConfig.trialDays || null,
-      color: planConfig.plan === 'free' 
+      hideTrialBadge: planConfig.hideTrialBadge || false,
+      annualMonthlyEquivalent: planConfig.annualMonthlyEquivalent || null,
+      annualTotalPrice: planConfig.annualTotalPrice || null,
+      color: planConfig.plan === 'free'
         ? 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)'
         : planConfig.plan === 'enterprise'
         ? 'linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%)'
@@ -214,7 +219,7 @@ const LandingPage = () => {
   const pricing = pricingPlans.map(plan => ({
     ...plan,
     price: isAnnual ? plan.annualPrice : plan.monthlyPrice,
-    period: plan.planName === 'free' ? pricingTexts.freeTrial : (isAnnual ? pricingTexts.perYear : pricingTexts.perMonth),
+    period: plan.planName === 'free' ? pricingTexts.freeForever : (isAnnual ? pricingTexts.perYear : pricingTexts.perMonth),
     priceId: isAnnual ? plan.annualPriceId : plan.priceId
   }));
 

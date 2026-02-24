@@ -119,14 +119,14 @@
     "enterpriseFeatures": "Fonctionnalités Entreprise"
   },
   "hero": {
-    "badge": "🚀 +10,000 nouveaux utilisateurs ce mois",
+    "badge": "🚀 +50,000 utilisateurs actifs",
     "title": "Prenez le contrôle de",
     "titleHighlight": "vos finances",
     "titleEnd": "dès aujourd'hui",
-    "description": "BudgetPro est l'application gratuite de gestion de budget personnel et familial #1 en France. Gérez votre budget mensuel en ligne, suivez vos dépenses, planifiez votre épargne et atteignez vos objectifs financiers 3x plus vite grâce à notre outil de gestion budgétaire intelligent.",
-    "trustFree": "Gratuit à vie",
+    "description": "Gérez votre budget simplement, suivez vos dépenses en temps réel et atteignez vos objectifs d'épargne. L'application de gestion budgétaire préférée des Français.",
+    "trustFree": "Commencez gratuitement",
     "trustNoCard": "Sans carte bancaire",
-    "trustSetup": "Setup en 2 minutes"
+    "trustSetup": "Prêt en 2 min"
   },
   "preview": {
     "dashboard": "Dashboard",
@@ -159,15 +159,15 @@
     },
     "goals": {
       "title": "Objectifs d'Épargne",
-      "description": "Planification d'épargne automatique et gestion budget épargne simplifiée. Définissez vos objectifs, suivez votre progression et visualisez le temps estimé pour les atteindre selon votre salaire."
+      "description": "Définissez vos objectifs d'épargne, suivez votre progression visuellement et atteignez vos cibles plus rapidement. Disponible avec le plan Pro."
     },
     "export": {
       "title": "Export Flexible",
-      "description": "Exportez vos données vers Excel, Google Sheets, PDF ou CSV en un clic. Alternative moderne aux tableaux Excel de gestion de budget, compatible avec tous les logiciels comptables."
+      "description": "Exportez vos données vers Excel, PDF ou CSV en un clic. Export comptable disponible avec le plan Business pour les professionnels."
     },
     "ai": {
       "title": "Conseils IA",
-      "description": "Gestion de budget assistée par IA : recevez des conseils personnalisés basés sur vos habitudes de dépenses. Notre assistant budget intelligent vous aide à optimiser vos finances et votre épargne."
+      "description": "Recevez des conseils personnalisés basés sur vos habitudes de dépenses. Notre assistant intelligent vous aide à optimiser vos finances. Disponible avec le plan Pro."
     }
   },
   "pricing": {
@@ -209,7 +209,7 @@
       "role": "Développeur"
     },
     "t3": {
-      "text": "Parfait pour mon budget étudiant. La version gratuite est déjà très complète. Merci BudgetPro !",
+      "text": "J'ai commencé avec le plan gratuit et j'ai rapidement upgradé vers Pro pour les objectifs d'épargne. Je recommande !",
       "name": "Marie Lefebvre",
       "role": "Étudiante"
     }
@@ -296,11 +296,11 @@
     },
     "q13": {
       "question": "Comment souscrire à une application premium de gestion de budget et quelles fonctionnalités supplémentaires ?",
-      "answer": "BudgetPro propose 3 plans : Gratuit (essentiels), Pro (multi-portefeuilles, statistiques avancées, export illimité) et Entreprise (tout illimité, support prioritaire, API). Souscrivez en quelques clics avec paiement sécurisé Stripe. Essai gratuit de 14 jours sur tous les plans payants."
+      "answer": "BudgetPro propose 3 plans : Gratuit (fonctionnalités essentielles), Pro (budgets illimités, conseils IA, objectifs d'épargne, historique illimité) et Business (multi-portefeuilles, calcul URSSAF, export comptable). Souscrivez en quelques clics avec paiement sécurisé. Essai gratuit de 7 jours sur les plans payants."
     },
     "q14": {
       "question": "Où trouver un comparatif des applications de gestion de budget les plus populaires en France ?",
-      "answer": "BudgetPro se distingue des autres applications par son interface 100% en français, ses serveurs en Europe (RGPD), son plan gratuit généreux et ses fonctionnalités avancées. Consultez notre blog pour des comparatifs détaillés et des guides pour choisir l'outil adapté à vos besoins."
+      "answer": "BudgetPro se distingue des autres applications par son interface 100% en français, ses serveurs en Europe (RGPD), son plan gratuit pour débuter et ses fonctionnalités Pro avancées. Consultez notre blog pour des comparatifs détaillés et des guides pour choisir l'outil adapté à vos besoins."
     },
     "q15": {
       "question": "Comment exporter mes données de gestion de budget vers un tableur ?",
@@ -370,7 +370,7 @@
   "cta": {
     "title": "Prêt à transformer votre gestion financière ?",
     "subtitle": "Rejoignez 50,000+ utilisateurs qui économisent déjà avec BudgetPro",
-    "note": "✓ Gratuit à vie • ✓ Sans carte bancaire • ✓ Setup en 2 min"
+    "note": "✓ Commencez gratuitement • ✓ Sans carte bancaire • ✓ Essai Pro 7 jours"
   },
   "footer": {
     "tagline": "L'application #1 de gestion budgétaire en France",
