@@ -32,12 +32,10 @@ const PricingCard = ({ plan, isAnnual }) => {
     setLoading(true);
     trackCheckoutStarted(plan.planName, plan.price);
     try {
-      console.log('Creating checkout with priceId:', plan.priceId, 'plan:', plan.planName);
       const response = await stripeService.createCheckoutSession(
         plan.priceId,
         plan.planName
       );
-      console.log('Checkout response:', response);
 
       if (response.success && response.data?.url) {
         // Redirect to Stripe Checkout

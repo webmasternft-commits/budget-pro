@@ -1,4 +1,21 @@
+import crypto from 'crypto';
 import prisma from '../lib/prisma.js';
+
+// ============================================
+// CRON SECRET VALIDATION (timing-safe, headers only)
+// ============================================
+function validateCronSecret(req) {
+  const cronSecret = req.headers['x-cron-secret'];
+  if (!cronSecret || !process.env.CRON_SECRET) return false;
+
+  try {
+    const secretBuffer = Buffer.from(cronSecret);
+    const envBuffer = Buffer.from(process.env.CRON_SECRET);
+    return secretBuffer.length === envBuffer.length && crypto.timingSafeEqual(secretBuffer, envBuffer);
+  } catch {
+    return false;
+  }
+}
 
 // ============================================
 // IN-MEMORY CACHE (serverless-friendly, TTL-based)
@@ -73,8 +90,7 @@ const notifyIndexNow = async (slug) => {
 // Endpoint pour soumettre manuellement des URLs à IndexNow
 export const submitToIndexNow = async (req, res) => {
   try {
-    const cronSecret = req.headers['x-cron-secret'] || req.query.secret;
-    if (cronSecret !== process.env.CRON_SECRET) {
+    if (!validateCronSecret(req)) {
       return res.status(401).json({ success: false, message: 'Non autorisé' });
     }
 
@@ -579,8 +595,17 @@ const selectUnusedTopic = async () => {
 // Récupérer tous les articles publiés
 export const getAllPosts = async (req, res) => {
   try {
-    const { category, limit = 20, offset = 0 } = req.query;
-    const cacheKey = `posts:${category || 'all'}:${limit}:${offset}`;
+    const { category } = req.query;
+
+    // Validation et sanitization des paramètres
+    const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 20, 1), 100);
+    const offset = Math.max(parseInt(req.query.offset, 10) || 0, 0);
+
+    // Validation de la catégorie (whitelist)
+    const validCategories = ['epargne', 'investissement', 'budget', 'fiscalite', 'immobilier', 'retraite', 'credit', 'assurance', 'actualites', 'conseils'];
+    const safeCategory = category && validCategories.includes(category) ? category : null;
+
+    const cacheKey = `posts:${safeCategory || 'all'}:${limit}:${offset}`;
     const cached = cacheGet(cacheKey);
     if (cached) {
       res.set('X-Cache', 'HIT');
@@ -588,15 +613,15 @@ export const getAllPosts = async (req, res) => {
     }
 
     const where = { published: true };
-    if (category) {
-      where.category = category;
+    if (safeCategory) {
+      where.category = safeCategory;
     }
 
     const posts = await prisma.blogPost.findMany({
       where,
       orderBy: { publishedAt: 'desc' },
-      take: parseInt(limit),
-      skip: parseInt(offset),
+      take: limit,
+      skip: offset,
       select: {
         id: true,
         slug: true,
@@ -670,16 +695,28 @@ export const getPostBySlug = async (req, res) => {
 export const getPostsByCategory = async (req, res) => {
   try {
     const { category } = req.params;
-    const { limit = 10, offset = 0 } = req.query;
+
+    // Validation des paramètres
+    const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 10, 1), 100);
+    const offset = Math.max(parseInt(req.query.offset, 10) || 0, 0);
+
+    // Validation de la catégorie (whitelist)
+    const validCategories = ['epargne', 'investissement', 'budget', 'fiscalite', 'immobilier', 'retraite', 'credit', 'assurance', 'actualites', 'conseils'];
+    if (!validCategories.includes(category)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Catégorie invalide'
+      });
+    }
 
     const posts = await prisma.blogPost.findMany({
-      where: { 
+      where: {
         category,
-        published: true 
+        published: true
       },
       orderBy: { publishedAt: 'desc' },
-      take: parseInt(limit),
-      skip: parseInt(offset),
+      take: limit,
+      skip: offset,
       select: {
         id: true,
         slug: true,
@@ -713,8 +750,7 @@ export const generateDailyPost = async (req, res) => {
   console.log('[CRON] blog-generate: started');
 
   try {
-    const cronSecret = req.headers['x-cron-secret'] || req.query.secret;
-    if (cronSecret !== process.env.CRON_SECRET) {
+    if (!validateCronSecret(req)) {
       return res.status(401).json({ success: false, message: 'Non autorisé' });
     }
 
@@ -1000,8 +1036,7 @@ export const getBlogStats = async (req, res) => {
 export const addMissingImages = async (req, res) => {
   try {
     // Vérifier l'authentification CRON
-    const secret = req.query.secret || req.headers['x-cron-secret'];
-    if (secret !== process.env.CRON_SECRET) {
+    if (!validateCronSecret(req)) {
       return res.status(401).json({
         success: false,
         message: 'Non autorisé'

@@ -85,7 +85,7 @@ try {
         styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com", "https://cdnjs.cloudflare.com"],
         imgSrc: ["'self'", "data:", "https://images.unsplash.com", "https://*.stripe.com", "https://www.google-analytics.com"],
         fontSrc: ["'self'", "https://fonts.gstatic.com", "https://cdnjs.cloudflare.com"],
-        connectSrc: ["'self'", "https://api.stripe.com", "https://www.google-analytics.com", "https://*.sentry.io", "https://*.ingest.de.sentry.io"],
+        connectSrc: ["'self'", "https://api.stripe.com", "https://www.google-analytics.com", "https://region1.google-analytics.com", "https://fonts.googleapis.com", "https://fonts.gstatic.com", "https://cdnjs.cloudflare.com", "https://images.unsplash.com", "https://*.sentry.io", "https://*.ingest.de.sentry.io"],
         frameSrc: ["'self'", "https://js.stripe.com", "https://hooks.stripe.com"],
         objectSrc: ["'none'"],
         baseUri: ["'self'"],
@@ -204,21 +204,39 @@ app.get('/api/test-db', async (req, res) => {
   }
 });
 
-app.get('/api/admin/users', async (req, res) => {
+// Admin rate limiter - 10 requests per 15 minutes
+const adminLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { success: false, message: 'Trop de requêtes admin. Réessayez plus tard.' }
+});
+
+app.get('/api/admin/users', adminLimiter, async (req, res) => {
   try {
-    const secret = req.query.secret || req.headers['x-cron-secret'];
-    if (secret !== process.env.CRON_SECRET) {
+    // SECURITY: Only accept secret from headers, never from query params (URLs are logged)
+    const secret = req.headers['x-admin-secret'];
+
+    if (!secret || !process.env.ADMIN_SECRET) {
+      return res.status(401).json({ success: false, message: 'Unauthorized' });
+    }
+
+    // Constant-time comparison to prevent timing attacks
+    const secretBuffer = Buffer.from(secret);
+    const envSecretBuffer = Buffer.from(process.env.ADMIN_SECRET);
+    if (secretBuffer.length !== envSecretBuffer.length || !require('crypto').timingSafeEqual(secretBuffer, envSecretBuffer)) {
       return res.status(401).json({ success: false, message: 'Unauthorized' });
     }
 
     const totalUsers = await prisma.user.count();
     const verifiedUsers = await prisma.user.count({ where: { emailVerified: true } });
-    
+
     const users = await prisma.user.findMany({
       select: {
+        id: true,
         email: true,
         firstName: true,
-        lastName: true,
         emailVerified: true,
         createdAt: true,
         trialEndsAt: true
@@ -226,6 +244,12 @@ app.get('/api/admin/users', async (req, res) => {
       orderBy: { createdAt: 'desc' },
       take: 50
     });
+
+    // Mask emails for privacy (show only first 3 chars + domain)
+    const maskedUsers = users.map(user => ({
+      ...user,
+      email: user.email.replace(/^(.{3}).*@/, '$1***@')
+    }));
 
     const today = new Date();
     today.setHours(0, 0, 0, 0);
@@ -236,7 +260,7 @@ app.get('/api/admin/users', async (req, res) => {
     res.json({
       success: true,
       stats: { total: totalUsers, verified: verifiedUsers, unverified: totalUsers - verifiedUsers, today: todayUsers },
-      users
+      users: maskedUsers
     });
   } catch {
     res.status(500).json({ success: false, message: 'Internal server error' });
@@ -267,6 +291,27 @@ app.use((err, req, res, next) => {
 });
 
 // ========================================
+// GLOBAL ERROR HANDLERS
+// ========================================
+process.on('unhandledRejection', (reason, promise) => {
+  console.error('[UNHANDLED REJECTION]', {
+    reason: reason instanceof Error ? reason.message : reason,
+    stack: reason instanceof Error ? reason.stack : undefined,
+    promise: promise.toString()
+  });
+  // Ne pas crasher le serveur, juste logger
+});
+
+process.on('uncaughtException', (error) => {
+  console.error('[UNCAUGHT EXCEPTION]', {
+    message: error.message,
+    stack: error.stack
+  });
+  // Pour les exceptions non gérées critiques, on ferme proprement
+  gracefulShutdown('UNCAUGHT_EXCEPTION');
+});
+
+// ========================================
 // GRACEFUL SHUTDOWN
 // ========================================
 const gracefulShutdown = async (signal) => {
@@ -276,7 +321,7 @@ const gracefulShutdown = async (signal) => {
   } catch (e) {
     console.error('Error disconnecting Prisma:', e.message);
   }
-  process.exit(0);
+  process.exit(signal === 'UNCAUGHT_EXCEPTION' ? 1 : 0);
 };
 
 process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));

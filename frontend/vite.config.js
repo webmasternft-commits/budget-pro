@@ -7,6 +7,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
+      injectRegister: null, // Désactive l'injection auto pour éviter le blocage du rendu
       includeAssets: ['favicon.svg', 'robots.txt', 'og-image.jpg'],
       manifest: false, // On utilise le site.webmanifest existant
       workbox: {

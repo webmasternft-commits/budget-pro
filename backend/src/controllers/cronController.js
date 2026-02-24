@@ -1,9 +1,10 @@
+import crypto from 'crypto';
 import prisma from '../lib/prisma.js';
-import { 
-  sendTrialReminder7Days, 
-  sendTrialReminder3Days, 
+import {
+  sendTrialReminder7Days,
+  sendTrialReminder3Days,
   sendTrialReminderLastDay,
-  sendTrialExpiredEmail 
+  sendTrialExpiredEmail
 } from '../lib/emailService.js';
 
 /**
@@ -15,8 +16,17 @@ export const processTrialReminders = async (req, res) => {
   console.log('[CRON] trial-reminders: started');
 
   try {
-    const cronSecret = req.query.secret || req.headers['x-cron-secret'];
-    if (cronSecret !== process.env.CRON_SECRET) {
+    // SECURITY: Only accept secret from headers, never from query params
+    const cronSecret = req.headers['x-cron-secret'];
+
+    if (!cronSecret || !process.env.CRON_SECRET) {
+      return res.status(401).json({ success: false, message: 'Unauthorized' });
+    }
+
+    // Constant-time comparison to prevent timing attacks
+    const secretBuffer = Buffer.from(cronSecret);
+    const envSecretBuffer = Buffer.from(process.env.CRON_SECRET);
+    if (secretBuffer.length !== envSecretBuffer.length || !crypto.timingSafeEqual(secretBuffer, envSecretBuffer)) {
       return res.status(401).json({ success: false, message: 'Unauthorized' });
     }
 
@@ -55,48 +65,57 @@ export const processTrialReminders = async (req, res) => {
       const daysRemaining = Math.ceil((trialEndsAt - now) / (1000 * 60 * 60 * 24));
 
       try {
-        // Utiliser des plages au lieu de jours exacts pour rattraper les CRON manqués
+        // Use atomic update with condition to prevent race conditions (duplicate emails)
         // Rappel ~J-7 (entre 5 et 8 jours restants)
         if (daysRemaining <= 8 && daysRemaining > 3 && user.trialEmailsSent < 1) {
-          await sendTrialReminder7Days(user);
-          await prisma.user.update({
-            where: { id: user.id },
+          const updated = await prisma.user.updateMany({
+            where: { id: user.id, trialEmailsSent: { lt: 1 } },
             data: { trialEmailsSent: 1 }
           });
-          results.reminder7Days++;
+          if (updated.count > 0) {
+            await sendTrialReminder7Days(user);
+            results.reminder7Days++;
+          }
         }
         // Rappel ~J-3 (entre 2 et 3 jours restants)
         else if (daysRemaining <= 3 && daysRemaining > 1 && user.trialEmailsSent < 2) {
-          await sendTrialReminder3Days(user);
-          await prisma.user.update({
-            where: { id: user.id },
+          const updated = await prisma.user.updateMany({
+            where: { id: user.id, trialEmailsSent: { lt: 2 } },
             data: { trialEmailsSent: 2 }
           });
-          results.reminder3Days++;
+          if (updated.count > 0) {
+            await sendTrialReminder3Days(user);
+            results.reminder3Days++;
+          }
         }
         // Rappel J-1 (dernier jour)
         else if (daysRemaining === 1 && user.trialEmailsSent < 3) {
-          await sendTrialReminderLastDay(user);
-          await prisma.user.update({
-            where: { id: user.id },
+          const updated = await prisma.user.updateMany({
+            where: { id: user.id, trialEmailsSent: { lt: 3 } },
             data: { trialEmailsSent: 3 }
           });
-          results.reminderLastDay++;
+          if (updated.count > 0) {
+            await sendTrialReminderLastDay(user);
+            results.reminderLastDay++;
+          }
         }
         // Essai expiré
         else if (daysRemaining <= 0 && user.trialEmailsSent < 4) {
-          await sendTrialExpiredEmail(user);
-          await prisma.user.update({
-            where: { id: user.id },
+          const updated = await prisma.user.updateMany({
+            where: { id: user.id, trialEmailsSent: { lt: 4 } },
             data: { trialEmailsSent: 4 }
           });
-          results.expired++;
+          if (updated.count > 0) {
+            await sendTrialExpiredEmail(user);
+            results.expired++;
+          }
         }
       } catch (emailError) {
-        console.error(`Email error for ${user.email}:`, emailError.message);
+        // Mask email in logs for privacy
+        const maskedEmail = user.email.replace(/^(.{3}).*@/, '$1***@');
+        console.error(`Email error for ${maskedEmail}:`, emailError.message);
         results.errors.push({
-          userId: user.id,
-          email: user.email,
+          odId: user.id,
           error: emailError.message
         });
       }

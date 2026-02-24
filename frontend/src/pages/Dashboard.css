@@ -537,7 +537,8 @@ body:has(.sidebar.collapsed) .dashboard-main {
 
 .save-indicator.saving,
 .save-indicator.saved,
-.save-indicator.error {
+.save-indicator.error,
+.save-indicator.paused {
   max-height: 50px;
   opacity: 1;
 }
@@ -584,6 +585,11 @@ body:has(.sidebar.collapsed) .dashboard-main {
   0%, 100% { transform: translateX(0); }
   20%, 60% { transform: translateX(-5px); }
   40%, 80% { transform: translateX(5px); }
+}
+
+.save-indicator.paused {
+  background: linear-gradient(90deg, #f59e0b, #d97706);
+  color: white;
 }
 
 .error-icon {

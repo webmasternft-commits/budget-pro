@@ -96,8 +96,7 @@ const LandingPage = () => {
           }));
           setBlogPosts(postsWithImages);
         }
-      } catch (error) {
-        console.log('Utilisation des articles statiques');
+      } catch {
         // Garder les articles statiques par défaut
       } finally {
         setLoadingBlog(false);

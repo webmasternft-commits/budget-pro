@@ -1091,15 +1091,14 @@ const BlogArticle = () => {
                 }));
               setRelatedArticles(related);
             }
-          } catch (e) {
-            console.log('Erreur articles liés:', e);
+          } catch {
+            // Erreur chargement articles liés - fallback silencieux
           }
         } else {
           throw new Error('Article non trouvé dans API');
         }
-      } catch (apiError) {
+      } catch {
         // Fallback: chercher dans les articles statiques
-        console.log('Fallback vers articles statiques:', apiError.message);
         const foundArticle = blogArticles.find(a => a.slug === slug);
         if (foundArticle) {
           setArticle(foundArticle);

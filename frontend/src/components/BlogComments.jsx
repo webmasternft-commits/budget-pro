@@ -181,7 +181,7 @@ const BlogComments = ({ postId }) => {
                       <i className="fas fa-flag"></i>
                     </button>
                   )}
-                  {isAuthenticated && user?.firstName === comment.author?.firstName && (
+                  {isAuthenticated && user?.id === comment.userId && (
                     <button
                       onClick={() => handleDelete(comment.id)}
                       className="blog-comments__action-btn blog-comments__action-btn--delete"

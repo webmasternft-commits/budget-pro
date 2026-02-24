@@ -24,6 +24,22 @@ window.addEventListener('vite:preloadError', (e) => {
 // Initialiser Sentry (monitoring d'erreurs)
 initSentry()
 
+// Service Worker registration différée (après le rendu initial pour ne pas bloquer le LCP)
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    // Attendre 3 secondes après le chargement pour ne pas bloquer les interactions
+    setTimeout(() => {
+      navigator.serviceWorker.register('/sw.js', { scope: '/' })
+        .catch((err) => {
+          // Service Worker non supporté ou erreur d'enregistrement (normal en dev)
+          if (import.meta.env.DEV) {
+            console.warn('Service Worker registration failed:', err.message)
+          }
+        })
+    }, 3000)
+  })
+}
+
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <ErrorBoundary>

@@ -232,7 +232,7 @@ const Dashboard = () => {
   }, []);
 
   // État pour le feedback de sauvegarde
-  const [saveStatus, setSaveStatus] = useState('idle'); // idle, saving, saved, error
+  const [saveStatus, setSaveStatus] = useState('idle'); // idle, saving, saved, error, paused
   const saveTimeoutRef = useRef(null);
   const lastSaveAttemptRef = useRef(0);
   const errorCountRef = useRef(0);
@@ -249,9 +249,9 @@ const Dashboard = () => {
     }
     lastSaveAttemptRef.current = now;
     
-    // Si trop d'erreurs consécutives, attendre plus longtemps
+    // Si trop d'erreurs consécutives, attendre plus longtemps et notifier l'utilisateur
     if (errorCountRef.current >= 3) {
-      console.log('Trop d\'erreurs, pause de la sauvegarde auto');
+      setSaveStatus('paused');
       return;
     }
     
@@ -1194,6 +1194,12 @@ const Dashboard = () => {
             <>
               <i className="fas fa-exclamation-circle"></i>
               <span>{i18n.language === 'en' ? 'Save error - Retry' : 'Erreur de sauvegarde - Réessayez'}</span>
+            </>
+          )}
+          {saveStatus === 'paused' && (
+            <>
+              <i className="fas fa-pause-circle"></i>
+              <span>{i18n.language === 'en' ? 'Auto-save paused - Save manually' : 'Sauvegarde auto en pause - Sauvegardez manuellement'}</span>
             </>
           )}
         </div>

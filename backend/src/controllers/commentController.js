@@ -39,6 +39,7 @@ export const getComments = async (req, res) => {
           id: c.id,
           content: c.content,
           createdAt: c.createdAt,
+          userId: c.userId,
           author: {
             firstName: c.user.firstName,
             lastName: c.user.lastName.charAt(0) + '.'
@@ -126,6 +127,7 @@ export const addComment = async (req, res) => {
           id: comment.id,
           content: comment.content,
           createdAt: comment.createdAt,
+          userId: comment.userId,
           author: {
             firstName: comment.user.firstName,
             lastName: comment.user.lastName.charAt(0) + '.'

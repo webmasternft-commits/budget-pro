@@ -12,7 +12,14 @@ import './EnterpriseFeatures.css';
 export const MultiPortfolio = ({ budgetData, onSwitchPortfolio, activePortfolioId }) => {
   const [portfolios, setPortfolios] = useState(() => {
     const saved = localStorage.getItem('budgetpro_portfolios');
-    return saved ? JSON.parse(saved) : [
+    if (saved) {
+      try {
+        return JSON.parse(saved);
+      } catch {
+        // Données corrompues, utiliser les valeurs par défaut
+      }
+    }
+    return [
       { id: 'personal', name: 'Personnel', icon: 'fa-home', color: '#6366f1' },
       { id: 'professional', name: 'Professionnel', icon: 'fa-briefcase', color: '#10b981' }
     ];
@@ -319,7 +326,14 @@ export const RevenueTracker = ({ budgetData, allBudgets = [] }) => {
 export const InvoiceTracker = () => {
   const [invoices, setInvoices] = useState(() => {
     const saved = localStorage.getItem('budgetpro_invoices');
-    return saved ? JSON.parse(saved) : [];
+    if (saved) {
+      try {
+        return JSON.parse(saved);
+      } catch {
+        // Données corrompues, utiliser un tableau vide
+      }
+    }
+    return [];
   });
   const [showAddModal, setShowAddModal] = useState(false);
   const [newInvoice, setNewInvoice] = useState({
@@ -701,7 +715,14 @@ export const TaxReminders = () => {
 export const ExpenseReports = () => {
   const [expenses, setExpenses] = useState(() => {
     const saved = localStorage.getItem('budgetpro_pro_expenses');
-    return saved ? JSON.parse(saved) : [];
+    if (saved) {
+      try {
+        return JSON.parse(saved);
+      } catch {
+        // Données corrompues, utiliser un tableau vide
+      }
+    }
+    return [];
   });
   const [showAddModal, setShowAddModal] = useState(false);
   const [newExpense, setNewExpense] = useState({
@@ -1091,7 +1112,14 @@ export const FinancialReports = ({ budgetData, allBudgets = [] }) => {
 export const AccountantShare = () => {
   const [sharedAccess, setSharedAccess] = useState(() => {
     const saved = localStorage.getItem('budgetpro_shared_access');
-    return saved ? JSON.parse(saved) : [];
+    if (saved) {
+      try {
+        return JSON.parse(saved);
+      } catch {
+        // Données corrompues, utiliser un tableau vide
+      }
+    }
+    return [];
   });
   const [showAddModal, setShowAddModal] = useState(false);
   const [newAccess, setNewAccess] = useState({ email: '', name: '', role: 'readonly' });
