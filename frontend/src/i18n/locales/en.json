@@ -175,23 +175,23 @@
     "subtitle": "Start for free, upgrade when you want",
     "badge": "Pricing",
     "toggle": "Toggle between monthly and annual",
-    "savings": "-17%",
-    "guarantee": "💳 All plans include a 30-day money-back guarantee",
-    "secure": "🔒 Secure payment • No commitment • Cancel anytime",
+    "savings": "2 months free",
+    "guarantee": "All plans include a 30-day money-back guarantee",
+    "secure": "Secure payment • No commitment • Cancel anytime",
     "free": {
       "name": "Free",
       "description": "Perfect to get started",
-      "cta": "Get Started"
+      "cta": "Get started for free"
     },
     "pro": {
       "name": "Pro",
       "description": "For advanced users",
-      "cta": "Try 14 days free"
+      "cta": "Try Pro 7 days — Free"
     },
     "enterprise": {
-      "name": "Enterprise",
-      "description": "For teams and businesses",
-      "cta": "Contact Sales"
+      "name": "Business",
+      "description": "For freelancers and professionals",
+      "cta": "Try 7 days free"
     }
   },
   "testimonials": {

@@ -1014,6 +1014,129 @@
   color: var(--text-secondary) !important;
 }
 
+/* Pricing Reassurance */
+.pricing-reassurance {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.5rem 2.5rem;
+  padding: 2rem 0;
+  margin-top: 2rem;
+  border-top: 1px solid var(--border-color);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.pricing-reassurance span {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.pricing-reassurance i {
+  color: var(--primary);
+  font-size: 1rem;
+}
+
+/* Pricing Comparison Table */
+.pricing-comparison {
+  margin-top: 3rem;
+  padding: 2rem;
+  background: var(--bg-primary);
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border-color);
+}
+
+.pricing-comparison h3 {
+  text-align: center;
+  font-size: 1.5rem;
+  margin-bottom: 1.5rem;
+  color: var(--text-primary);
+}
+
+.comparison-table-wrapper {
+  overflow-x: auto;
+}
+
+.comparison-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.comparison-table th,
+.comparison-table td {
+  padding: 1rem;
+  text-align: center;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.comparison-table th {
+  background: var(--bg-secondary);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.comparison-table th:first-child,
+.comparison-table td:first-child {
+  text-align: left;
+  font-weight: 500;
+}
+
+.comparison-table th.highlighted {
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  color: white;
+}
+
+.comparison-table td.highlighted {
+  background: rgba(99, 102, 241, 0.05);
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.comparison-table tbody tr:hover {
+  background: var(--bg-secondary);
+}
+
+.comparison-table .fa-check {
+  color: #10b981;
+  font-size: 1.1rem;
+}
+
+.comparison-table .fa-times {
+  color: #ef4444;
+  font-size: 1.1rem;
+}
+
+/* Annual Total Price Display */
+.annual-total {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  margin-top: 0.25rem;
+}
+
+/* CTA Wrapper for multiple buttons */
+.pricing-cta-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+/* Outline Button Style */
+.btn-pricing.btn-outline {
+  background: transparent;
+  border: 2px solid var(--border-color);
+  color: var(--text-secondary);
+}
+
+.btn-pricing.btn-outline:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: rgba(99, 102, 241, 0.05);
+}
+
 /* ========================================
    TESTIMONIALS SECTION
    ======================================== */
@@ -2020,7 +2143,34 @@
   .amount {
     font-size: 3rem;
   }
-  
+
+  .pricing-reassurance {
+    gap: 1rem 1.5rem;
+    padding: 1.5rem 0;
+  }
+
+  .pricing-reassurance span {
+    font-size: 0.8rem;
+  }
+
+  .pricing-comparison {
+    padding: 1.5rem 1rem;
+    margin-top: 2rem;
+  }
+
+  .pricing-comparison h3 {
+    font-size: 1.25rem;
+  }
+
+  .comparison-table {
+    font-size: 0.8rem;
+  }
+
+  .comparison-table th,
+  .comparison-table td {
+    padding: 0.75rem 0.5rem;
+  }
+
   .testimonials-section {
     padding: 3rem 0;
   }

@@ -9,9 +9,10 @@ const PricingCard = ({ plan, isAnnual }) => {
   const { t, i18n } = useTranslation();
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
-  
+
   // Devise selon la langue
   const currency = i18n.language === 'en' ? '$' : '€';
+  const isEn = i18n.language === 'en';
 
   const handleSubscribe = async () => {
     // Check if user is logged in
@@ -42,25 +43,36 @@ const PricingCard = ({ plan, isAnnual }) => {
         window.location.href = response.data.url;
       } else {
         console.error('Invalid response:', response);
-        alert(i18n.language === 'en' 
-          ? 'Error creating payment. Please try again.' 
+        alert(isEn
+          ? 'Error creating payment. Please try again.'
           : 'Erreur lors de la création du paiement. Veuillez réessayer.');
       }
     } catch (error) {
       console.error('Checkout error:', error);
-      alert(i18n.language === 'en' 
-        ? 'An error occurred. Please try again.' 
+      alert(isEn
+        ? 'An error occurred. Please try again.'
         : 'Une erreur est survenue. Veuillez réessayer.');
     } finally {
       setLoading(false);
     }
   };
 
+  const handleContactSales = () => {
+    navigate('/contact');
+  };
+
   const isFree = plan.planName === 'free';
 
-  // Calcul du prix mensuel équivalent pour l'affichage annuel
-  const monthlyEquivalent = isAnnual && !isFree && plan.annualPrice
-    ? (parseFloat(plan.annualPrice.replace(',', '.')) / 12).toFixed(2).replace('.', ',') 
+  // Prix mensuel équivalent pour l'affichage annuel (utilise la nouvelle propriété si disponible)
+  const monthlyEquivalent = isAnnual && !isFree && plan.annualMonthlyEquivalent
+    ? plan.annualMonthlyEquivalent.toFixed(2).replace('.', ',')
+    : isAnnual && !isFree && plan.annualPrice
+      ? (parseFloat(plan.annualPrice.replace(',', '.')) / 12).toFixed(2).replace('.', ',')
+      : null;
+
+  // Prix annuel total pour l'affichage
+  const annualTotal = isAnnual && !isFree && plan.annualTotalPrice
+    ? plan.annualTotalPrice.toFixed(2).replace('.', ',')
     : null;
 
   return (
@@ -74,24 +86,30 @@ const PricingCard = ({ plan, isAnnual }) => {
         <div className="pricing-price">
           {isFree ? (
             <span className="amount free-label">{plan.price}</span>
+          ) : isAnnual && monthlyEquivalent ? (
+            <>
+              <span className="amount">{monthlyEquivalent}</span>
+              <span className="currency">{currency}</span>
+              <span className="period">{isEn ? '/month' : '/mois'}</span>
+            </>
           ) : (
             <>
               <span className="amount">{plan.price}</span>
               <span className="currency">{currency}</span>
+              <span className="period">{plan.period}</span>
             </>
           )}
-          <span className="period">{plan.period}</span>
         </div>
-        
-        {/* Affichage du prix mensuel équivalent pour les plans annuels */}
-        {isAnnual && monthlyEquivalent && (
-          <div className="monthly-equivalent">
-            {i18n.language === 'en' 
-              ? `${currency}${monthlyEquivalent}/month` 
-              : `soit ${monthlyEquivalent}${currency}/mois`}
+
+        {/* Affichage du prix annuel total */}
+        {isAnnual && annualTotal && (
+          <div className="annual-total">
+            {isEn
+              ? `billed ${currency}${annualTotal}/year`
+              : `facturé ${annualTotal}${currency}/an`}
           </div>
         )}
-        
+
         {/* Badge d'économie pour les plans annuels */}
         {isAnnual && plan.savings && (
           <div className="savings-tag">
@@ -122,38 +140,56 @@ const PricingCard = ({ plan, isAnnual }) => {
         ))}
       </ul>
 
-      <button
-        onClick={handleSubscribe}
-        className={`btn-pricing ${plan.highlighted ? 'btn-primary' : 'btn-secondary'}`}
-        disabled={loading}
-      >
-        {loading ? (
-          <>
-            <i className="fas fa-spinner fa-spin"></i>
-            {t('common.loading')}
-          </>
-        ) : (
-          <>
-            {isFree ? (
-              <i className="fas fa-rocket"></i>
-            ) : (
-              <i className="fas fa-arrow-right"></i>
-            )}
-            {plan.cta}
-          </>
+      <div className="pricing-cta-wrapper">
+        <button
+          onClick={handleSubscribe}
+          className={`btn-pricing ${plan.highlighted ? 'btn-primary' : 'btn-secondary'}`}
+          disabled={loading}
+        >
+          {loading ? (
+            <>
+              <i className="fas fa-spinner fa-spin"></i>
+              {t('common.loading')}
+            </>
+          ) : (
+            <>
+              {isFree ? (
+                <i className="fas fa-rocket"></i>
+              ) : plan.enterprise ? (
+                <i className="fas fa-briefcase"></i>
+              ) : (
+                <i className="fas fa-crown"></i>
+              )}
+              {plan.cta}
+            </>
+          )}
+        </button>
+
+        {/* Bouton secondaire pour Enterprise */}
+        {plan.ctaSecondary && (
+          <button
+            onClick={handleContactSales}
+            className="btn-pricing btn-outline"
+          >
+            <i className="fas fa-envelope"></i>
+            {plan.ctaSecondary}
+          </button>
         )}
-      </button>
-      
-      <p className="pricing-trial">
-        {isFree 
-          ? (i18n.language === 'en' 
-              ? 'Free for 14 days, no credit card required' 
-              : 'Gratuit 14 jours, sans carte bancaire')
-          : (i18n.language === 'en' 
-              ? 'No credit card required' 
-              : 'Aucune carte bancaire requise')
-        }
-      </p>
+      </div>
+
+      {/* Sous-texte CTA personnalisé ou par défaut */}
+      {!plan.hideTrialBadge && (
+        <p className="pricing-trial">
+          {plan.ctaSubtext
+            ? plan.ctaSubtext
+            : isFree
+              ? null
+              : (isEn
+                  ? 'No credit card required'
+                  : 'Sans carte bancaire requise')
+          }
+        </p>
+      )}
     </div>
   );
 };

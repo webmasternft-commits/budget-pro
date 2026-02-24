@@ -247,22 +247,19 @@ export const PRICING_DISPLAY = [
       { text: '1 budget mensuel', included: true },
       { text: '5 catégories de base', included: true },
       { text: 'Sauvegarde cloud', included: true },
-      { text: 'Export PDF basique', included: true },
       { text: 'Graphiques de base', included: true },
-      { text: 'Historique 3 mois', included: true },
-      { text: 'Support par email', included: true },
+      { text: 'Historique 1 mois', included: true },
+      { text: 'Support communautaire', included: true },
       { text: 'Accès web responsive', included: true },
     ],
     notIncluded: [
-      'Score santé financière',
-      'Conseils IA',
-      'Objectifs d\'épargne',
       'Fonctionnalités Pro',
     ],
-    trialDays: 14,
-    cta: 'Essai gratuit 14 jours',
+    trialDays: 0, // Pas de trial pour le plan gratuit
+    cta: 'Commencer gratuitement',
     ctaIcon: 'fa-rocket',
     popular: false,
+    hideTrialBadge: true, // Masquer le badge trial
   },
   {
     name: 'Pro',
@@ -270,8 +267,10 @@ export const PRICING_DISPLAY = [
     description: 'Toutes les fonctionnalités pour maîtriser vos finances personnelles',
     monthlyPrice: PRICING[PLANS.PRO].monthly,
     annualPrice: PRICING[PLANS.PRO].annual,
-    savings: PRICING[PLANS.PRO].savings,
-    trialDays: PRICING[PLANS.PRO].trialDays,
+    annualMonthlyEquivalent: 8.22, // 98,64€ / 12 mois
+    annualTotalPrice: 98.64,
+    savings: '2 mois offerts',
+    trialDays: 7, // 7 jours pour les nouveaux inscrits
     stripePriceId: PRICING[PLANS.PRO].stripePriceId,
     features: [
       { text: 'Budgets illimités', included: true },
@@ -288,7 +287,8 @@ export const PRICING_DISPLAY = [
       { text: 'Historique illimité', included: true },
       { text: 'Support prioritaire', included: true },
     ],
-    cta: 'Essai gratuit 14 jours',
+    cta: 'Essayer Pro 7 jours — Gratuit',
+    ctaSubtext: 'Sans carte bancaire • Accès immédiat',
     ctaIcon: 'fa-crown',
     popular: true,
   },
@@ -298,10 +298,12 @@ export const PRICING_DISPLAY = [
     description: 'Solution complète pour indépendants et professions libérales',
     monthlyPrice: PRICING[PLANS.ENTERPRISE].monthly,
     annualPrice: PRICING[PLANS.ENTERPRISE].annual,
-    savings: PRICING[PLANS.ENTERPRISE].savings,
-    trialDays: PRICING[PLANS.ENTERPRISE].trialDays,
+    annualMonthlyEquivalent: 16.58, // 199€ / 12 mois
+    annualTotalPrice: 199,
+    savings: '2 mois offerts',
+    trialDays: 7, // 7 jours pour les nouveaux inscrits
     stripePriceId: PRICING[PLANS.ENTERPRISE].stripePriceId,
-    badge: 'INDÉPENDANTS',
+    badge: 'BUSINESS',
     features: [
       { text: 'Tout le plan Pro inclus', included: true, highlight: true },
       { text: 'Séparation Perso/Pro (multi-portefeuilles)', included: true },
@@ -317,7 +319,9 @@ export const PRICING_DISPLAY = [
       { text: 'Support téléphonique', included: true },
       { text: 'Onboarding personnalisé', included: true },
     ],
-    cta: 'Essai gratuit 14 jours',
+    cta: 'Essayer 7 jours gratuit',
+    ctaSecondary: 'Contacter les ventes',
+    ctaSubtext: 'Sans carte bancaire requise',
     ctaIcon: 'fa-briefcase',
     popular: false,
     enterprise: true,

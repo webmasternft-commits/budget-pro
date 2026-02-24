@@ -73,7 +73,7 @@ const LandingPage = () => {
   const { isDark, toggleTheme } = useTheme();
   const [faqOpen, setFaqOpen] = useState(null);
   const [showAllFaqs, setShowAllFaqs] = useState(false);
-  const [isAnnual, setIsAnnual] = useState(false);
+  const [isAnnual, setIsAnnual] = useState(true); // Annuel par défaut
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [blogPosts, setBlogPosts] = useState(staticBlogPosts);
   const [loadingBlog, setLoadingBlog] = useState(true);
@@ -553,6 +553,93 @@ const LandingPage = () => {
               </div>
             ))}
           </div>
+          {/* Réassurance */}
+          <div className="pricing-reassurance">
+            <span><i className="fas fa-lock"></i> {isEn ? 'Secure payment' : 'Paiement sécurisé'}</span>
+            <span><i className="fas fa-mouse-pointer"></i> {isEn ? 'Cancel in 1 click' : 'Résiliation en 1 clic'}</span>
+            <span><i className="fas fa-handshake"></i> {isEn ? 'No commitment' : 'Sans engagement'}</span>
+            <span><i className="fas fa-flag"></i> {isEn ? 'Data hosted in France' : 'Données hébergées en France'}</span>
+          </div>
+
+          {/* Tableau comparatif */}
+          <div className="pricing-comparison animate-on-scroll">
+            <h3>{isEn ? 'Compare our plans' : 'Comparez nos offres'}</h3>
+            <div className="comparison-table-wrapper">
+              <table className="comparison-table">
+                <thead>
+                  <tr>
+                    <th>{isEn ? 'Features' : 'Fonctionnalités'}</th>
+                    <th>{isEn ? 'Free' : 'Gratuit'}</th>
+                    <th className="highlighted">Pro</th>
+                    <th>{isEn ? 'Business' : 'Entreprise'}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>{isEn ? 'Monthly budgets' : 'Budgets mensuels'}</td>
+                    <td>1</td>
+                    <td className="highlighted">{isEn ? 'Unlimited' : 'Illimités'}</td>
+                    <td>{isEn ? 'Unlimited' : 'Illimités'}</td>
+                  </tr>
+                  <tr>
+                    <td>{isEn ? 'History' : 'Historique'}</td>
+                    <td>{isEn ? '1 month' : '1 mois'}</td>
+                    <td className="highlighted">{isEn ? 'Unlimited' : 'Illimité'}</td>
+                    <td>{isEn ? '10 years' : '10 ans'}</td>
+                  </tr>
+                  <tr>
+                    <td>{isEn ? 'Financial health score' : 'Score santé financière'}</td>
+                    <td><i className="fas fa-times"></i></td>
+                    <td className="highlighted"><i className="fas fa-check"></i></td>
+                    <td><i className="fas fa-check"></i></td>
+                  </tr>
+                  <tr>
+                    <td>{isEn ? 'AI advice' : 'Conseils IA'}</td>
+                    <td><i className="fas fa-times"></i></td>
+                    <td className="highlighted"><i className="fas fa-check"></i></td>
+                    <td><i className="fas fa-check"></i></td>
+                  </tr>
+                  <tr>
+                    <td>{isEn ? 'Savings goals' : 'Objectifs d\'épargne'}</td>
+                    <td><i className="fas fa-times"></i></td>
+                    <td className="highlighted"><i className="fas fa-check"></i></td>
+                    <td><i className="fas fa-check"></i></td>
+                  </tr>
+                  <tr>
+                    <td>{isEn ? 'Bank CSV import' : 'Import CSV bancaire'}</td>
+                    <td><i className="fas fa-times"></i></td>
+                    <td className="highlighted"><i className="fas fa-check"></i></td>
+                    <td><i className="fas fa-check"></i></td>
+                  </tr>
+                  <tr>
+                    <td>{isEn ? 'Personal/Business separation' : 'Séparation Perso/Pro'}</td>
+                    <td><i className="fas fa-times"></i></td>
+                    <td className="highlighted"><i className="fas fa-times"></i></td>
+                    <td><i className="fas fa-check"></i></td>
+                  </tr>
+                  <tr>
+                    <td>{isEn ? 'URSSAF tax calculator' : 'Calcul charges URSSAF'}</td>
+                    <td><i className="fas fa-times"></i></td>
+                    <td className="highlighted"><i className="fas fa-times"></i></td>
+                    <td><i className="fas fa-check"></i></td>
+                  </tr>
+                  <tr>
+                    <td>{isEn ? 'Accounting export' : 'Export comptable'}</td>
+                    <td><i className="fas fa-times"></i></td>
+                    <td className="highlighted"><i className="fas fa-times"></i></td>
+                    <td><i className="fas fa-check"></i></td>
+                  </tr>
+                  <tr>
+                    <td>Support</td>
+                    <td>{isEn ? 'Community' : 'Communautaire'}</td>
+                    <td className="highlighted">{isEn ? 'Priority' : 'Prioritaire'}</td>
+                    <td>{isEn ? 'Phone' : 'Téléphonique'}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
           <div className="pricing-footer">
             <p>{t('pricing.guarantee')}</p>
             <p className="pricing-note">{t('pricing.secure')}</p>

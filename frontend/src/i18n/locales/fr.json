@@ -175,23 +175,23 @@
     "subtitle": "Commencez gratuitement, upgradez quand vous voulez",
     "badge": "Tarifs",
     "toggle": "Basculer entre mensuel et annuel",
-    "savings": "-17%",
-    "guarantee": "💳 Tous les plans incluent une garantie satisfait ou remboursé de 30 jours",
-    "secure": "🔒 Paiement sécurisé • Sans engagement • Annulation à tout moment",
+    "savings": "2 mois offerts",
+    "guarantee": "Tous les plans incluent une garantie satisfait ou remboursé de 30 jours",
+    "secure": "Paiement sécurisé • Sans engagement • Annulation à tout moment",
     "free": {
       "name": "Gratuit",
       "description": "Parfait pour débuter",
-      "cta": "Commencer"
+      "cta": "Commencer gratuitement"
     },
     "pro": {
       "name": "Pro",
       "description": "Pour les utilisateurs avancés",
-      "cta": "Essayer 14 jours gratuit"
+      "cta": "Essayer Pro 7 jours — Gratuit"
     },
     "enterprise": {
-      "name": "Entreprise",
-      "description": "Pour les équipes et entreprises",
-      "cta": "Contacter les ventes"
+      "name": "Business",
+      "description": "Pour indépendants et professions libérales",
+      "cta": "Essayer 7 jours gratuit"
     }
   },
   "testimonials": {
