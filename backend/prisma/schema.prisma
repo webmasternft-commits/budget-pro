@@ -7,6 +7,7 @@ generator client {
 datasource db {
   provider  = "postgresql"
   url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
 model User {
@@ -21,8 +22,18 @@ model User {
   resetPasswordToken       String?       @unique // Token de réinitialisation mot de passe
   resetPasswordExpiry      DateTime?     // Expiration du token reset (1h)
   stripeCustomerId         String?       @unique
-  trialEndsAt              DateTime?     // Date de fin de l'essai gratuit (14 jours après inscription)
+  trialEndsAt              DateTime?     // Date de fin de l'essai gratuit (7 jours après inscription)
   trialEmailsSent          Int           @default(0) // Nombre d'emails de rappel envoyés (0, 1, 2, 3)
+  
+  // Onboarding
+  onboardingCompleted      Boolean       @default(false)
+  onboardingCompletedAt    DateTime?
+  professionalStatus       String?       // salarie, independant, etudiant, retraite, sans_emploi
+  activityType             String?       // auto_entrepreneur, eurl, sasu, micro, liberal (si indépendant)
+  monthlyIncome            Float?
+  savingsGoalMonthly       Float?
+  savingsGoalType          String?       // urgence, projet, retraite, investissement
+
   createdAt                DateTime      @default(now())
   updatedAt                DateTime      @updatedAt
   budgets                  Budget[]
@@ -155,4 +166,15 @@ model BlogComment {
   @@index([postId])
   @@index([userId])
   @@map("blog_comments")
+}
+
+// Webhook event log for idempotency (prevents duplicate processing on serverless)
+model WebhookEvent {
+  id          String   @id @default(uuid())
+  eventId     String   @unique // Stripe event ID
+  eventType   String   // checkout.session.completed, etc.
+  processedAt DateTime @default(now())
+
+  @@index([processedAt])
+  @@map("webhook_events")
 }

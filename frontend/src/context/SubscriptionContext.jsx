@@ -55,29 +55,42 @@ export const SubscriptionProvider = ({ children }) => {
     try {
       setLoading(true);
       setError(null);
-      
-      // Récupérer l'abonnement et le statut d'essai en parallèle
-      const [subResponse] = await Promise.all([
+
+      // Récupérer l'abonnement et le statut d'essai en parallèle avec gestion d'erreur individuelle
+      const [subResult, trialResult] = await Promise.allSettled([
         stripeService.getSubscription(),
         fetchTrialStatus()
       ]);
-      
-      // Extraire les données de la réponse API
-      const subscriptionData = subResponse.data || subResponse;
-      
-      if (subscriptionData.subscription) {
-        setSubscription({
-          ...subscriptionData.subscription,
-          plan: subscriptionData.plan || subscriptionData.subscription.plan || PLANS.FREE
-        });
+
+      // Traiter le résultat de l'abonnement
+      if (subResult.status === 'fulfilled') {
+        const subResponse = subResult.value;
+        const subscriptionData = subResponse.data || subResponse;
+
+        if (subscriptionData.subscription) {
+          setSubscription({
+            ...subscriptionData.subscription,
+            plan: subscriptionData.plan || subscriptionData.subscription.plan || PLANS.FREE
+          });
+        } else {
+          // Pas d'abonnement, utiliser le plan gratuit
+          setSubscription({ plan: subscriptionData.plan || PLANS.FREE, status: 'active' });
+        }
       } else {
-        // Pas d'abonnement, utiliser le plan gratuit
-        setSubscription({ plan: subscriptionData.plan || PLANS.FREE, status: 'active' });
+        // Erreur lors de la récupération de l'abonnement
+        console.error('Erreur lors de la récupération de l\'abonnement:', subResult.reason);
+        setError(subResult.reason?.message || 'Erreur de chargement');
+        // Par défaut, on met le plan gratuit en cas d'erreur
+        setSubscription({ plan: PLANS.FREE, status: 'active' });
+      }
+
+      // Traiter le résultat du trial (les erreurs sont déjà gérées dans fetchTrialStatus)
+      if (trialResult.status === 'rejected') {
+        console.error('Erreur lors de la récupération du statut d\'essai:', trialResult.reason);
       }
     } catch (err) {
-      console.error('Erreur lors de la récupération de l\'abonnement:', err);
+      console.error('Erreur inattendue:', err);
       setError(err.message);
-      // Par défaut, on met le plan gratuit en cas d'erreur
       setSubscription({ plan: PLANS.FREE, status: 'active' });
     } finally {
       setLoading(false);

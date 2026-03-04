@@ -26,17 +26,18 @@ const VerifyEmail = () => {
 
   useEffect(() => {
     const token = searchParams.get('token');
-    
+
     if (!token) {
       setStatus('error');
-      setMessage(i18n.language === 'en' 
+      setMessage(i18n.language === 'en'
         ? 'Verification link is invalid. Please check your email or request a new link.'
         : 'Le lien de vérification est invalide. Veuillez vérifier votre email ou demander un nouveau lien.');
       return;
     }
 
     verifyEmail(token);
-  }, [searchParams]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams, i18n.language]);
 
   const verifyEmail = async (token) => {
     try {

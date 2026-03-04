@@ -40,9 +40,12 @@ export const getComments = async (req, res) => {
           content: c.content,
           createdAt: c.createdAt,
           userId: c.userId,
-          author: {
-            firstName: c.user.firstName,
-            lastName: c.user.lastName.charAt(0) + '.'
+          author: c.user ? {
+            firstName: c.user.firstName || 'Utilisateur',
+            lastName: c.user.lastName ? c.user.lastName.charAt(0) + '.' : ''
+          } : {
+            firstName: 'Utilisateur',
+            lastName: 'supprimé'
           }
         })),
         total,
@@ -128,9 +131,12 @@ export const addComment = async (req, res) => {
           content: comment.content,
           createdAt: comment.createdAt,
           userId: comment.userId,
-          author: {
-            firstName: comment.user.firstName,
-            lastName: comment.user.lastName.charAt(0) + '.'
+          author: comment.user ? {
+            firstName: comment.user.firstName || 'Utilisateur',
+            lastName: comment.user.lastName ? comment.user.lastName.charAt(0) + '.' : ''
+          } : {
+            firstName: 'Utilisateur',
+            lastName: ''
           }
         }
       }

@@ -138,10 +138,10 @@ export const requireLimit = (limitKey, getCurrentValue) => {
 
 /**
  * Middleware pour exiger un plan minimum
- * @param {string} minimumPlan - Le plan minimum requis (free, plus, pro)
+ * @param {string} minimumPlan - Le plan minimum requis (free, pro, enterprise)
  */
 export const requirePlan = (minimumPlan) => {
-  const planOrder = { [PLANS.FREE]: 0, [PLANS.PLUS]: 1, [PLANS.PRO]: 2 };
+  const planOrder = { [PLANS.FREE]: 0, [PLANS.PRO]: 1, [PLANS.ENTERPRISE]: 2 };
 
   return async (req, res, next) => {
     try {

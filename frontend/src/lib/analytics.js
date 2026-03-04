@@ -32,7 +32,7 @@ export const trackCheckoutCompleted = (plan) => {
 };
 
 export const trackTrialStarted = () => {
-  trackEvent('trial_started', { trial_days: 14 });
+  trackEvent('trial_started', { trial_days: 7 });
 };
 
 export const trackPageView = (pageName) => {

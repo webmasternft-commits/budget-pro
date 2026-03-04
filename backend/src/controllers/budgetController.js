@@ -7,6 +7,19 @@ const MONTHS_ORDER = {
   'Septembre': 9, 'Octobre': 10, 'Novembre': 11, 'Décembre': 12
 };
 
+// Liste des mois valides
+const VALID_MONTHS = Object.keys(MONTHS_ORDER);
+
+// Validation du mois
+const validateMonth = (month) => {
+  if (!month || typeof month !== 'string') {
+    return null;
+  }
+  // Normalize: capitalize first letter
+  const normalized = month.charAt(0).toUpperCase() + month.slice(1).toLowerCase();
+  return VALID_MONTHS.includes(normalized) ? normalized : null;
+};
+
 // Validation de l'année
 const parseYear = (yearStr) => {
   const year = parseInt(yearStr);
@@ -28,10 +41,18 @@ const validatePortfolioId = (portfolioId) => {
 // Get budget for specific month/year (with optional portfolio)
 export const getBudget = async (req, res) => {
   try {
-    const { month, year: yearStr } = req.params;
+    const { month: monthParam, year: yearStr } = req.params;
     const portfolioId = validatePortfolioId(req.query.portfolioId || req.body?.portfolioId);
     const userId = req.userId;
-    
+
+    const month = validateMonth(monthParam);
+    if (month === null) {
+      return res.status(400).json({
+        success: false,
+        message: 'Mois invalide (doit être un nom de mois français valide)'
+      });
+    }
+
     const year = parseYear(yearStr);
     if (year === null) {
       return res.status(400).json({
@@ -86,11 +107,19 @@ export const getBudget = async (req, res) => {
 // Save/Update budget (with optional portfolio)
 export const saveBudget = async (req, res) => {
   try {
-    const { month, year: yearStr } = req.params;
+    const { month: monthParam, year: yearStr } = req.params;
     const { data, portfolioId: bodyPortfolioId } = req.body;
     const portfolioId = validatePortfolioId(req.query.portfolioId || bodyPortfolioId);
     const userId = req.userId;
-    
+
+    const month = validateMonth(monthParam);
+    if (month === null) {
+      return res.status(400).json({
+        success: false,
+        message: 'Mois invalide (doit être un nom de mois français valide)'
+      });
+    }
+
     const year = parseYear(yearStr);
     if (year === null) {
       return res.status(400).json({
@@ -177,10 +206,18 @@ export const getAllBudgets = async (req, res) => {
 // Delete budget (with optional portfolio)
 export const deleteBudget = async (req, res) => {
   try {
-    const { month, year: yearStr } = req.params;
+    const { month: monthParam, year: yearStr } = req.params;
     const portfolioId = validatePortfolioId(req.query.portfolioId || req.body?.portfolioId);
     const userId = req.userId;
-    
+
+    const month = validateMonth(monthParam);
+    if (month === null) {
+      return res.status(400).json({
+        success: false,
+        message: 'Mois invalide (doit être un nom de mois français valide)'
+      });
+    }
+
     const year = parseYear(yearStr);
     if (year === null) {
       return res.status(400).json({

@@ -101,7 +101,7 @@ body:has(.sidebar.collapsed) .dashboard-main {
   border-color: var(--primary);
 }
 
-/* Top Bar Desktop */
+/* Top Bar Desktop - Premium */
 .dashboard-topbar {
   display: flex;
   justify-content: space-between;
@@ -116,6 +116,7 @@ body:has(.sidebar.collapsed) .dashboard-main {
   font-weight: 700;
   color: var(--text-primary);
   margin: 0 0 4px 0;
+  letter-spacing: -0.02em;
 }
 
 .topbar-left .page-subtitle {
@@ -517,6 +518,22 @@ body:has(.sidebar.collapsed) .dashboard-main {
   color: var(--text-tertiary);
 }
 
+/* Phrase rassurante discrète - entre topbar et stats */
+.dashboard-reassurance {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin: -8px 32px 16px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dashboard-reassurance i {
+  color: var(--success);
+  font-size: 13px;
+}
+
 /* ========================================
    INDICATORS
    ======================================== */
@@ -622,7 +639,7 @@ body:has(.sidebar.collapsed) .dashboard-main {
 }
 
 /* ========================================
-   STATS GRID
+   STATS GRID - Premium Design
    ======================================== */
 .stats-grid {
   max-width: 1400px;
@@ -635,16 +652,37 @@ body:has(.sidebar.collapsed) .dashboard-main {
 
 .stat-card {
   background: var(--bg-primary);
-  padding: 24px;
+  padding: 28px 24px;
   border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--shadow-sm);
   border: 1px solid var(--border-color);
-  transition: all var(--transition-normal);
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+              box-shadow 0.25s ease,
+              border-color 0.2s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--gradient-primary);
+  opacity: 0;
+  transition: opacity 0.25s ease;
 }
 
 .stat-card:hover {
-  transform: translateY(-5px);
+  transform: translateY(-4px);
   box-shadow: var(--shadow-xl);
+  border-color: rgba(99, 102, 241, 0.2);
+}
+
+.stat-card:hover::before {
+  opacity: 1;
 }
 
 .stat-header {
@@ -876,14 +914,19 @@ body:has(.sidebar.collapsed) .dashboard-main {
   border-radius: var(--radius-full);
 }
 
-/* Sections */
+/* Sections - Premium refinements */
 .section {
   background: var(--bg-primary);
   padding: 30px;
   border-radius: var(--radius-xl);
   margin-bottom: 30px;
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--shadow-sm);
   border: 1px solid var(--border-color);
+  transition: box-shadow 0.25s ease, border-color 0.2s ease;
+}
+
+.section:hover {
+  box-shadow: var(--shadow-md);
 }
 
 .section-header {
@@ -2044,7 +2087,7 @@ td input:focus {
 }
 
 /* ========================================
-   ANIMATIONS
+   ANIMATIONS & MICRO-INTERACTIONS
    ======================================== */
 @keyframes slideUp {
   from {
@@ -2055,6 +2098,46 @@ td input:focus {
     opacity: 1;
     transform: translateY(0);
   }
+}
+
+/* Micro-animations - apparition progressive des stats */
+.stats-grid .stat-card:nth-child(1) { animation: cardFadeIn 0.4s ease-out; }
+.stats-grid .stat-card:nth-child(2) { animation: cardFadeIn 0.4s ease-out 0.05s both; }
+.stats-grid .stat-card:nth-child(3) { animation: cardFadeIn 0.4s ease-out 0.1s both; }
+.stats-grid .stat-card:nth-child(4) { animation: cardFadeIn 0.4s ease-out 0.15s both; }
+
+@keyframes cardFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Transition douce sur les inputs */
+td input {
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* Boutons - feedback tactile */
+.btn-add, .btn-copy-budget, .btn-reset-budget {
+  transition: transform 0.15s ease, box-shadow 0.2s ease;
+}
+
+.btn-add:active, .btn-copy-budget:active, .btn-reset-budget:active {
+  transform: scale(0.98);
+}
+
+/* Recap cards - hover subtle */
+.recap-card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.recap-card:hover {
+  transform: translateX(2px);
 }
 
 /* ========================================
@@ -2097,6 +2180,11 @@ td input:focus {
     margin-left: 0 !important;
   }
   
+  .dashboard-reassurance {
+    margin: -8px 12px 12px;
+    font-size: 11px;
+  }
+
   .stats-grid {
     padding: 0 12px;
     margin: 16px auto;
@@ -2188,6 +2276,11 @@ td input:focus {
     margin-left: 0 !important;
   }
   
+  .dashboard-reassurance {
+    margin: -4px 10px 8px;
+    font-size: 10px;
+  }
+
   .dashboard-content {
     padding: 12px 10px;
     padding-bottom: 100px;

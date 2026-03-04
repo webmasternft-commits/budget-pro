@@ -3,6 +3,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import compression from 'compression';
 import rateLimit from 'express-rate-limit';
+import crypto from 'crypto';
 import dotenv from 'dotenv';
 import prisma from './lib/prisma.js';
 import authRoutes from './routes/authRoutes.js';
@@ -26,6 +27,9 @@ if (!process.env.JWT_SECRET) {
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+
+// Trust first proxy (Vercel / reverse proxy) for correct client IP handling in rate limiters
+app.set('trust proxy', 1);
 
 // ========================================
 // COMPRESSION GZIP
@@ -171,6 +175,37 @@ app.use((req, res, next) => {
 app.use('/api/auth/login', authLimiter);
 app.use('/api/auth/register', registerLimiter);
 
+// Rate limiter for email verification (prevent brute force on tokens)
+const verificationLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 10, // 10 attempts per window
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { success: false, message: 'Trop de tentatives de vérification. Veuillez réessayer dans 15 minutes.' }
+});
+app.use('/api/auth/verify-email', verificationLimiter);
+
+// Rate limiter for resend verification (prevent email bombing)
+const resendLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000, // 1 hour
+  max: 3, // 3 emails per hour
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { success: false, message: 'Trop de demandes de renvoi. Veuillez réessayer dans une heure.' }
+});
+app.use('/api/auth/resend-verification', resendLimiter);
+
+// Rate limiter for password reset (prevent abuse)
+const passwordResetLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000, // 1 hour
+  max: 5, // 5 attempts per hour
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { success: false, message: 'Trop de demandes de réinitialisation. Veuillez réessayer dans une heure.' }
+});
+app.use('/api/auth/forgot-password', passwordResetLimiter);
+app.use('/api/auth/reset-password', passwordResetLimiter);
+
 // ========================================
 // ROUTES
 // ========================================
@@ -225,7 +260,7 @@ app.get('/api/admin/users', adminLimiter, async (req, res) => {
     // Constant-time comparison to prevent timing attacks
     const secretBuffer = Buffer.from(secret);
     const envSecretBuffer = Buffer.from(process.env.ADMIN_SECRET);
-    if (secretBuffer.length !== envSecretBuffer.length || !require('crypto').timingSafeEqual(secretBuffer, envSecretBuffer)) {
+    if (secretBuffer.length !== envSecretBuffer.length || !crypto.timingSafeEqual(secretBuffer, envSecretBuffer)) {
       return res.status(401).json({ success: false, message: 'Unauthorized' });
     }
 

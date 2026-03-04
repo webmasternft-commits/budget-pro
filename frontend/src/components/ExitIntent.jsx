@@ -75,7 +75,7 @@ const ExitIntent = () => {
 
           <div className="exit-intent-offer">
             <div className="exit-intent-badge">ESSAI GRATUIT</div>
-            <h3>14 jours gratuits</h3>
+            <h3>7 jours gratuits</h3>
             <p>Accès complet à toutes les fonctionnalités Pro</p>
           </div>
 

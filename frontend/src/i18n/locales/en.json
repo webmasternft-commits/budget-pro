@@ -172,7 +172,7 @@
   },
   "pricing": {
     "title": "A plan for every need",
-    "subtitle": "Start for free, upgrade when you want",
+    "subtitle": "An investment that pays for itself. 7-day free trial, cancel in 1 click.",
     "badge": "Pricing",
     "toggle": "Toggle between monthly and annual",
     "savings": "2 months free",
@@ -185,12 +185,12 @@
     },
     "pro": {
       "name": "Pro",
-      "description": "For advanced users",
+      "description": "Less than a coffee a day to master your finances. Serious, accessible, no commitment.",
       "cta": "Try Pro 7 days — Free"
     },
     "enterprise": {
       "name": "Business",
-      "description": "For freelancers and professionals",
+      "description": "All Pro features + professional tools. An investment that pays for itself with your first tax filing.",
       "cta": "Try 7 days free"
     }
   },

@@ -40,7 +40,7 @@ export const register = async (req, res) => {
     if (!isValidEmail(email)) {
       return res.status(400).json({
         success: false,
-        message: 'Format d\'email invalide'
+        message: "Format d'email invalide"
       });
     }
 
@@ -71,48 +71,53 @@ export const register = async (req, res) => {
     const verificationToken = crypto.randomBytes(32).toString('hex');
     const verificationTokenExpiry = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 heures
 
-    // Calculer la date de fin d'essai (14 jours après vérification - sera mis à jour lors de la vérification)
+    // Calculer la date de fin d'essai (7 jours après vérification - sera mis à jour lors de la vérification)
     const trialEndsAt = new Date();
-    trialEndsAt.setDate(trialEndsAt.getDate() + 14);
+    trialEndsAt.setDate(trialEndsAt.getDate() + 7);
 
-    // Create user avec emailVerified = false
-    const user = await prisma.user.create({
-      data: {
-        email,
-        password: hashedPassword,
-        firstName,
-        lastName,
-        emailVerified: false,
-        verificationToken,
-        verificationTokenExpiry,
-        trialEndsAt,
-        trialEmailsSent: 0
-      }
-    });
-
-    // Create default budget for current month
+    // Create user and default budget in a transaction (atomic operation)
     const now = new Date();
     const months = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin',
                     'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
 
-    await prisma.budget.create({
-      data: {
-        userId: user.id,
-        month: months[now.getMonth()],
-        year: now.getFullYear(),
+    const user = await prisma.$transaction(async (tx) => {
+      // Create user avec emailVerified = false
+      const newUser = await tx.user.create({
         data: {
-          revenus: [{ type: 'Salaire', prevu: 0, reel: 0 }],
-          depensesFixes: [{ facture: 'Loyer', prevu: 0, reel: 0 }],
-          depensesVariables: [{ achat: 'Courses', prevu: 0, reel: 0 }],
-          epargne: [{ type: 'Épargne mensuelle', prevu: 0, reel: 0 }]
+          email,
+          password: hashedPassword,
+          firstName,
+          lastName,
+          emailVerified: false,
+          verificationToken,
+          verificationTokenExpiry,
+          trialEndsAt,
+          trialEmailsSent: 0
         }
-      }
+      });
+
+      // Create default budget for current month
+      await tx.budget.create({
+        data: {
+          userId: newUser.id,
+          month: months[now.getMonth()],
+          year: now.getFullYear(),
+          data: {
+            revenus: [{ type: 'Salaire', prevu: 0, reel: 0 }],
+            depensesFixes: [{ facture: 'Loyer', prevu: 0, reel: 0 }],
+            depensesVariables: [{ achat: 'Courses', prevu: 0, reel: 0 }],
+            epargne: [{ type: 'Épargne mensuelle', prevu: 0, reel: 0 }]
+          }
+        }
+      });
+
+      return newUser;
     });
 
     // Envoyer l'email de vérification
     const userForEmail = { firstName, lastName, email };
     sendVerificationEmail(userForEmail, verificationToken).catch(err => console.error('Verification email error:', err));
-    
+
     // Notification admin
     sendNewUserNotification(userForEmail).catch(err => console.error('Admin notification error:', err));
 
@@ -158,7 +163,7 @@ export const login = async (req, res) => {
     if (!isValidEmail(email)) {
       return res.status(400).json({
         success: false,
-        message: 'Format d\'email invalide'
+        message: "Format d'email invalide"
       });
     }
 
@@ -212,7 +217,8 @@ export const login = async (req, res) => {
           email: user.email,
           firstName: user.firstName,
           lastName: user.lastName,
-          emailVerified: user.emailVerified
+          emailVerified: user.emailVerified,
+          onboardingCompleted: user.onboardingCompleted
         }
       }
     });
@@ -250,8 +256,8 @@ export const verifyEmail = async (req, res) => {
       });
     }
 
-    // Vérifier si le token n'est pas expiré
-    if (user.verificationTokenExpiry && new Date() > user.verificationTokenExpiry) {
+    // Vérifier si le token n'est pas expiré (>= pour inclure le moment exact d'expiration)
+    if (user.verificationTokenExpiry && new Date() >= user.verificationTokenExpiry) {
       return res.status(400).json({
         success: false,
         message: 'Le lien de vérification a expiré. Veuillez demander un nouveau lien.',
@@ -268,9 +274,9 @@ export const verifyEmail = async (req, res) => {
       });
     }
 
-    // Mettre à jour la date de fin d'essai (14 jours à partir de maintenant)
+    // Mettre à jour la date de fin d'essai (7 jours à partir de maintenant)
     const trialEndsAt = new Date();
-    trialEndsAt.setDate(trialEndsAt.getDate() + 14);
+    trialEndsAt.setDate(trialEndsAt.getDate() + 7);
 
     // Marquer l'email comme vérifié
     await prisma.user.update({
@@ -304,7 +310,8 @@ export const verifyEmail = async (req, res) => {
           email: user.email,
           firstName: user.firstName,
           lastName: user.lastName,
-          emailVerified: true
+          emailVerified: true,
+          onboardingCompleted: user.onboardingCompleted
         }
       }
     });
@@ -312,7 +319,7 @@ export const verifyEmail = async (req, res) => {
     console.error('Verify email error:', error);
     res.status(500).json({
       success: false,
-      message: 'Erreur lors de la vérification de l\'email',
+      message: "Erreur lors de la vérification de l'email",
       error: error.message
     });
   }
@@ -376,7 +383,7 @@ export const resendVerificationEmail = async (req, res) => {
     console.error('Resend verification email error:', error);
     res.status(500).json({
       success: false,
-      message: 'Erreur lors de l\'envoi de l\'email',
+      message: "Erreur lors de l'envoi de l'email",
       error: error.message
     });
   }
@@ -464,8 +471,8 @@ export const resetPassword = async (req, res) => {
       });
     }
 
-    // Vérifier l'expiration
-    if (user.resetPasswordExpiry && new Date() > user.resetPasswordExpiry) {
+    // Vérifier l'expiration (>= pour inclure le moment exact d'expiration)
+    if (user.resetPasswordExpiry && new Date() >= user.resetPasswordExpiry) {
       return res.status(400).json({
         success: false,
         message: 'Le lien de réinitialisation a expiré. Veuillez en demander un nouveau.'
@@ -514,7 +521,13 @@ export const getProfile = async (req, res) => {
         email: true,
         firstName: true,
         lastName: true,
-        createdAt: true
+        createdAt: true,
+        onboardingCompleted: true,
+        professionalStatus: true,
+        activityType: true,
+        monthlyIncome: true,
+        savingsGoalMonthly: true,
+        savingsGoalType: true
       }
     });
 
@@ -534,6 +547,186 @@ export const getProfile = async (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Failed to get profile',
+      error: process.env.NODE_ENV === 'development' ? error.message : undefined
+    });
+  }
+};
+
+// Complete Onboarding
+export const completeOnboarding = async (req, res) => {
+  try {
+    const userId = req.userId;
+    const {
+      // Étape 1 - Revenus & Situation Pro
+      professionalStatus,
+      activityType,
+      monthlyIncome,
+      otherIncome,
+      // Étape 2 - Dépenses Fixes
+      fixedExpenses,
+      // Étape 3 - Objectifs d'Épargne
+      savingsGoalMonthly,
+      savingsGoalAnnual,
+      savingsGoalType
+    } = req.body;
+
+    // Validation des données obligatoires
+    if (!professionalStatus || !monthlyIncome) {
+      return res.status(400).json({
+        success: false,
+        message: 'Situation professionnelle et revenu mensuel sont requis'
+      });
+    }
+
+    // Mettre à jour le profil utilisateur
+    const updatedUser = await prisma.user.update({
+      where: { id: userId },
+      data: {
+        onboardingCompleted: true,
+        onboardingCompletedAt: new Date(),
+        professionalStatus,
+        activityType: professionalStatus === 'independant' ? activityType : null,
+        monthlyIncome: parseFloat(monthlyIncome) || 0,
+        savingsGoalMonthly: parseFloat(savingsGoalMonthly) || 0,
+        savingsGoalType: savingsGoalType || null
+      },
+      select: {
+        id: true,
+        email: true,
+        firstName: true,
+        lastName: true,
+        onboardingCompleted: true,
+        professionalStatus: true,
+        activityType: true,
+        monthlyIncome: true,
+        savingsGoalMonthly: true,
+        savingsGoalType: true
+      }
+    });
+
+    // Préparer les données du budget
+    const now = new Date();
+    const months = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin',
+                    'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
+    const currentMonth = months[now.getMonth()];
+    const currentYear = now.getFullYear();
+
+    // Construire les données du budget pré-rempli
+    const revenus = [
+      { type: 'Salaire', prevu: parseFloat(monthlyIncome) || 0, reel: 0 }
+    ];
+    if (otherIncome && parseFloat(otherIncome) > 0) {
+      revenus.push({ type: 'Autres revenus', prevu: parseFloat(otherIncome), reel: 0 });
+    }
+
+    // Dépenses fixes
+    const depensesFixes = [];
+    if (fixedExpenses && Array.isArray(fixedExpenses)) {
+      fixedExpenses.forEach(expense => {
+        if (expense.name && expense.amount) {
+          depensesFixes.push({
+            facture: expense.name,
+            prevu: parseFloat(expense.amount) || 0,
+            reel: 0
+          });
+        }
+      });
+    }
+    // Ajouter une ligne par défaut si aucune dépense fixe
+    if (depensesFixes.length === 0) {
+      depensesFixes.push({ facture: 'Loyer', prevu: 0, reel: 0 });
+    }
+
+    // Dépenses variables par défaut
+    const depensesVariables = [
+      { achat: 'Courses', prevu: 0, reel: 0 },
+      { achat: 'Loisirs', prevu: 0, reel: 0 },
+      { achat: 'Shopping', prevu: 0, reel: 0 }
+    ];
+
+    // Épargne
+    const epargne = [
+      { type: 'Épargne mensuelle', prevu: parseFloat(savingsGoalMonthly) || 0, reel: 0 }
+    ];
+
+    const budgetData = {
+      revenus,
+      depensesFixes,
+      depensesVariables,
+      epargne
+    };
+
+    // Mettre à jour ou créer le budget du mois en cours
+    await prisma.budget.upsert({
+      where: {
+        userId_portfolioId_month_year: {
+          userId,
+          portfolioId: 'personal',
+          month: currentMonth,
+          year: currentYear
+        }
+      },
+      update: {
+        data: budgetData
+      },
+      create: {
+        userId,
+        portfolioId: 'personal',
+        month: currentMonth,
+        year: currentYear,
+        data: budgetData
+      }
+    });
+
+    res.json({
+      success: true,
+      message: 'Onboarding complété avec succès !',
+      data: {
+        user: updatedUser,
+        budget: budgetData
+      }
+    });
+  } catch (error) {
+    console.error('Complete onboarding error:', error);
+    res.status(500).json({
+      success: false,
+      message: "Erreur lors de la complétion de l'onboarding",
+      error: process.env.NODE_ENV === 'development' ? error.message : undefined
+    });
+  }
+};
+
+// Skip Onboarding (mark as not completed but allow access)
+export const skipOnboarding = async (req, res) => {
+  try {
+    const userId = req.userId;
+
+    // Marquer comme complété pour éviter la réapparition sur d'autres sessions/appareils
+    const user = await prisma.user.update({
+      where: { id: userId },
+      data: {
+        onboardingCompleted: true,
+        onboardingCompletedAt: new Date()
+      },
+      select: {
+        id: true,
+        email: true,
+        firstName: true,
+        lastName: true,
+        onboardingCompleted: true
+      }
+    });
+
+    res.json({
+      success: true,
+      message: 'Onboarding passé',
+      data: { user }
+    });
+  } catch (error) {
+    console.error('Skip onboarding error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Erreur',
       error: process.env.NODE_ENV === 'development' ? error.message : undefined
     });
   }

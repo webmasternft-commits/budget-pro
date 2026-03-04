@@ -1,5 +1,16 @@
 import nodemailer from 'nodemailer';
 
+// HTML escape function to prevent XSS in email templates
+const escapeHtml = (str) => {
+  if (typeof str !== 'string') return '';
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+};
+
 // Configuration du transporteur SMTP Hostinger
 const transporter = nodemailer.createTransport({
   host: 'smtp.hostinger.com',
@@ -95,10 +106,11 @@ const baseTemplate = (content) => `
 // Email de vérification d'adresse email
 export const sendVerificationEmail = async (user, verificationToken) => {
   const verifyUrl = `https://budgetpro.fr/verify-email?token=${verificationToken}`;
-  
+  const safeFirstName = escapeHtml(user.firstName);
+
   const content = `
     <h1>Confirmez votre adresse email 📧</h1>
-    <p>Bonjour <strong>${user.firstName}</strong>,</p>
+    <p>Bonjour <strong>${safeFirstName}</strong>,</p>
     <p>Merci de vous être inscrit(e) sur BudgetPro ! Pour activer votre compte, veuillez confirmer votre adresse email.</p>
     
     <p style="text-align: center;">
@@ -116,7 +128,7 @@ export const sendVerificationEmail = async (user, verificationToken) => {
       <strong>Une fois votre email confirmé, vous pourrez :</strong><br>
       ✅ Accéder à votre tableau de bord<br>
       ✅ Créer et gérer vos budgets<br>
-      ✅ Profiter de 14 jours d'essai gratuit
+      ✅ Profiter de 7 jours d'essai gratuit
     </div>
   `;
 
@@ -139,28 +151,30 @@ export const sendVerificationEmail = async (user, verificationToken) => {
 export const sendWelcomeEmail = async (user) => {
   // Calculer la date de fin d'essai
   const trialEndDate = new Date();
-  trialEndDate.setDate(trialEndDate.getDate() + 14);
-  const formattedEndDate = trialEndDate.toLocaleDateString('fr-FR', { 
-    weekday: 'long', 
-    year: 'numeric', 
-    month: 'long', 
-    day: 'numeric' 
+  trialEndDate.setDate(trialEndDate.getDate() + 7);
+  const formattedEndDate = trialEndDate.toLocaleDateString('fr-FR', {
+    weekday: 'long',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric'
   });
+  const safeFirstName = escapeHtml(user.firstName);
+  const safeEmail = escapeHtml(user.email);
 
   const content = `
     <h1>Bienvenue sur BudgetPro ! 🎉</h1>
-    <p>Bonjour <strong>${user.firstName}</strong>,</p>
+    <p>Bonjour <strong>${safeFirstName}</strong>,</p>
     <p>Votre compte a été créé avec succès. Vous êtes maintenant prêt(e) à prendre le contrôle de vos finances !</p>
     
     <div class="highlight" style="background: #ecfdf5; border-color: #10b981;">
-      <strong>🎁 Votre essai gratuit de 14 jours commence maintenant !</strong><br>
+      <strong>🎁 Votre essai gratuit de 7 jours commence maintenant !</strong><br>
       Profitez de toutes les fonctionnalités jusqu'au <strong>${formattedEndDate}</strong>.
     </div>
     
     <div class="info-box">
       <strong>Votre compte :</strong><br>
-      Email : ${user.email}<br>
-      Statut : Essai gratuit (14 jours)
+      Email : ${safeEmail}<br>
+      Statut : Essai gratuit (7 jours)
     </div>
     
     <p>Voici ce que vous pouvez faire dès maintenant :</p>
@@ -201,14 +215,18 @@ export const sendWelcomeEmail = async (user) => {
 
 // Notification admin pour nouvel inscrit
 export const sendNewUserNotification = async (user) => {
+  const safeFirstName = escapeHtml(user.firstName);
+  const safeLastName = escapeHtml(user.lastName);
+  const safeEmail = escapeHtml(user.email);
+
   const content = `
     <h1>🆕 Nouvel utilisateur inscrit</h1>
     <p>Un nouvel utilisateur vient de s'inscrire sur BudgetPro :</p>
-    
+
     <div class="highlight">
       <strong>Informations :</strong><br>
-      Nom : ${user.firstName} ${user.lastName}<br>
-      Email : ${user.email}<br>
+      Nom : ${safeFirstName} ${safeLastName}<br>
+      Email : ${safeEmail}<br>
       Date : ${new Date().toLocaleString('fr-FR', { timeZone: 'Europe/Paris' })}
     </div>
     
@@ -219,7 +237,7 @@ export const sendNewUserNotification = async (user) => {
     await sendWithRetry({
       from: '"BudgetPro Notifications" <contact@budgetpro.fr>',
       to: 'contact@budgetpro.fr',
-      subject: `🆕 Nouvel inscrit : ${user.firstName} ${user.lastName}`,
+      subject: `🆕 Nouvel inscrit : ${safeFirstName} ${safeLastName}`,
       html: baseTemplate(content)
     });
     console.log('Admin notification sent for new user:', user.email);
@@ -233,10 +251,11 @@ export const sendNewUserNotification = async (user) => {
 // Email de réinitialisation de mot de passe
 export const sendPasswordResetEmail = async (user, resetToken) => {
   const resetUrl = `https://budgetpro.fr/reset-password?token=${resetToken}`;
-  
+  const safeFirstName = escapeHtml(user.firstName);
+
   const content = `
     <h1>Réinitialisation de mot de passe</h1>
-    <p>Bonjour <strong>${user.firstName}</strong>,</p>
+    <p>Bonjour <strong>${safeFirstName}</strong>,</p>
     <p>Vous avez demandé la réinitialisation de votre mot de passe BudgetPro.</p>
     
     <p style="text-align: center;">
@@ -268,9 +287,11 @@ export const sendPasswordResetEmail = async (user, resetToken) => {
 
 // Email de confirmation de changement de mot de passe
 export const sendPasswordChangedEmail = async (user) => {
+  const safeFirstName = escapeHtml(user.firstName);
+
   const content = `
     <h1>Mot de passe modifié</h1>
-    <p>Bonjour <strong>${user.firstName}</strong>,</p>
+    <p>Bonjour <strong>${safeFirstName}</strong>,</p>
     <p>Votre mot de passe BudgetPro a été modifié avec succès.</p>
     
     <div class="info-box">
@@ -297,16 +318,18 @@ export const sendPasswordChangedEmail = async (user) => {
 
 // Email de confirmation d'abonnement Pro
 export const sendSubscriptionConfirmation = async (user, plan) => {
+  const safeFirstName = escapeHtml(user.firstName);
+
   const content = `
     <h1>🎉 Bienvenue dans BudgetPro Pro !</h1>
-    <p>Bonjour <strong>${user.firstName}</strong>,</p>
+    <p>Bonjour <strong>${safeFirstName}</strong>,</p>
     <p>Félicitations ! Votre abonnement BudgetPro Pro est maintenant actif.</p>
     
     <div class="highlight">
       <strong>Votre abonnement :</strong><br>
       Plan : Pro<br>
       Prix : ${plan === 'annual' ? '99€/an' : '9,90€/mois'}<br>
-      Essai gratuit : 14 jours
+      Essai gratuit : 7 jours
     </div>
     
     <p>Vous avez maintenant accès à toutes les fonctionnalités Pro :</p>
@@ -348,9 +371,11 @@ export const sendSubscriptionConfirmation = async (user, plan) => {
 
 // Email J-7 : 7 jours restants
 export const sendTrialReminder7Days = async (user) => {
+  const safeFirstName = escapeHtml(user.firstName);
+
   const content = `
     <h1>⏰ Plus que 7 jours d'essai gratuit !</h1>
-    <p>Bonjour <strong>${user.firstName}</strong>,</p>
+    <p>Bonjour <strong>${safeFirstName}</strong>,</p>
     <p>Votre période d'essai BudgetPro se termine dans <strong>7 jours</strong>.</p>
     
     <div class="highlight">
@@ -390,9 +415,11 @@ export const sendTrialReminder7Days = async (user) => {
 
 // Email J-3 : 3 jours restants
 export const sendTrialReminder3Days = async (user) => {
+  const safeFirstName = escapeHtml(user.firstName);
+
   const content = `
     <h1>⚠️ Dernière ligne droite : 3 jours restants</h1>
-    <p>Bonjour <strong>${user.firstName}</strong>,</p>
+    <p>Bonjour <strong>${safeFirstName}</strong>,</p>
     <p>Votre période d'essai expire dans <strong>3 jours</strong>. Après cette date, vous n'aurez plus accès à BudgetPro.</p>
     
     <div class="highlight" style="background: #fef3c7; border-color: #f59e0b;">
@@ -433,9 +460,11 @@ export const sendTrialReminder3Days = async (user) => {
 
 // Email J-1 : Dernier jour
 export const sendTrialReminderLastDay = async (user) => {
+  const safeFirstName = escapeHtml(user.firstName);
+
   const content = `
     <h1>🚨 DERNIER JOUR D'ESSAI</h1>
-    <p>Bonjour <strong>${user.firstName}</strong>,</p>
+    <p>Bonjour <strong>${safeFirstName}</strong>,</p>
     <p>C'est votre <strong>dernier jour</strong> pour profiter de BudgetPro !</p>
     
     <div class="highlight" style="background: #fee2e2; border-color: #ef4444;">
@@ -478,9 +507,11 @@ export const sendTrialReminderLastDay = async (user) => {
 
 // Email après expiration
 export const sendTrialExpiredEmail = async (user) => {
+  const safeFirstName = escapeHtml(user.firstName);
+
   const content = `
     <h1>😢 Votre essai a expiré</h1>
-    <p>Bonjour <strong>${user.firstName}</strong>,</p>
+    <p>Bonjour <strong>${safeFirstName}</strong>,</p>
     <p>Votre période d'essai BudgetPro est terminée. Votre accès au dashboard est maintenant bloqué.</p>
     
     <div class="highlight">
@@ -521,9 +552,11 @@ export const sendTrialExpiredEmail = async (user) => {
 
 // Email d'échec de paiement
 export const sendPaymentFailedEmail = async (user) => {
+  const safeFirstName = escapeHtml(user.firstName);
+
   const content = `
     <h1>⚠️ Échec de paiement</h1>
-    <p>Bonjour <strong>${user.firstName}</strong>,</p>
+    <p>Bonjour <strong>${safeFirstName}</strong>,</p>
     <p>Nous n'avons pas pu traiter votre dernier paiement pour votre abonnement BudgetPro.</p>
     
     <div class="highlight" style="background: #fef3c7; border-color: #f59e0b;">

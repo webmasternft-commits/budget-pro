@@ -43,7 +43,6 @@ import '../components/EnterpriseFeatures.css';
 import '../components/TrialBanner.css';
 import BankImport from '../components/BankImport';
 import '../components/BankImport.css';
-import WelcomeOnboarding from '../components/WelcomeOnboarding';
 import OnboardingWizard from '../components/OnboardingWizard';
 import { trackCheckoutCompleted, trackExport } from '../lib/analytics';
 
@@ -1208,6 +1207,16 @@ const Dashboard = () => {
         {/* Content Container */}
         <div className="dashboard-content">
 
+      {/* Phrase rassurante sous les stats */}
+      {(activeSection === 'budget' || activeSection === 'charts') && (
+      <p className="dashboard-reassurance">
+        <i className="fas fa-shield-alt"></i>
+        {i18n.language === 'en' 
+          ? 'Your data is encrypted and saved automatically. Hosted in France.' 
+          : 'Vos données sont chiffrées et sauvegardées automatiquement. Hébergement France.'}
+      </p>
+      )}
+
       {/* Stats Cards - Toujours visibles sauf en mode pro-features ou enterprise-features uniquement */}
       {(activeSection === 'budget' || activeSection === 'charts') && (
       <div className="stats-grid">
@@ -1291,7 +1300,7 @@ const Dashboard = () => {
               </Suspense>
             </div>
             
-            {/* Graphiques avancés - nécessitent plan Plus ou Pro */}
+            {/* Graphiques avancés - nécessitent plan payant */}
             <FeatureGate 
               feature={FEATURES.CHARTS_ADVANCED}
               fallback={
@@ -2071,9 +2080,6 @@ const Dashboard = () => {
 
       {/* Modal bloquant quand l'essai est expiré */}
       <TrialExpiredModal />
-
-      {/* Onboarding pour les nouveaux utilisateurs */}
-      <WelcomeOnboarding />
 
       {/* Wizard interactif de configuration du budget */}
       <OnboardingWizard

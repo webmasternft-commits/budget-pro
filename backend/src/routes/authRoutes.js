@@ -1,5 +1,5 @@
 import express from 'express';
-import { register, login, getProfile, verifyEmail, resendVerificationEmail, forgotPassword, resetPassword } from '../controllers/authController.js';
+import { register, login, getProfile, verifyEmail, resendVerificationEmail, forgotPassword, resetPassword, completeOnboarding, skipOnboarding } from '../controllers/authController.js';
 import { authMiddleware } from '../middleware/auth.js';
 import { getTrialStatus } from '../middleware/trialCheck.js';
 import { processTrialReminders } from '../controllers/cronController.js';
@@ -22,6 +22,10 @@ router.post('/reset-password', resetPassword);
 
 // Trial status route
 router.get('/trial-status', authMiddleware, getTrialStatus);
+
+// Onboarding routes
+router.post('/onboarding', authMiddleware, completeOnboarding);
+router.post('/onboarding/skip', authMiddleware, skipOnboarding);
 
 // Cron route (called by Vercel Cron or external cron service)
 router.get('/cron/trial-reminders', processTrialReminders);

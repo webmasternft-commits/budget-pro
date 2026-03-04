@@ -7,16 +7,32 @@ const stripe = process.env.STRIPE_SECRET_KEY
   ? new Stripe(process.env.STRIPE_SECRET_KEY)
   : null;
 
-// In-memory cache for webhook idempotency (TTL: 5 min)
-const processedEvents = new Map();
-const IDEMPOTENCY_TTL = 5 * 60 * 1000;
+// Database-backed webhook idempotency (works with serverless/multiple instances)
+async function isEventProcessed(eventId) {
+  const existing = await prisma.webhookEvent.findUnique({
+    where: { eventId }
+  });
+  return !!existing;
+}
 
-setInterval(() => {
-  const now = Date.now();
-  for (const [id, ts] of processedEvents) {
-    if (now - ts > IDEMPOTENCY_TTL) processedEvents.delete(id);
+async function markEventProcessed(eventId, eventType) {
+  try {
+    await prisma.webhookEvent.create({
+      data: { eventId, eventType }
+    });
+  } catch (error) {
+    // Ignore duplicate key error (another instance processed it)
+    if (error.code !== 'P2002') throw error;
   }
-}, 60 * 1000);
+}
+
+// Cleanup old webhook events (run periodically via cron)
+async function cleanupOldWebhookEvents() {
+  const oneWeekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+  await prisma.webhookEvent.deleteMany({
+    where: { processedAt: { lt: oneWeekAgo } }
+  });
+}
 
 // Create Checkout Session
 export const createCheckoutSession = async (req, res) => {
@@ -80,7 +96,7 @@ export const createCheckoutSession = async (req, res) => {
         plan: plan
       },
       subscription_data: {
-        trial_period_days: (plan === 'pro' || plan === 'enterprise') ? 14 : 0,
+        trial_period_days: (plan === 'pro' || plan === 'enterprise') ? 7 : 0,
         metadata: {
           userId: user.id,
           plan: plan
@@ -210,10 +226,15 @@ export const handleWebhook = async (req, res) => {
     return res.status(400).json({ success: false, message: 'Webhook signature verification failed' });
   }
 
-  // Idempotency: skip duplicate events
-  if (processedEvents.has(event.id)) {
-    console.log(`[WEBHOOK] Duplicate event skipped: ${event.id} (${event.type})`);
-    return res.json({ received: true, duplicate: true });
+  // Idempotency: skip duplicate events (database-backed for serverless)
+  try {
+    if (await isEventProcessed(event.id)) {
+      console.log(`[WEBHOOK] Duplicate event skipped: ${event.id} (${event.type})`);
+      return res.json({ received: true, duplicate: true });
+    }
+  } catch (dbError) {
+    console.error(`[WEBHOOK] Idempotency check failed:`, dbError.message);
+    // Continue processing - better to risk duplicate than miss event
   }
 
   try {
@@ -243,7 +264,8 @@ export const handleWebhook = async (req, res) => {
         console.log(`[WEBHOOK] Unhandled event type: ${event.type}`);
     }
 
-    processedEvents.set(event.id, Date.now());
+    // Mark event as processed in database
+    await markEventProcessed(event.id, event.type);
     res.json({ received: true });
   } catch (error) {
     console.error(`[WEBHOOK] Handler error for ${event.id} (${event.type}):`, error);
@@ -257,12 +279,16 @@ async function handleCheckoutCompleted(session) {
   const plan = session.metadata?.plan;
 
   if (!userId) {
-    console.error('Checkout completed but no userId in metadata');
-    return;
+    // Throw error to trigger webhook retry - this is a critical issue
+    throw new Error('Checkout completed but no userId in metadata - session: ' + session.id);
   }
 
-  console.log('Checkout completed for user:', userId, 'plan:', plan);
-  
+  if (!plan) {
+    console.warn('Checkout completed without plan in metadata, will default to "pro":', session.id);
+  }
+
+  console.log('Checkout completed for user:', userId, 'plan:', plan || 'pro (default)');
+
   // Le subscription est créé automatiquement par Stripe via l'événement customer.subscription.created
   // qui est géré par handleSubscriptionUpdate, donc on log juste ici pour le suivi
 }
@@ -272,15 +298,14 @@ async function handleSubscriptionUpdate(subscription) {
   const plan = subscription.metadata?.plan;
 
   if (!userId) {
-    console.error('Subscription update but no userId in metadata:', subscription.id);
-    return;
+    // Throw error to trigger webhook retry - this is a critical issue
+    throw new Error('Subscription update but no userId in metadata - subscription: ' + subscription.id);
   }
 
   // Vérifier que subscription.items.data existe et contient des éléments
   const subscriptionItem = subscription.items?.data?.[0];
   if (!subscriptionItem) {
-    console.error('Subscription has no items:', subscription.id);
-    return;
+    throw new Error('Subscription has no items - subscription: ' + subscription.id);
   }
 
   const subscriptionData = {

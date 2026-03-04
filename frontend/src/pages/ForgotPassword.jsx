@@ -18,7 +18,7 @@ const ForgotPassword = () => {
     setLoading(true);
 
     try {
-      await authService.forgotPassword(email);
+      await api.post('/auth/forgot-password', { email });
       setSuccess(true);
     } catch (err) {
       setError(err.response?.data?.message || 'Une erreur est survenue. Veuillez réessayer.');

@@ -204,7 +204,7 @@ export const PRICING = {
   [PLANS.FREE]: {
     monthly: 0,
     annual: 0,
-    trialDays: 14,
+    trialDays: 7,
     stripePriceId: {
       monthly: null,
       annual: null,
@@ -214,7 +214,7 @@ export const PRICING = {
     monthly: 9.90,
     annual: 99,
     savings: '2 mois offerts',
-    trialDays: 14,
+    trialDays: 7,
     stripePriceId: {
       monthly: 'price_1SxW89EUgsgx33NQY7X5KRN7',
       annual: 'price_1SxW9hEUgsgx33NQS6wuR9JK',
@@ -224,7 +224,7 @@ export const PRICING = {
     monthly: 19.90,
     annual: 199,
     savings: '2 mois offerts',
-    trialDays: 14,
+    trialDays: 7,
     stripePriceId: {
       monthly: 'price_1SxZwwEUgsgx33NQfeFeqAZY',
       annual: 'price_1SxZyGEUgsgx33NQijxjo8oY',
@@ -264,7 +264,7 @@ export const PRICING_DISPLAY = [
   {
     name: 'Pro',
     plan: PLANS.PRO,
-    description: 'Toutes les fonctionnalités pour maîtriser vos finances personnelles',
+    description: 'Moins d\'un café par jour pour maîtriser vos finances. Sérieux, accessible, sans engagement.',
     monthlyPrice: PRICING[PLANS.PRO].monthly,
     annualPrice: PRICING[PLANS.PRO].annual,
     annualMonthlyEquivalent: 8.22, // 98,64€ / 12 mois
@@ -295,7 +295,7 @@ export const PRICING_DISPLAY = [
   {
     name: 'Entreprise',
     plan: PLANS.ENTERPRISE,
-    description: 'Solution complète pour indépendants et professions libérales',
+    description: 'Tout le Pro + outils professionnels. Un investissement rentabilisé dès la première déclaration.',
     monthlyPrice: PRICING[PLANS.ENTERPRISE].monthly,
     annualPrice: PRICING[PLANS.ENTERPRISE].annual,
     annualMonthlyEquivalent: 16.58, // 199€ / 12 mois

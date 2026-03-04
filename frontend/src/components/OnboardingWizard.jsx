@@ -1,16 +1,8 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
-import { budgetService } from '../services/budgetService';
+import { authService } from '../services/authService';
 import './OnboardingWizard.css';
-
-const ONBOARDING_WIZARD_KEY = 'budgetpro_onboarding_wizard_done';
-
-// Mois en français pour l'API
-const MONTHS = [
-  'Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin',
-  'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'
-];
 
 const OnboardingWizard = ({ onComplete, onSkip }) => {
   const { t, i18n } = useTranslation();
@@ -31,23 +23,27 @@ const OnboardingWizard = ({ onComplete, onSkip }) => {
 
   useEffect(() => {
     if (!user) return;
-    const done = localStorage.getItem(`${ONBOARDING_WIZARD_KEY}_${user.id || user.email}`);
-    if (!done) {
+    if (!user.onboardingCompleted) {
       const timer = setTimeout(() => setVisible(true), 500);
       return () => clearTimeout(timer);
     }
   }, [user]);
 
-  const markComplete = () => {
-    if (user) {
-      localStorage.setItem(`${ONBOARDING_WIZARD_KEY}_${user.id || user.email}`, 'true');
+  const handleSkip = async () => {
+    try {
+      const response = await authService.skipOnboarding();
+      const updatedUser = response?.data?.data?.user;
+      if (updatedUser) {
+        updateUser(updatedUser);
+      } else {
+        updateUser({ onboardingCompleted: true });
+      }
+      setVisible(false);
+      onSkip?.();
+    } catch (err) {
+      console.error('Erreur skip onboarding:', err);
+      setError(isEn ? 'Failed to skip. Please try again.' : 'Échec du passage. Veuillez réessayer.');
     }
-  };
-
-  const handleSkip = () => {
-    markComplete();
-    setVisible(false);
-    onSkip?.();
   };
 
   const handleComplete = async () => {
@@ -55,52 +51,36 @@ const OnboardingWizard = ({ onComplete, onSkip }) => {
     setError(null);
 
     try {
-      const currentMonth = MONTHS[new Date().getMonth()];
-      const currentYear = new Date().getFullYear();
+      const monthlyIncome = revenus.reduce((sum, r) => sum + (parseFloat(r.prevu) || 0), 0);
+      const fixedExpenses = depensesFixes
+        .filter(d => d.facture && (d.prevu || d.reel))
+        .map(d => ({ name: d.facture, amount: parseFloat(d.prevu) || 0 }));
+      const savingsGoalMonthly = epargne.reduce((sum, e) => sum + (parseFloat(e.prevu) || 0), 0);
+      const otherIncome = revenus
+        .filter(r => r.source && !/salaire/i.test(r.source))
+        .reduce((sum, r) => sum + (parseFloat(r.prevu) || 0), 0);
 
-      // Filtrer les entrées vides et formater les données
-      const budgetData = {
-        revenus: revenus
-          .filter(r => r.source && (r.prevu || r.reel))
-          .map(r => ({
-            source: r.source,
-            prevu: parseFloat(r.prevu) || 0,
-            reel: parseFloat(r.reel) || 0
-          })),
-        depensesFixes: depensesFixes
-          .filter(d => d.facture && (d.prevu || d.reel))
-          .map(d => ({
-            facture: d.facture,
-            prevu: parseFloat(d.prevu) || 0,
-            reel: parseFloat(d.reel) || 0
-          })),
-        depensesVariables: depensesVariables
-          .filter(d => d.achat && (d.prevu || d.reel))
-          .map(d => ({
-            achat: d.achat,
-            prevu: parseFloat(d.prevu) || 0,
-            reel: parseFloat(d.reel) || 0
-          })),
-        epargne: epargne
-          .filter(e => e.objectif && (e.prevu || e.reel))
-          .map(e => ({
-            objectif: e.objectif,
-            prevu: parseFloat(e.prevu) || 0,
-            reel: parseFloat(e.reel) || 0
-          }))
+      const onboardingPayload = {
+        professionalStatus: 'salarie',
+        activityType: null,
+        monthlyIncome,
+        otherIncome,
+        fixedExpenses,
+        savingsGoalMonthly,
+        savingsGoalAnnual: savingsGoalMonthly * 12,
+        savingsGoalType: financialGoal || null
       };
 
-      // Sauvegarder le budget
-      await budgetService.saveBudget(currentMonth, currentYear, budgetData);
-
-      // Mettre à jour le profil utilisateur avec l'objectif financier
-      if (financialGoal) {
-        updateUser({ financialGoal, onboardingCompleted: true });
+      const response = await authService.completeOnboarding(onboardingPayload);
+      const updatedUser = response?.data?.data?.user;
+      if (updatedUser) {
+        updateUser(updatedUser);
+      } else {
+        updateUser({ onboardingCompleted: true });
       }
 
-      markComplete();
       setVisible(false);
-      onComplete?.(budgetData);
+      onComplete?.(response?.data?.data?.budget || null);
     } catch (err) {
       console.error('Erreur sauvegarde onboarding:', err);
       setError(isEn ? 'Failed to save. Please try again.' : 'Échec de la sauvegarde. Veuillez réessayer.');

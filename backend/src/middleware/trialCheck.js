@@ -36,12 +36,22 @@ export const trialCheckMiddleware = async (req, res, next) => {
 
     // Vérifier la période d'essai
     if (!user.trialEndsAt) {
-      // Pour les anciens utilisateurs sans date d'essai, on les considère en essai expiré
-      // Sauf s'ils ont un abonnement gratuit valide depuis longtemps (migration)
-      const accountAge = Math.ceil((new Date() - new Date(user.createdAt)) / (1000 * 60 * 60 * 24));
-      
-      // Si le compte a plus de 14 jours et pas de date d'essai, on bloque
-      if (accountAge > 14) {
+      // Pour les comptes sans date d'essai (anciens comptes ou migration),
+      // on calcule la date d'essai basée sur createdAt mais on ne l'étend JAMAIS au-delà
+      const trialEndsAt = new Date(user.createdAt);
+      trialEndsAt.setDate(trialEndsAt.getDate() + 7);
+
+      const now = new Date();
+      const daysRemaining = Math.ceil((trialEndsAt - now) / (1000 * 60 * 60 * 24));
+
+      // Mettre à jour la date d'essai dans la base (une seule fois)
+      await prisma.user.update({
+        where: { id: userId },
+        data: { trialEndsAt }
+      });
+
+      // Si l'essai calculé est déjà expiré, bloquer l'accès
+      if (daysRemaining <= 0) {
         return res.status(403).json({
           success: false,
           message: 'Période d\'essai expirée',
@@ -53,16 +63,13 @@ export const trialCheckMiddleware = async (req, res, next) => {
           }
         });
       }
-      
-      // Sinon, on met à jour la date d'essai pour ce compte
-      const trialEndsAt = new Date(user.createdAt);
-      trialEndsAt.setDate(trialEndsAt.getDate() + 14);
-      
-      await prisma.user.update({
-        where: { id: userId },
-        data: { trialEndsAt }
-      });
-      
+
+      // Essai encore valide
+      req.trialInfo = {
+        isExpired: false,
+        daysRemaining,
+        trialEndsAt
+      };
       return next();
     }
 

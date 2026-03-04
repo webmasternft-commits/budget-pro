@@ -178,7 +178,7 @@ Utilisez ces numéros de carte pour tester:
 
 1. **Ouvrez** http://localhost:5173/
 2. **Scrollez** jusqu'à la section Pricing
-3. **Cliquez** sur "Essayer 14 jours gratuits" (Plan Pro)
+3. **Cliquez** sur "Essayer 7 jours gratuits" (Plan Pro)
 4. **Connectez-vous** ou **créez un compte**
 5. **Vous serez redirigé** vers Stripe Checkout
 6. **Entrez** les informations de carte test
@@ -197,7 +197,7 @@ Utilisez ces numéros de carte pour tester:
 5. **Vous devriez voir** votre abonnement avec:
    - status: "active" ou "trialing"
    - plan: "pro"
-   - currentPeriodEnd: Date dans 14 jours (trial)
+   - currentPeriodEnd: Date dans 7 jours (trial)
 
 ## 📊 Portail Client Stripe
 
@@ -326,7 +326,7 @@ const handleManageSubscription = async () => {
 
 **Plan Pro (€9.99):**
 - **Sweet spot** pour la plupart des utilisateurs
-- Trial 14 jours (conversion ~25%)
+- Trial 7 jours (conversion ~25%)
 - Annuel: €99/an (économie 17% = 2 mois gratuits)
 
 **Plan Business (€29.99):**
@@ -337,7 +337,7 @@ const handleManageSubscription = async () => {
 ### Stratégies d'Optimisation
 
 1. **Afficher l'économie annuelle**: "Économisez €20/an"
-2. **Trial automatique**: 14 jours sans CB
+2. **Trial automatique**: 7 jours sans CB
 3. **Upgrade prompts**: Dans l'app quand limite atteinte
 4. **Offres limitées**: "Offre lancement: -20%"
 5. **Programme de parrainage**: "€20 offerts"

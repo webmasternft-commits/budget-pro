@@ -16,8 +16,11 @@ export const processTrialReminders = async (req, res) => {
   console.log('[CRON] trial-reminders: started');
 
   try {
-    // SECURITY: Only accept secret from headers, never from query params
-    const cronSecret = req.headers['x-cron-secret'];
+    // Only accept secrets via headers (not query params) to avoid logging sensitive data
+    const headerSecret = req.headers['x-cron-secret'];
+    const authHeader = req.headers.authorization;
+    const bearerSecret = authHeader?.startsWith('Bearer ') ? authHeader.slice(7).trim() : null;
+    const cronSecret = headerSecret || bearerSecret;
 
     if (!cronSecret || !process.env.CRON_SECRET) {
       return res.status(401).json({ success: false, message: 'Unauthorized' });
@@ -115,7 +118,7 @@ export const processTrialReminders = async (req, res) => {
         const maskedEmail = user.email.replace(/^(.{3}).*@/, '$1***@');
         console.error(`Email error for ${maskedEmail}:`, emailError.message);
         results.errors.push({
-          odId: user.id,
+          userId: user.id,
           error: emailError.message
         });
       }

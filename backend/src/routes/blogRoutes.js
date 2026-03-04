@@ -9,6 +9,7 @@ import {
   getBlogSitemap,
   getBlogStats,
   addMissingImages,
+  backfillMissingPosts,
   submitToIndexNow,
   prerenderArticle
 } from '../controllers/blogController.js';
@@ -42,6 +43,9 @@ router.get('/cron/generate', generateDailyPost); // Support GET pour certains se
 
 // GET /api/blog/cron/add-images - Ajouter des images aux articles existants
 router.get('/cron/add-images', addMissingImages);
+
+// GET /api/blog/cron/backfill-missing - Combler les jours manquants
+router.get('/cron/backfill-missing', backfillMissingPosts);
 
 // GET /api/blog/cron/indexnow - Soumettre toutes les URLs à IndexNow (Bing)
 router.get('/cron/indexnow', submitToIndexNow);

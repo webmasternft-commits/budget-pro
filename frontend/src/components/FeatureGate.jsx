@@ -12,7 +12,7 @@ import './FeatureGate.css';
  * </FeatureGate>
  * 
  * Avec fallback personnalisé:
- * <FeatureGate feature={FEATURES.EXPORT_EXCEL} fallback={<p>Passez au plan Plus</p>}>
+ * <FeatureGate feature={FEATURES.EXPORT_EXCEL} fallback={<p>Passez au plan Pro</p>}>
  *   <ExcelExport />
  * </FeatureGate>
  */
@@ -176,7 +176,7 @@ export const PlanBadge = ({ plan, size = 'small' }) => {
   
   const colors = {
     free: 'badge-free',
-    plus: 'badge-plus',
+    enterprise: 'badge-plus',
     pro: 'badge-pro',
   };
 

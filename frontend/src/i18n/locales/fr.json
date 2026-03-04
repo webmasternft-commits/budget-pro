@@ -172,7 +172,7 @@
   },
   "pricing": {
     "title": "Un plan pour chaque besoin",
-    "subtitle": "Commencez gratuitement, upgradez quand vous voulez",
+    "subtitle": "Un investissement qui se rentabilise. Essai gratuit 7 jours, annulation en 1 clic.",
     "badge": "Tarifs",
     "toggle": "Basculer entre mensuel et annuel",
     "savings": "2 mois offerts",
@@ -185,12 +185,12 @@
     },
     "pro": {
       "name": "Pro",
-      "description": "Pour les utilisateurs avancés",
+      "description": "Moins d'un café par jour pour maîtriser vos finances. Sérieux, accessible, sans engagement.",
       "cta": "Essayer Pro 7 jours — Gratuit"
     },
     "enterprise": {
       "name": "Business",
-      "description": "Pour indépendants et professions libérales",
+      "description": "Tout le Pro + outils professionnels. Un investissement rentabilisé dès la première déclaration.",
       "cta": "Essayer 7 jours gratuit"
     }
   },

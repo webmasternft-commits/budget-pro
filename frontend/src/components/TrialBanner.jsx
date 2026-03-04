@@ -100,7 +100,7 @@ export const TrialExpiredModal = () => {
         <h2>Votre période d'essai est terminée</h2>
         
         <p>
-          Votre essai gratuit de 14 jours a expiré. Pour continuer à utiliser BudgetPro 
+          Votre essai gratuit de 7 jours a expiré. Pour continuer à utiliser BudgetPro 
           et accéder à vos données, veuillez souscrire à un abonnement.
         </p>
 

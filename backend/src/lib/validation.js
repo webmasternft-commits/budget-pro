@@ -61,7 +61,7 @@ export const budgetParamsSchema = z.object({
 // Schémas Stripe
 export const checkoutSchema = z.object({
   priceId: z.string().min(1, 'Price ID requis'),
-  plan: z.enum(['free', 'plus', 'pro'], {
+  plan: z.enum(['free', 'pro', 'enterprise'], {
     errorMap: () => ({ message: 'Plan invalide' })
   })
 });

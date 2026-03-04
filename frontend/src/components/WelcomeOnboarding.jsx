@@ -112,7 +112,7 @@ const WelcomeOnboarding = () => {
 
         <div className="onboarding-trial-badge">
           <i className="fas fa-gift"></i>
-          {isEn ? '14-day free trial active' : 'Essai gratuit de 14 jours actif'}
+          {isEn ? '7-day free trial active' : 'Essai gratuit de 7 jours actif'}
         </div>
       </div>
     </div>

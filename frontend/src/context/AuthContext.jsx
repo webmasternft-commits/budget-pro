@@ -17,7 +17,7 @@ export const AuthProvider = ({ children }) => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [authError, setAuthError] = useState(null);
 
-  // Fonction de déconnexion (définie avant checkAuth pour éviter les problèmes de hoisting)
+  // Fonction de deconnexion (definie avant checkAuth pour eviter les problemes de hoisting)
   const logout = useCallback(() => {
     authService.logout();
     setUser(null);
@@ -25,18 +25,16 @@ export const AuthProvider = ({ children }) => {
     setAuthError(null);
   }, []);
 
-  // Vérification de l'authentification au chargement
+  // Verification de l'authentification au chargement
   const checkAuth = useCallback(async () => {
     try {
       const token = authService.getToken();
       if (token) {
-        // Vérifier si le token est valide (optionnel : appeler /api/auth/profile)
         const currentUser = authService.getCurrentUser();
         if (currentUser) {
           setUser(currentUser);
           setIsAuthenticated(true);
         } else {
-          // Token présent mais utilisateur invalide
           logout();
         }
       }
@@ -64,7 +62,7 @@ export const AuthProvider = ({ children }) => {
         return { success: true, data: response.data };
       }
       
-      throw new Error('Réponse invalide du serveur');
+      throw new Error('Reponse invalide du serveur');
     } catch (error) {
       const errorMessage = error.response?.data?.message || 'Erreur de connexion';
       setAuthError(errorMessage);
@@ -78,7 +76,6 @@ export const AuthProvider = ({ children }) => {
       setAuthError(null);
       const response = await authService.register(userData);
       
-      // Si la vérification d'email est requise, ne pas connecter l'utilisateur
       if (response.data?.requiresVerification) {
         return { 
           success: true, 
@@ -87,14 +84,12 @@ export const AuthProvider = ({ children }) => {
         };
       }
       
-      // Ancien comportement : connexion automatique si token retourné
       if (response.data?.data?.token && response.data?.data?.user) {
         setUser(response.data.data.user);
         setIsAuthenticated(true);
         return { success: true, data: response.data };
       }
       
-      // Si pas de token mais success, c'est probablement une vérification requise
       if (response.data?.success) {
         return { 
           success: true, 
@@ -103,13 +98,22 @@ export const AuthProvider = ({ children }) => {
         };
       }
       
-      throw new Error('Réponse invalide du serveur');
+      throw new Error('Reponse invalide du serveur');
     } catch (error) {
-      const errorMessage = error.response?.data?.message || 'Erreur d\'inscription';
+      const errorMessage = error.response?.data?.message || "Erreur d'inscription";
       setAuthError(errorMessage);
       throw error;
     }
   }, []);
+
+  // Mettre a jour le user (apres onboarding par exemple)
+  const updateUser = useCallback((updatedUserData) => {
+    if (updatedUserData) {
+      const newUser = { ...user, ...updatedUserData };
+      setUser(newUser);
+      authService.updateUser(newUser);
+    }
+  }, [user]);
 
   // Effacer les erreurs
   const clearError = useCallback(() => {
@@ -124,6 +128,7 @@ export const AuthProvider = ({ children }) => {
     login,
     register,
     logout,
+    updateUser,
     clearError
   };
 

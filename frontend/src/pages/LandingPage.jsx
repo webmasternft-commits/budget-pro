@@ -277,6 +277,7 @@ const LandingPage = () => {
             </Link>
             <nav className="nav-menu">
               <a href="#features">{t('nav.features')}</a>
+              <a href="#no-scan">{isEn ? 'Transparency' : 'Transparence'}</a>
               <a href="#pricing">{t('nav.pricing')}</a>
               <Link to="/blog">{t('common.blog')}</Link>
               <a href="#faq">{t('nav.faq')}</a>
@@ -319,6 +320,7 @@ const LandingPage = () => {
           </div>
           <nav className="mobile-nav-links">
             <a href="#features" onClick={closeMobileMenu}>{t('nav.features')}</a>
+            <a href="#no-scan" onClick={closeMobileMenu}>{isEn ? 'Transparency' : 'Transparence'}</a>
             <a href="#pricing" onClick={closeMobileMenu}>{t('nav.pricing')}</a>
             <Link to="/blog" onClick={closeMobileMenu}>{t('common.blog')}</Link>
             <a href="#faq" onClick={closeMobileMenu}>{t('nav.faq')}</a>
@@ -378,7 +380,7 @@ const LandingPage = () => {
               <div className="hero-urgency">
                 <div className="urgency-badge">
                   <i className="fas fa-gift"></i>
-                  <span>{i18n.language === 'en' ? '14-day free trial on all paid plans — No commitment' : 'Essai gratuit 14 jours sur tous les plans payants — Sans engagement'}</span>
+                  <span>{i18n.language === 'en' ? '7-day free trial on all paid plans — No commitment' : 'Essai gratuit 7 jours sur tous les plans payants — Sans engagement'}</span>
                 </div>
               </div>
             </div>
@@ -493,6 +495,52 @@ const LandingPage = () => {
               </div>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* Section : Pourquoi nous ne faisons pas de scan agressif */}
+      <section id="no-scan" className="no-scan-section">
+        <div className="container">
+          <div className="section-header animate-on-scroll">
+            <span className="section-badge">
+              <i className="fas fa-shield-alt"></i> {isEn ? 'Transparency' : 'Transparence'}
+            </span>
+            <h2>{isEn ? 'Why we don\'t do aggressive bank scanning' : 'Pourquoi nous ne faisons pas de scan agressif'}</h2>
+            <p>{isEn 
+              ? 'Your finances deserve respect. Here is our approach.' 
+              : 'Vos finances méritent le respect. Voici notre approche.'}
+            </p>
+          </div>
+          <div className="no-scan-grid">
+            <div className="no-scan-card animate-on-scroll">
+              <div className="no-scan-icon"><i className="fas fa-user-shield"></i></div>
+              <h3>{isEn ? 'You stay in control' : 'Vous restez aux commandes'}</h3>
+              <p>{isEn 
+                ? 'No automatic connection to your bank. You decide when to import via CSV.' 
+                : 'Pas de connexion automatique à votre banque. Vous décidez quand importer via CSV.'}
+              </p>
+            </div>
+            <div className="no-scan-card animate-on-scroll" style={{ transitionDelay: '100ms' }}>
+              <div className="no-scan-icon"><i className="fas fa-database"></i></div>
+              <h3>{isEn ? 'No intrusive data collection' : 'Pas de collecte intrusive'}</h3>
+              <p>{isEn 
+                ? 'We only store what you enter. No tracking of your spending habits.' 
+                : 'Nous ne stockons que ce que vous saisissez. Aucun pistage de vos habitudes.'}
+              </p>
+            </div>
+            <div className="no-scan-card animate-on-scroll" style={{ transitionDelay: '200ms' }}>
+              <div className="no-scan-icon"><i className="fas fa-hand-holding-heart"></i></div>
+              <h3>{isEn ? 'Serious and accessible' : 'Sérieux et accessible'}</h3>
+              <p>{isEn 
+                ? 'Premium tool, without the aggressive practices. For your peace of mind.' 
+                : 'Outil premium, sans les pratiques agressives. Pour votre sérénité.'}
+              </p>
+            </div>
+          </div>
+          <p className="no-scan-tagline">{isEn 
+            ? 'Your budget, your rules. We accompany you without encroaching.' 
+            : 'Votre budget, vos règles. Nous vous accompagnons sans empiéter.'}
+          </p>
         </div>
       </section>
 

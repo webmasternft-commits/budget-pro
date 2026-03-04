@@ -14,23 +14,45 @@ const BlogComments = ({ postId }) => {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    if (postId) loadComments();
-  }, [postId]);
+    if (!postId) return;
 
-  const loadComments = async () => {
-    try {
-      setLoading(true);
-      const res = await api.get(`/comments/${postId}`);
-      if (res.data?.success) {
-        setComments(res.data.data.comments);
-        setTotal(res.data.data.total);
+    // AbortController to cancel previous request if postId changes
+    const abortController = new AbortController();
+    let isCancelled = false;
+
+    const loadComments = async () => {
+      try {
+        setLoading(true);
+        setError('');
+        const res = await api.get(`/comments/${postId}`, {
+          signal: abortController.signal
+        });
+        // Only update state if request wasn't cancelled
+        if (!isCancelled && res.data?.success) {
+          setComments(res.data.data.comments);
+          setTotal(res.data.data.total);
+        }
+      } catch (err) {
+        // Ignore abort errors, show others
+        if (!isCancelled && err.name !== 'AbortError' && err.code !== 'ERR_CANCELED') {
+          setError('Erreur lors du chargement des commentaires');
+          console.error('Load comments error:', err);
+        }
+      } finally {
+        if (!isCancelled) {
+          setLoading(false);
+        }
       }
-    } catch {
-      // Silencieux si erreur
-    } finally {
-      setLoading(false);
-    }
-  };
+    };
+
+    loadComments();
+
+    // Cleanup: cancel request on unmount or postId change
+    return () => {
+      isCancelled = true;
+      abortController.abort();
+    };
+  }, [postId]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -149,6 +171,11 @@ const BlogComments = ({ postId }) => {
         <div className="blog-comments__loading">
           <i className="fas fa-spinner fa-spin"></i>
           Chargement des commentaires...
+        </div>
+      ) : error && comments.length === 0 ? (
+        <div className="blog-comments__error-state">
+          <i className="fas fa-exclamation-circle"></i>
+          <p>{error}</p>
         </div>
       ) : comments.length === 0 ? (
         <div className="blog-comments__empty">

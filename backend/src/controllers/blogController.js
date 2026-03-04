@@ -2,10 +2,23 @@ import crypto from 'crypto';
 import prisma from '../lib/prisma.js';
 
 // ============================================
-// CRON SECRET VALIDATION (timing-safe, headers only)
+// CRON SECRET VALIDATION (timing-safe, header/query compatible)
 // ============================================
+function getCronSecretFromRequest(req) {
+  const headerSecret = req.headers['x-cron-secret'];
+  if (headerSecret) return headerSecret;
+
+  const auth = req.headers.authorization;
+  if (auth?.startsWith('Bearer ')) return auth.slice(7).trim();
+
+  const querySecret = req.query?.secret;
+  if (querySecret) return querySecret;
+
+  return null;
+}
+
 function validateCronSecret(req) {
-  const cronSecret = req.headers['x-cron-secret'];
+  const cronSecret = getCronSecretFromRequest(req);
   if (!cronSecret || !process.env.CRON_SECRET) return false;
 
   try {
@@ -588,6 +601,62 @@ const selectUnusedTopic = async () => {
   return unusedTopics[randomIndex];
 };
 
+const generateAndCreatePost = async (publishedAt = new Date()) => {
+  const { category, topic } = await selectUnusedTopic();
+  console.log(`Génération d'article: ${topic} (${category})`);
+
+  // Générer l'article avec l'IA (avec 1 retry en cas de timeout)
+  let articleData;
+  try {
+    articleData = await generateArticleWithAI(topic, category);
+  } catch (firstError) {
+    console.log(`Premier essai échoué (${firstError.message}), retry...`);
+    articleData = await generateArticleWithAI(topic, category);
+  }
+
+  // Créer le slug unique
+  let slug = generateSlug(articleData.title);
+  const existingSlug = await prisma.blogPost.findUnique({ where: { slug } });
+  if (existingSlug) {
+    slug = `${slug}-${Date.now()}`;
+  }
+
+  // Sélectionner une image de couverture
+  const coverImage = getRandomImage(articleData.category);
+
+  // Créer l'article en base de données
+  const post = await prisma.blogPost.create({
+    data: {
+      slug,
+      title: articleData.title,
+      excerpt: articleData.excerpt,
+      content: articleData.content,
+      category: articleData.category,
+      tags: articleData.tags,
+      coverImage,
+      metaTitle: articleData.metaTitle,
+      metaDescription: articleData.metaDescription,
+      readTime: articleData.readTime,
+      published: true,
+      publishedAt
+    }
+  });
+
+  console.log(`Article publié: ${post.title}`);
+  cacheInvalidate('posts:');
+  cacheInvalidate('categories');
+
+  // Notifier IndexNow (Bing, Yandex, etc.) pour indexation rapide
+  try {
+    await notifyIndexNow(slug);
+    console.log(`IndexNow notifié pour: ${slug}`);
+  } catch (indexNowError) {
+    console.error('IndexNow notification failed (non-blocking):', indexNowError.message);
+  }
+
+  return post;
+};
+
 // ============================================
 // CONTRÔLEURS
 // ============================================
@@ -777,58 +846,7 @@ export const generateDailyPost = async (req, res) => {
       });
     }
 
-    // Sélectionner un sujet
-    const { category, topic } = await selectUnusedTopic();
-    console.log(`Génération d'article: ${topic} (${category})`);
-
-    // Générer l'article avec l'IA (avec 1 retry en cas de timeout)
-    let articleData;
-    try {
-      articleData = await generateArticleWithAI(topic, category);
-    } catch (firstError) {
-      console.log(`Premier essai échoué (${firstError.message}), retry...`);
-      articleData = await generateArticleWithAI(topic, category);
-    }
-
-    // Créer le slug unique
-    let slug = generateSlug(articleData.title);
-    const existingSlug = await prisma.blogPost.findUnique({ where: { slug } });
-    if (existingSlug) {
-      slug = `${slug}-${Date.now()}`;
-    }
-
-    // Sélectionner une image de couverture
-    const coverImage = getRandomImage(articleData.category);
-
-    // Créer l'article en base de données
-    const post = await prisma.blogPost.create({
-      data: {
-        slug,
-        title: articleData.title,
-        excerpt: articleData.excerpt,
-        content: articleData.content,
-        category: articleData.category,
-        tags: articleData.tags,
-        coverImage,
-        metaTitle: articleData.metaTitle,
-        metaDescription: articleData.metaDescription,
-        readTime: articleData.readTime,
-        published: true,
-        publishedAt: new Date()
-      }
-    });
-
-    console.log(`Article publié: ${post.title}`);
-    cacheInvalidate('posts:');
-    cacheInvalidate('categories');
-
-    // Notifier IndexNow (Bing, Yandex, etc.) pour indexation rapide
-    try {
-      await notifyIndexNow(slug);
-      console.log(`IndexNow notifié pour: ${slug}`);
-    } catch (indexNowError) {
-      console.error('IndexNow notification failed (non-blocking):', indexNowError.message);
-    }
+    const post = await generateAndCreatePost(new Date());
 
     const duration = Date.now() - cronStart;
     console.log(`[CRON] blog-generate: completed in ${duration}ms - "${post.title}"`);
@@ -844,6 +862,75 @@ export const generateDailyPost = async (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Erreur lors de la génération de l\'article',
+      durationMs: duration
+    });
+  }
+};
+
+// Backfill des jours manquants (anti-trous de publication)
+export const backfillMissingPosts = async (req, res) => {
+  const cronStart = Date.now();
+  console.log('[CRON] blog-backfill: started');
+
+  try {
+    if (!validateCronSecret(req)) {
+      return res.status(401).json({ success: false, message: 'Non autorisé' });
+    }
+
+    const lookbackDays = Math.min(Math.max(parseInt(req.query.lookbackDays, 10) || 7, 1), 31);
+    const maxToFill = Math.min(Math.max(parseInt(req.query.max, 10) || 2, 1), 10);
+    const now = new Date();
+    const startDate = new Date(now);
+    startDate.setUTCHours(0, 0, 0, 0);
+    startDate.setUTCDate(startDate.getUTCDate() - lookbackDays);
+
+    const existingPosts = await prisma.blogPost.findMany({
+      where: {
+        published: true,
+        publishedAt: { gte: startDate, lt: now }
+      },
+      select: { id: true, publishedAt: true }
+    });
+
+    const existingDays = new Set(
+      existingPosts.map((p) => new Date(p.publishedAt).toISOString().slice(0, 10))
+    );
+
+    const missingDays = [];
+    const cursor = new Date(startDate);
+    while (cursor < now) {
+      const dayKey = cursor.toISOString().slice(0, 10);
+      if (!existingDays.has(dayKey)) missingDays.push(dayKey);
+      cursor.setUTCDate(cursor.getUTCDate() + 1);
+    }
+
+    const toGenerate = missingDays.slice(-maxToFill);
+    const created = [];
+    for (const day of toGenerate) {
+      const publishedAt = new Date(`${day}T09:01:00.000Z`);
+      const post = await generateAndCreatePost(publishedAt);
+      created.push({ day, id: post.id, slug: post.slug, title: post.title });
+    }
+
+    const duration = Date.now() - cronStart;
+    console.log(`[CRON] blog-backfill: completed in ${duration}ms - created ${created.length}`);
+    return res.json({
+      success: true,
+      message: 'Backfill terminé',
+      data: {
+        lookbackDays,
+        detectedMissing: missingDays.length,
+        filled: created.length,
+        created,
+        durationMs: duration
+      }
+    });
+  } catch (error) {
+    const duration = Date.now() - cronStart;
+    console.error(`[CRON] blog-backfill: FAILED after ${duration}ms`, error.message);
+    return res.status(500).json({
+      success: false,
+      message: 'Erreur lors du backfill blog',
       durationMs: duration
     });
   }
@@ -1221,6 +1308,7 @@ export default {
   getBlogSitemap,
   getBlogStats,
   addMissingImages,
+  backfillMissingPosts,
   submitToIndexNow,
   prerenderArticle
 };
