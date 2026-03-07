@@ -348,6 +348,17 @@
   margin: 0;
 }
 
+.auth-intent-banner {
+  margin-top: 12px !important;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(37, 99, 235, 0.1);
+  border: 1px solid rgba(37, 99, 235, 0.25);
+  color: var(--text-primary) !important;
+  font-size: 13px !important;
+  line-height: 1.4;
+}
+
 /* Progress Bar */
 .auth-progress {
   height: 4px;
@@ -498,7 +509,8 @@
 }
 
 .auth-onboarding-question label span {
-  color: var(--danger);
+  color: var(--text-secondary);
+  font-weight: 500;
 }
 
 .auth-onboarding-question select {

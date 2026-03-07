@@ -54,6 +54,18 @@ const CheckoutSuccess = () => {
     };
   }, [refreshSubscription]);
 
+  const retrySync = async () => {
+    try {
+      setSyncState('pending');
+      setSyncError('');
+      await refreshSubscription();
+      setSyncState('active');
+    } catch (error) {
+      setSyncState('error');
+      setSyncError(error?.message || "Impossible de synchroniser l'abonnement pour le moment.");
+    }
+  };
+
   useEffect(() => {
     if (hasTracked.current) return;
     hasTracked.current = true;
@@ -89,6 +101,11 @@ const CheckoutSuccess = () => {
             Votre abonnement {activePlan} est actif ({subscriptionStatus || 'active'}). Voici les prochaines actions pour démarrer rapidement.
           </p>
         )}
+        {syncState === 'error' && (
+          <button type="button" className="checkout-success-btn secondary" onClick={retrySync}>
+            Réessayer la synchronisation
+          </button>
+        )}
 
         <div className="checkout-success-grid">
           <article className="checkout-success-block" aria-label="Prochaines etapes">
@@ -118,10 +135,10 @@ const CheckoutSuccess = () => {
 
         <div className="checkout-success-actions">
           <Link to={isAuthenticated ? '/dashboard' : '/login'} className="checkout-success-btn primary">
-            Acceder au dashboard
+            Commencer maintenant
           </Link>
-          <Link to="/dashboard?tab=onboarding" className="checkout-success-btn secondary">
-            Configurer mon plan d action
+          <Link to={isAuthenticated ? '/dashboard?tab=onboarding' : '/login'} className="checkout-success-btn secondary">
+            Voir mon plan d action
           </Link>
         </div>
       </section>

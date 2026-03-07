@@ -32,6 +32,9 @@ const Pricing = () => {
   const [checkoutError, setCheckoutError] = useState('');
   const [searchParams] = useSearchParams();
   const checkoutCanceled = searchParams.get('canceled') === 'true';
+  const fromRegister = searchParams.get('from') === 'register';
+  const checkoutCycleIntent = searchParams.get('cycle');
+  const checkoutPlanIntent = searchParams.get('plan');
 
   const plans = useMemo(
     () =>
@@ -50,6 +53,14 @@ const Pricing = () => {
       billingCycle: isAnnual ? 'annual' : 'monthly',
     });
   }, [isAnnual]);
+
+  useEffect(() => {
+    if (checkoutCycleIntent === 'annual') {
+      setIsAnnual(true);
+    } else if (checkoutCycleIntent === 'monthly') {
+      setIsAnnual(false);
+    }
+  }, [checkoutCycleIntent]);
 
   const handleCheckout = async (plan) => {
     if (!plan?.plan || loading || checkoutLoading) return;
@@ -129,6 +140,11 @@ const Pricing = () => {
           Paiement annulé. Vous pouvez reprendre quand vous voulez.
         </p>
       )}
+      {fromRegister && ['pro', 'enterprise'].includes(checkoutPlanIntent || '') && (
+        <p className="pricing-checkout-feedback info" role="status" aria-live="polite">
+          Compte créé. Vous pouvez maintenant continuer vers l&apos;activation du plan {checkoutPlanIntent}.
+        </p>
+      )}
       {checkoutError && (
         <p className="pricing-checkout-feedback error" role="alert">
           {checkoutError}
@@ -146,7 +162,7 @@ const Pricing = () => {
             ? 'Continuer en gratuit'
             : plan.plan === 'pro'
               ? "Commencer l'essai Pro (7 jours)"
-              : "S'abonner";
+              : "Choisir Entreprise";
           const targetByPlan = {
             free: 'Idéal pour débuter sans risque',
             pro: 'Idéal pour suivre et optimiser chaque mois',
@@ -214,7 +230,7 @@ const Pricing = () => {
                   </Link>
                 ) : !isAuthenticated ? (
                   <Link to={`/register?plan=${plan.plan}&cycle=${isAnnual ? 'annual' : 'monthly'}&returnTo=checkout`} className="btn-plan">
-                    {plan.plan === 'pro' ? "Créer un compte puis commencer l'essai Pro (7 jours)" : "Créer un compte puis s'abonner"}
+                    {plan.plan === 'pro' ? "Créer mon compte et démarrer l'essai" : "Créer mon compte et continuer"}
                   </Link>
                 ) : (
                   <button
@@ -230,9 +246,9 @@ const Pricing = () => {
                 {plan.plan === 'pro' && (
                   <div className="pricing-trial-reassurance" aria-label="Réassurance essai Pro">
                     <ul>
-                      <li>Sans CB</li>
+                      <li>Démarrage gratuit</li>
                       <li>Annulation en 1 clic</li>
-                      <li>Accès immédiat</li>
+                      <li>Paiement sécurisé Stripe</li>
                     </ul>
                     <p>À la fin des 7 jours, vous choisissez de vous abonner.</p>
                   </div>

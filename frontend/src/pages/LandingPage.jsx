@@ -114,30 +114,32 @@ const LandingPage = () => {
     return headerHeight + 12;
   }, []);
 
-  const heroDescription = 'L\'application de gestion de budget qui vous aide à reprendre le contrôle de vos finances. Suivez vos dépenses, visualisez où part votre argent et atteignez vos objectifs d\'épargne — en toute simplicité.';
+  const heroDescription = isEn
+    ? 'See where your money goes in 30 seconds. Track expenses clearly, cut hidden leaks, and follow a practical action plan.'
+    : 'Visualisez où part votre argent en 30 secondes. Suivez vos dépenses, coupez les fuites et avancez avec un plan d action concret.';
   const heroBenefits = [
-    'Suivi des dépenses en temps réel',
-    'Économisez sans effort chaque mois',
-    'Budget personnel 100% personnalisé',
+    isEn ? 'Real-time expense tracking' : 'Suivi des dépenses en temps réel',
+    isEn ? '1 to 3 quick savings opportunities each month' : '1 à 3 économies rapides à appliquer chaque mois',
+    isEn ? 'Simple action plan you can follow' : 'Plan d action simple, priorisé et actionnable',
   ];
-  const primaryCtaLabel = 'Tester gratuitement (30 sec)';
-  const secondaryCtaLabel = 'Essai Pro gratuit 7 jours';
-  const demoBudgetLabel = 'Voir la démo';
+  const primaryCtaLabel = isEn ? 'Get my free score (30 sec)' : 'Tester mon score gratuit (30 sec)';
+  const secondaryCtaLabel = isEn ? 'See Pro plans' : 'Voir les tarifs Pro';
+  const demoBudgetLabel = isEn ? 'View demo' : 'Voir la démo';
   const trustPoints = [
     {
       icon: 'fa-credit-card',
-      title: 'Sans carte bancaire',
-      text: 'Commencez immédiatement, aucun paiement requis.',
+      title: isEn ? 'Free start' : 'Démarrage gratuit',
+      text: isEn ? 'Try the score first, then choose your plan.' : 'Commencez avec le score gratuit, puis choisissez votre plan.',
     },
     {
       icon: 'fa-bolt',
-      title: 'Prêt en 30 secondes',
-      text: 'Votre espace budget est créé instantanément.',
+      title: isEn ? 'Fast setup' : 'Mise en route rapide',
+      text: isEn ? 'Your budget space is ready in under a minute.' : 'Votre espace budget est prêt en moins d une minute.',
     },
     {
       icon: 'fa-mouse-pointer',
-      title: 'Résiliation libre',
-      text: 'Annulez quand vous voulez, en un clic.',
+      title: isEn ? 'Flexible' : 'Flexible',
+      text: isEn ? 'Manage or cancel your subscription anytime.' : 'Gérez ou annulez votre abonnement à tout moment.',
     },
   ];
 
@@ -532,20 +534,6 @@ const LandingPage = () => {
             </Button>
             <Button
               as={Link}
-              to="/demo"
-              className="btn-secondary"
-              variant="secondary"
-              size="medium"
-              onClick={() => {
-                trackLandingCta('mobile_menu', 'demo_app', 'secondary');
-                closeMobileMenu();
-              }}
-              icon="fa-chart-line"
-            >
-              {demoBudgetLabel}
-            </Button>
-            <Button
-              as={Link}
               to="/pricing"
               className="btn-primary"
               variant="primary"
@@ -569,8 +557,8 @@ const LandingPage = () => {
         <div className="container">
           <div className="hero-content">
             <div className="hero-text">
-              <div className="badge">Application de gestion de budget n°1 en France</div>
-              <h1>Reprenez le contrôle de vos finances personnelles</h1>
+              <div className="badge">{isEn ? 'Budget planning app' : 'Application française de gestion de budget'}</div>
+              <h1>{isEn ? 'Take back control of your money' : 'Reprenez le contrôle de vos finances'}</h1>
               <p className="hero-description">
                 {heroDescription}
               </p>
@@ -582,13 +570,6 @@ const LandingPage = () => {
                   {secondaryCtaLabel}
                 </Button>
               </div>
-              <Link
-                to="/demo"
-                className="hero-demo-link"
-                onClick={() => trackLandingCta('hero', 'demo_app', 'secondary')}
-              >
-                Essayer la démo interactive (aucune inscription)
-              </Link>
               <div className="hero-trust">
                 {heroBenefits.map((item) => (
                   <div className="trust-item" key={item}>
@@ -597,7 +578,7 @@ const LandingPage = () => {
                   </div>
                 ))}
               </div>
-              <p className="cta-note">Sans carte bancaire • Accès immédiat • Annulation en 1 clic</p>
+              <p className="cta-note">{isEn ? 'Free score • Secure checkout • Cancel anytime' : 'Score gratuit • Paiement sécurisé • Annulation à tout moment'}</p>
               <div className="cta-trust-block" aria-label="Informations de confiance">
                 {trustPoints.map((point) => (
                   <div className="cta-trust-block-item" key={point.title}>
@@ -661,7 +642,7 @@ const LandingPage = () => {
           <div className="proof-ticker">
             <div className="proof-item">
               <i className="fas fa-credit-card"></i>
-              <span><strong>Sans carte bancaire</strong> pour commencer</span>
+              <span><strong>Démarrage gratuit</strong> sans engagement</span>
             </div>
             <div className="proof-divider"></div>
             <div className="proof-item">

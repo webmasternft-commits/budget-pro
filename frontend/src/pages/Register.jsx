@@ -34,6 +34,10 @@ const Register = () => {
 
   const isDemoSignup = searchParams.get('from') === 'demo';
   const demoAction = searchParams.get('action');
+  const planIntent = (searchParams.get('plan') || '').toLowerCase();
+  const billingCycleIntent = (searchParams.get('cycle') || 'monthly').toLowerCase();
+  const returnIntent = (searchParams.get('returnTo') || '').toLowerCase();
+  const hasCheckoutIntent = returnIntent === 'checkout' && ['pro', 'enterprise'].includes(planIntent);
   const resolvePostSignupRedirect = () => {
     switch (demoAction) {
       case 'coach':
@@ -76,9 +80,8 @@ const Register = () => {
     if (name === 'firstName') return validateOptionalName(value, true);
     if (name === 'lastName') return validateOptionalName(value, false);
     if (name === 'goal') {
-      return value
-        ? null
-        : 'Veuillez selectionner votre objectif principal';
+      // Facultatif: on reduit la friction d'inscription.
+      return null;
     }
     return null;
   };
@@ -109,7 +112,7 @@ const Register = () => {
   };
 
   const isStep2Valid = () => {
-    const step2Errors = collectErrors(['firstName', 'lastName', 'goal'], formData);
+    const step2Errors = collectErrors(['firstName', 'lastName'], formData);
     return Object.keys(step2Errors).length === 0 && acceptTerms;
   };
 
@@ -207,7 +210,7 @@ const Register = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
-    const fields = ['firstName', 'lastName', 'goal'];
+    const fields = ['firstName', 'lastName'];
     const nextErrors = collectErrors(fields, formData);
     markFieldsTouched(fields);
     setFieldErrors((prev) => ({ ...prev, ...nextErrors }));
@@ -221,7 +224,11 @@ const Register = () => {
 
     try {
       const resolvedNames = resolveNameDefaults();
-      localStorage.setItem('signupGoal', formData.goal);
+      if (formData.goal) {
+        localStorage.setItem('signupGoal', formData.goal);
+      } else {
+        localStorage.removeItem('signupGoal');
+      }
 
       const result = await register({
         email: formData.email,
@@ -249,7 +256,11 @@ const Register = () => {
         if (isDemoSignup) {
           await runDemoOnboarding();
         }
-        navigate(resolvePostSignupRedirect());
+        if (hasCheckoutIntent) {
+          navigate(`/pricing?plan=${planIntent}&cycle=${billingCycleIntent}&from=register`);
+        } else {
+          navigate(resolvePostSignupRedirect());
+        }
       }
     } catch (err) {
       setError(err.response?.data?.message || t('auth.errors.registerFailed'));
@@ -399,6 +410,11 @@ const Register = () => {
             <div className="auth-card-header">
               <h2>{t('auth.registerTitle')}</h2>
               <p>{`Etape ${step} sur 2`}</p>
+              {hasCheckoutIntent && (
+                <p className="auth-intent-banner" role="status">
+                  Vous activez le plan {planIntent === 'enterprise' ? 'Entreprise' : 'Pro'} ({billingCycleIntent === 'annual' ? 'annuel' : 'mensuel'}) juste après cette étape.
+                </p>
+              )}
             </div>
 
             {/* Progress Bar */}
@@ -525,8 +541,7 @@ const Register = () => {
 
                   <div className="auth-onboarding-question">
                     <label htmlFor="signup-goal">
-                      Quel est votre objectif principal ?
-                      <span aria-hidden="true">*</span>
+                      Quel est votre objectif principal ? <span>(facultatif)</span>
                     </label>
                     <select
                       id="signup-goal"
@@ -534,21 +549,12 @@ const Register = () => {
                       value={formData.goal}
                       onChange={handleChange}
                       onBlur={handleBlur}
-                      required
-                      aria-invalid={touchedFields.goal && fieldErrors.goal ? 'true' : undefined}
-                      aria-describedby={touchedFields.goal && fieldErrors.goal ? 'signup-goal-error' : undefined}
                     >
-                      <option value="">Selectionnez votre objectif</option>
+                      <option value="">Je completerai plus tard</option>
                       <option value="reduce_spending">Reduire mes depenses</option>
                       <option value="save_more">Epargner plus chaque mois</option>
                       <option value="track_budget">Mieux suivre mon budget</option>
                     </select>
-                    {touchedFields.goal && fieldErrors.goal && (
-                      <p id="signup-goal-error" className="auth-field-error" role="alert">
-                        <i className="fas fa-exclamation-circle" aria-hidden="true"></i>
-                        {fieldErrors.goal}
-                      </p>
-                    )}
                   </div>
 
                   <label className="auth-terms">
