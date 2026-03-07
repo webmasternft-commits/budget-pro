@@ -65,7 +65,7 @@ export const SubscriptionProvider = ({ children }) => {
       // Traiter le résultat de l'abonnement
       if (subResult.status === 'fulfilled') {
         const subResponse = subResult.value;
-        const subscriptionData = subResponse.data || subResponse;
+        const subscriptionData = subResponse.data;
 
         if (subscriptionData.subscription) {
           setSubscription({
@@ -154,8 +154,7 @@ export const SubscriptionProvider = ({ children }) => {
   const openBillingPortal = useCallback(async () => {
     try {
       const response = await stripeService.createPortalSession();
-      // response est maintenant { success: true, data: { url: '...' } }
-      const url = response.data?.url || response.url;
+      const url = response?.data?.url;
       if (url) {
         window.location.href = url;
       } else {
@@ -171,8 +170,7 @@ export const SubscriptionProvider = ({ children }) => {
   const createCheckout = useCallback(async (priceId, plan) => {
     try {
       const response = await stripeService.createCheckoutSession(priceId, plan);
-      // response est maintenant { success: true, data: { sessionId: '...', url: '...' } }
-      const url = response.data?.url || response.url;
+      const url = response?.data?.url;
       if (url) {
         window.location.href = url;
       } else {

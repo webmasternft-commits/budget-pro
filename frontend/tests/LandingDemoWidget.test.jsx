@@ -28,7 +28,11 @@ vi.mock('../src/lib/analytics', () => ({
 }));
 
 vi.mock('../src/config/featureFlags', () => ({
-  default: { SCORE_MODULE_ENABLED: true, SHARE_ENABLED: true },
+  default: {
+    SCORE_MODULE_ENABLED: true,
+    SHARE_ENABLED: true,
+    SHARE_DEMO_ENABLED: true,
+  },
 }));
 
 const Wrapper = ({ children }) => (
@@ -59,10 +63,10 @@ describe('LandingDemoWidget', () => {
     fireEvent.click(screen.getByRole('button', { name: /Calculer mon score/i }));
 
     await waitFor(() => {
-      expect(screen.getByText(/58\/100/)).toBeTruthy();
+      expect(document.querySelector('.demo-card-score')?.textContent).toContain('58');
+      expect(document.querySelector('.demo-card-score')?.textContent).toContain('/100');
     });
-    // Multiple elements contain "Saver", use getAllByText
-    expect(screen.getAllByText(/Saver/).length).toBeGreaterThan(0);
+    expect(screen.getByText(/Epargnant|Saver/i)).toBeTruthy();
   });
 
   it('2) Cliquer Donnees d\'exemple -> Formulaire pre-rempli', () => {
@@ -121,10 +125,8 @@ describe('LandingDemoWidget', () => {
 
     render(<LandingDemoWidget />, { wrapper: Wrapper });
 
-    // Clear debt fields
-    const debtInput = document.getElementById('demo-debt-monthly-payment');
+    // Le champ mensualite est derive automatiquement du total de dettes
     const debtTotalInput = document.getElementById('demo-debt-total');
-    fireEvent.change(debtInput, { target: { value: '' } });
     fireEvent.change(debtTotalInput, { target: { value: '' } });
 
     fireEvent.click(screen.getByRole('button', { name: /Calculer mon score/i }));
@@ -169,7 +171,8 @@ describe('LandingDemoWidget', () => {
     fireEvent.click(screen.getByRole('button', { name: /Calculer mon score/i }));
 
     await waitFor(() => {
-      expect(screen.getByText(/60\/100/)).toBeTruthy();
+      expect(document.querySelector('.demo-card-score')?.textContent).toContain('60');
+      expect(document.querySelector('.demo-card-score')?.textContent).toContain('/100');
     });
 
     // There are multiple buttons with "sauvegarder", get the first one

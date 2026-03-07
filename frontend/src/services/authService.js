@@ -1,21 +1,24 @@
-import api from './api';
+import api, { getApiBody, unwrapApiPayload } from './api';
 
 const TOKEN_KEY = 'token';
 const USER_KEY = 'user';
-
 export const authService = {
   async register(data) {
     const response = await api.post('/auth/register', data);
-    if (response.data?.success && response.data?.data) {
-      this.setSession(response.data.data.token, response.data.data.user);
+    const body = getApiBody(response);
+    const payload = unwrapApiPayload(response);
+    if (body?.success && payload?.token && payload?.user) {
+      this.setSession(payload.token, payload.user);
     }
     return response;
   },
 
   async login(data) {
     const response = await api.post('/auth/login', data);
-    if (response.data?.success && response.data?.data) {
-      this.setSession(response.data.data.token, response.data.data.user);
+    const body = getApiBody(response);
+    const payload = unwrapApiPayload(response);
+    if (body?.success && payload?.token && payload?.user) {
+      this.setSession(payload.token, payload.user);
     }
     return response;
   },
@@ -28,7 +31,7 @@ export const authService = {
   async getTrialStatus() {
     try {
       const response = await api.get('/auth/trial-status');
-      return response.data;
+      return getApiBody(response);
     } catch (error) {
       if (error.response?.status !== 401) {
         console.warn('Trial status unavailable');
@@ -40,9 +43,11 @@ export const authService = {
   // Complete onboarding et pre-remplir le budget
   async completeOnboarding(data) {
     const response = await api.post('/auth/onboarding', data);
-    if (response.data?.success && response.data?.data?.user) {
+    const body = getApiBody(response);
+    const payload = unwrapApiPayload(response);
+    if (body?.success && payload?.user) {
       const currentUser = this.getCurrentUser();
-      const updatedUser = { ...currentUser, ...response.data.data.user };
+      const updatedUser = { ...currentUser, ...payload.user };
       localStorage.setItem(USER_KEY, JSON.stringify(updatedUser));
     }
     return response;

@@ -149,9 +149,10 @@ const LandingPage = () => {
     const loadBlogPosts = async () => {
       try {
         const response = await blogService.getAllPosts({ limit: 3 });
-        if (response.success && response.data?.posts && response.data.posts.length > 0) {
+        const postsPayload = response?.data?.posts || [];
+        if (response.success && postsPayload.length > 0) {
           // Ajouter des images de fallback aux posts sans image
-          const postsWithImages = response.data.posts.map((post, index) => ({
+          const postsWithImages = postsPayload.map((post, index) => ({
             ...post,
             coverImage: post.coverImage || staticBlogPosts[index % staticBlogPosts.length]?.coverImage
           }));

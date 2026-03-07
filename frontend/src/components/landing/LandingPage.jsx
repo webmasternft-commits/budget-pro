@@ -99,8 +99,9 @@ const LandingPage = () => {
     const loadPosts = async () => {
       try {
         const response = await blogService.getAllPosts({ limit: 3, offset: 0 });
-        if (response?.success && response?.data?.posts?.length) {
-          setBlogPosts(response.data.posts);
+        const postsPayload = response?.data?.posts || [];
+        if (response?.success && postsPayload.length > 0) {
+          setBlogPosts(postsPayload);
         }
       } catch {
         setBlogPosts(fallbackPosts);

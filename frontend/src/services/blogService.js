@@ -1,4 +1,14 @@
-import api from './api';
+import api, { getApiBody, unwrapApiPayload } from './api';
+
+const normalizeServiceResponse = (response) => {
+  const body = getApiBody(response);
+  const payload = unwrapApiPayload(response);
+  return {
+    success: typeof body?.success === 'boolean' ? body.success : true,
+    data: payload,
+    message: body?.message,
+  };
+};
 
 export const blogService = {
   // Récupérer tous les articles
@@ -10,13 +20,13 @@ export const blogService = {
     queryParams.append('offset', offset);
     
     const response = await api.get(`/blog?${queryParams.toString()}`);
-    return response.data;
+    return normalizeServiceResponse(response);
   },
 
   // Récupérer un article par son slug
   async getPostBySlug(slug) {
     const response = await api.get(`/blog/${slug}`);
-    return response.data;
+    return normalizeServiceResponse(response);
   },
 
   // Récupérer les articles par catégorie
@@ -27,19 +37,19 @@ export const blogService = {
     queryParams.append('offset', offset);
     
     const response = await api.get(`/blog/category/${category}?${queryParams.toString()}`);
-    return response.data;
+    return normalizeServiceResponse(response);
   },
 
   // Récupérer les catégories
   async getCategories() {
     const response = await api.get('/blog/categories');
-    return response.data;
+    return normalizeServiceResponse(response);
   },
 
   // Récupérer les articles en vedette
   async getFeaturedPosts() {
     const response = await api.get('/blog/featured');
-    return response.data;
+    return normalizeServiceResponse(response);
   }
 };
 

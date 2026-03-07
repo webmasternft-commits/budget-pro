@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { authService } from '../services/authService';
+import { getApiBody, unwrapApiPayload } from '../services/api';
 
 const AuthContext = createContext(null);
 
@@ -29,14 +30,17 @@ export const AuthProvider = ({ children }) => {
   const checkAuth = useCallback(async () => {
     try {
       const token = authService.getToken();
+      const currentUser = authService.getCurrentUser();
       if (token) {
-        const currentUser = authService.getCurrentUser();
         if (currentUser) {
           setUser(currentUser);
           setIsAuthenticated(true);
         } else {
           logout();
         }
+      } else if (currentUser) {
+        // Nettoie une session locale incoherente (user sans token valide)
+        logout();
       }
     } catch (error) {
       console.error('Auth check failed:', error);
@@ -55,11 +59,12 @@ export const AuthProvider = ({ children }) => {
     try {
       setAuthError(null);
       const response = await authService.login(credentials);
+      const payload = unwrapApiPayload(response);
       
-      if (response.data?.data?.user) {
-        setUser(response.data.data.user);
+      if (payload?.user && payload?.token) {
+        setUser(payload.user);
         setIsAuthenticated(true);
-        return { success: true, data: response.data };
+        return { success: true, data: getApiBody(response) };
       }
       
       throw new Error('Reponse invalide du serveur');
@@ -75,26 +80,28 @@ export const AuthProvider = ({ children }) => {
     try {
       setAuthError(null);
       const response = await authService.register(userData);
+      const body = getApiBody(response);
+      const payload = unwrapApiPayload(response);
       
-      if (response.data?.requiresVerification) {
+      if (body?.requiresVerification) {
         return { 
           success: true, 
           requiresVerification: true,
-          data: response.data 
+          data: body 
         };
       }
       
-      if (response.data?.data?.token && response.data?.data?.user) {
-        setUser(response.data.data.user);
+      if (payload?.token && payload?.user) {
+        setUser(payload.user);
         setIsAuthenticated(true);
-        return { success: true, data: response.data };
+        return { success: true, data: body };
       }
       
-      if (response.data?.success) {
+      if (body?.success) {
         return { 
           success: true, 
           requiresVerification: true,
-          data: response.data 
+          data: body 
         };
       }
       

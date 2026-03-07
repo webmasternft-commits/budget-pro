@@ -6,6 +6,7 @@ import { useTheme } from '../context/ThemeContext';
 import { useSubscription } from '../context/SubscriptionContext';
 import { useToast } from '../components/Toast';
 import { budgetService } from '../services/budgetService';
+import { unwrapApiPayload } from '../services/api';
 import { DonutChart, BarChart } from '../components/Charts';
 import './Statistics.css';
 
@@ -53,7 +54,8 @@ const Statistics = () => {
     try {
       setLoading(true);
       const response = await budgetService.getAllBudgets(activePortfolio);
-      setBudgets(response.data?.data?.budgets || response.data?.budgets || []);
+      const payload = unwrapApiPayload(response);
+      setBudgets(payload?.budgets || []);
     } catch (err) {
       console.error('Erreur chargement:', err);
       toast.error(isEn ? 'Unable to load statistics' : 'Impossible de charger les statistiques');

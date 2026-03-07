@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { coachService } from '../services/coachService';
+import { unwrapApiPayload } from '../services/api';
 import TigerMascot from './TigerMascot';
 import { scoreLevelToTigerLevel } from '../lib/mascot/registry';
 
@@ -21,7 +22,7 @@ const DemoCoachPreview = ({ scoreResult }) => {
           { category: 'loisirs', percent: 12 },
         ],
       });
-      setReport(response.data);
+      setReport(unwrapApiPayload(response));
     } catch {
       setReport(null);
     } finally {

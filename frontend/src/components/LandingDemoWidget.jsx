@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import ResultCard from './ResultCard';
 import demoService from '../services/demoService';
+import { unwrapApiPayload } from '../services/api';
 import { trackTestCompleted, trackTestStarted, trackToolEvent } from '../lib/analytics';
 import FEATURE_FLAGS from '../config/featureFlags';
 
@@ -136,18 +137,19 @@ const LandingDemoWidget = ({
         debt_monthly_payment: clampInput(inputs.debt_monthly_payment || estimateDebtMonthlyPayment(inputs.debt_total)),
       };
       const response = await demoService.score(payload);
-      setResult(response.data);
+      const resultPayload = unwrapApiPayload(response);
+      setResult(resultPayload);
       setStatus('success');
       trackTestCompleted({ testType: 'financial_health', source, completion: 'success' });
       trackToolEvent('tool_used', { tool_slug: toolSlug, source, completed: true });
       trackToolEvent('tool_result_viewed', {
         tool_slug: toolSlug,
-        score: response.data.score.score_total,
-        level: response.data.score.level_name,
+        score: resultPayload.score.score_total,
+        level: resultPayload.score.level_name,
       });
       trackToolEvent('gap_viewed', {
         tool_slug: toolSlug,
-        potential_savings_rounded: Math.round(response.data.gap.potential_savings_per_month / 10) * 10,
+        potential_savings_rounded: Math.round(resultPayload.gap.potential_savings_per_month / 10) * 10,
       });
     } catch (err) {
       setStatus('error');
@@ -217,7 +219,8 @@ const LandingDemoWidget = ({
       potential_savings_monthly: result.gap.potential_savings_per_month,
       potential_score: result.gap.potential_score,
     });
-    setShareLink(response.data.share_url);
+    const sharePayload = unwrapApiPayload(response);
+    setShareLink(sharePayload?.share_url || '');
   };
 
   const onCopy = async () => {
@@ -301,7 +304,7 @@ const LandingDemoWidget = ({
           mission={mission}
           shareLink={shareLink}
           copied={copied}
-          shareEnabled={FEATURE_FLAGS.SHARE_ENABLED}
+          shareEnabled={FEATURE_FLAGS.SHARE_DEMO_ENABLED}
           getLocalizedLevelName={getLocalizedLevelName}
           emotionFromScore={emotionFromScore}
           onPrimaryAction={() => gate('save')}

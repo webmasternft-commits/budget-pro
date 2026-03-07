@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { useSubscription } from '../context/SubscriptionContext';
+import FEATURE_FLAGS from '../config/featureFlags';
 import './Sidebar.css';
 
 const Sidebar = ({ 
@@ -67,6 +68,7 @@ const Sidebar = ({
       label: 'Coach IA personnalisé',
       description: 'Plan d action sur 14 jours',
       isPro: true,
+      enabled: FEATURE_FLAGS.COACH_ENABLED,
     },
     {
       id: 'missions-weekly',
@@ -74,6 +76,7 @@ const Sidebar = ({
       label: 'Missions hebdomadaires',
       description: 'Micro-actions chaque semaine',
       isPro: true,
+      enabled: FEATURE_FLAGS.GAMIFICATION_ENABLED,
     },
     {
       id: 'badges-progression',
@@ -81,6 +84,7 @@ const Sidebar = ({
       label: 'Badges & progression',
       description: 'Suivre vos déblocages',
       isPro: true,
+      enabled: FEATURE_FLAGS.GAMIFICATION_ENABLED,
     },
     {
       id: 'streak-tracking',
@@ -88,6 +92,7 @@ const Sidebar = ({
       label: 'Streak & suivi',
       description: 'Régularité jour après jour',
       isPro: true,
+      enabled: FEATURE_FLAGS.GAMIFICATION_ENABLED,
     },
   ];
 
@@ -207,7 +212,7 @@ const Sidebar = ({
           {hasPaidPlan && (
             <div className="nav-section">
               {!isCollapsed && <span className="nav-section-title">Pro</span>}
-              {proItems.map(item => (
+              {proItems.filter((item) => item.enabled !== false).map(item => (
                 <button
                   key={item.id}
                   className={`nav-item pro ${activeSection === item.id ? 'active' : ''}`}

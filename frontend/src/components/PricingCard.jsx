@@ -45,10 +45,11 @@ const PricingCard = ({ plan, isAnnual }) => {
         plan.priceId,
         plan.planName
       );
+      const checkoutUrl = response?.data?.url;
 
-      if (response.success && response.data?.url) {
+      if (response.success && checkoutUrl) {
         // Redirect to Stripe Checkout
-        window.location.href = response.data.url;
+        window.location.href = checkoutUrl;
       } else {
         console.error('Invalid response:', response);
         setCheckoutError(

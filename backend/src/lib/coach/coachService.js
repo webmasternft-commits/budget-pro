@@ -2,6 +2,7 @@ import crypto from 'crypto';
 import prismaClient from '../prisma.js';
 import { createStreakService } from '../gamification/streakService.js';
 import { createBudgetMetricsService } from '../score/metricsService.js';
+import { isFeatureEnabled } from '../../middleware/featureFlags.js';
 import { buildCoachInput, hashCoachInput } from './sanitizer.js';
 import { callCoachLLM } from './llmClient.js';
 import { parseAndValidateCoachOutput } from './parser.js';
@@ -194,7 +195,7 @@ export const createCoachService = (prisma = prismaClient, deps = {}) => {
   };
 
   const generateReport = async (userId, options = {}) => {
-    const aiEnabled = String(process.env.AI_COACH_ENABLED || 'false').toLowerCase() === 'true';
+    const aiEnabled = isFeatureEnabled('AI_COACH_ENABLED');
     const payload = await buildUserData(userId, options.timezoneHeader);
     const input = buildCoachInput(payload.score, payload.gap, payload.metrics, payload.streak, payload.missions, {
       is_first_report: payload.isFirst,
@@ -280,7 +281,7 @@ export const createCoachService = (prisma = prismaClient, deps = {}) => {
   };
 
   const generateDemoReport = async (input, ip, timezoneHeader) => {
-    const aiEnabled = String(process.env.AI_COACH_ENABLED || 'false').toLowerCase() === 'true';
+    const aiEnabled = isFeatureEnabled('AI_COACH_ENABLED');
     const ipHash = hashIp(ip);
     const timezone = streakService.resolveTimezoneInput(input.timezone, timezoneHeader, 'Europe/Paris');
     const normalized = {

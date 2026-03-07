@@ -11,6 +11,16 @@ const api = axios.create({
   timeout: 15000, // 15 secondes timeout
 });
 
+export const getApiBody = (response) => response?.data ?? response ?? null;
+
+export const unwrapApiPayload = (response) => {
+  const body = getApiBody(response);
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return body;
+  }
+  return Object.prototype.hasOwnProperty.call(body, 'data') ? body.data : body;
+};
+
 // Add token to requests
 api.interceptors.request.use(
   (config) => {

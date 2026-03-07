@@ -1,3 +1,5 @@
+import FEATURE_FLAGS from '../../config/featureFlags';
+
 const DashboardIntro = ({
   activeSection,
   i18n,
@@ -25,6 +27,7 @@ const DashboardIntro = ({
       benefit: 'Debloque un plan concret pour prioriser vos actions.',
       openLabel: 'Ouvrir',
       lockedLabel: 'Voir la valeur du Coach IA',
+      enabled: FEATURE_FLAGS.COACH_ENABLED,
     },
     {
       id: 'missions-weekly',
@@ -34,6 +37,7 @@ const DashboardIntro = ({
       benefit: 'Debloque des actions rapides pour garder le cap chaque semaine.',
       openLabel: 'Suivre depenses - Epargner',
       lockedLabel: 'Voir la valeur des missions',
+      enabled: FEATURE_FLAGS.GAMIFICATION_ENABLED,
     },
     {
       id: 'badges-progression',
@@ -43,6 +47,7 @@ const DashboardIntro = ({
       benefit: 'Debloque une progression visuelle motivante.',
       openLabel: 'Voir ma progression',
       lockedLabel: 'Voir la valeur des badges',
+      enabled: FEATURE_FLAGS.GAMIFICATION_ENABLED,
     },
     {
       id: 'streak-tracking',
@@ -52,6 +57,7 @@ const DashboardIntro = ({
       benefit: 'Debloque un suivi d habitudes pour rester constant.',
       openLabel: 'Ouvrir le suivi',
       lockedLabel: 'Voir la valeur du suivi',
+      enabled: FEATURE_FLAGS.GAMIFICATION_ENABLED,
     },
   ];
 
@@ -178,7 +184,7 @@ const DashboardIntro = ({
           </div>
 
           <div className="feature-discovery-grid">
-            {featureCards.map((feature) => (
+            {featureCards.filter((feature) => feature.enabled !== false).map((feature) => (
               <button
                 key={feature.id}
                 type="button"

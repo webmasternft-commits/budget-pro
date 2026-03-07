@@ -5,6 +5,7 @@ import UpgradeNudge from '../UpgradeNudge';
 import { scoreLevelToTigerLevel } from '../../lib/mascot/registry';
 import { trackTestCompleted, trackTestStarted, trackToolEvent } from '../../lib/analytics';
 import demoService from '../../services/demoService';
+import { unwrapApiPayload } from '../../services/api';
 import { computeQuizResult, questions } from './quizLogic';
 import FEATURE_FLAGS from '../../config/featureFlags';
 import { useAuth } from '../../context/AuthContext';
@@ -83,7 +84,8 @@ const FinancialHealthQuiz = () => {
       potential_savings_monthly: 100,
       potential_score: Math.min(100, result.total_points + 10),
     });
-    setShareUrl(response.data.share_url);
+    const sharePayload = unwrapApiPayload(response);
+    setShareUrl(sharePayload?.share_url || '');
     triggerEarnedNudge(
       'share-tool-used',
       'Votre resultat est pret a etre partage, passez Pro pour debloquer un suivi avance de vos progres.'
@@ -148,11 +150,11 @@ const FinancialHealthQuiz = () => {
         >
           Créez un compte pour suivre votre progression
         </Link>
-        {FEATURE_FLAGS.SHARE_ENABLED && (
+        {FEATURE_FLAGS.SHARE_DEMO_ENABLED && (
           <button type="button" className="btn-secondary" onClick={generateShare}>Partager mon résultat</button>
         )}
       </div>
-      {FEATURE_FLAGS.SHARE_ENABLED && shareUrl && (
+      {FEATURE_FLAGS.SHARE_DEMO_ENABLED && shareUrl && (
         <div>
           <p>Lien: <a href={shareUrl}>{shareUrl}</a></p>
           <button

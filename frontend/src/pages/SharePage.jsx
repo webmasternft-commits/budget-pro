@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import SEOHead from '../components/SEOHead';
 import TigerMascot from '../components/TigerMascot';
 import { scoreLevelToTigerLevel } from '../lib/mascot/registry';
+import { unwrapApiPayload } from '../services/api';
 import shareService from '../services/shareService';
 
 const SharePage = () => {
@@ -16,7 +17,8 @@ const SharePage = () => {
     const load = async () => {
       try {
         const response = await shareService.resolve(token);
-        setPayload(response.data.payload);
+        const data = unwrapApiPayload(response);
+        setPayload(data?.payload || null);
       } catch (err) {
         setError(err.response?.data?.error || 'Lien invalide.');
       } finally {

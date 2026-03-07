@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { scoreService } from '../services/scoreService';
+import { unwrapApiPayload } from '../services/api';
 import TigerMascot from './TigerMascot';
 import { scoreLevelToTigerLevel } from '../lib/mascot/registry';
 import GamificationPanel from './GamificationPanel';
@@ -15,7 +16,7 @@ const ScoreGapModule = () => {
       setLoading(true);
       setError(null);
       const response = await scoreService.getCurrent();
-      setPayload(response.data);
+      setPayload(unwrapApiPayload(response));
     } catch (err) {
       setError(err.response?.data?.error || 'Impossible de charger le score.');
     } finally {

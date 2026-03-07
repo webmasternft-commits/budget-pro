@@ -1063,9 +1063,9 @@ const BlogArticle = () => {
         // D'abord essayer de charger depuis l'API
         const { default: blogService } = await import('../services/blogService');
         const response = await blogService.getPostBySlug(slug);
+        const post = response?.data?.post;
         
-        if (response.success && response.data?.post) {
-          const post = response.data.post;
+        if (response.success && post) {
           setArticle({
             ...post,
             date: formatArticleDate(post.publishedAt),
@@ -1080,8 +1080,9 @@ const BlogArticle = () => {
           // Charger les articles liés depuis l'API
           try {
             const relatedResponse = await blogService.getPostsByCategory(post.category, { limit: 3 });
-            if (relatedResponse.success && relatedResponse.data?.posts) {
-              const related = relatedResponse.data.posts
+            const relatedPosts = relatedResponse?.data?.posts || [];
+            if (relatedResponse.success && relatedPosts.length > 0) {
+              const related = relatedPosts
                 .filter(p => p.id !== post.id)
                 .slice(0, 3)
                 .map(p => ({

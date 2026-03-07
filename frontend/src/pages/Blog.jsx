@@ -49,9 +49,10 @@ const Blog = () => {
       };
 
       const response = await blogService.getAllPosts(params);
+      const postsPayload = response?.data?.posts || [];
       
-      if (response.success && response.data?.posts && response.data.posts.length > 0) {
-        const newPosts = response.data.posts;
+      if (response.success && postsPayload.length > 0) {
+        const newPosts = postsPayload;
         
         if (reset) {
           const featured = newPosts.find(p => p.featured) || newPosts[0];
@@ -61,7 +62,7 @@ const Blog = () => {
           setPosts(prev => [...prev, ...newPosts]);
         }
         
-        setHasMore(response.data.hasMore);
+        setHasMore(Boolean(response?.data?.hasMore));
         setOffset(currentOffset + newPosts.length);
       } else {
         // Fallback vers les articles statiques

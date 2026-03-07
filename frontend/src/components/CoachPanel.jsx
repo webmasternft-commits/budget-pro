@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import FEATURE_FLAGS from '../config/featureFlags';
 import { coachService } from '../services/coachService';
+import { unwrapApiPayload } from '../services/api';
 import TigerMascot from './TigerMascot';
 import { scoreLevelToTigerLevel } from '../lib/mascot/registry';
 
@@ -16,14 +17,14 @@ const CoachPanel = ({ levelName = 'Saver' }) => {
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
 
-  if (!FEATURE_FLAGS.SCORE_MODULE_ENABLED) return null;
+  if (!FEATURE_FLAGS.COACH_ENABLED) return null;
 
   const loadLatest = async () => {
     try {
       setLoading(true);
       setError(null);
       const response = await coachService.latest();
-      setData(response.data);
+      setData(unwrapApiPayload(response));
     } catch {
       setError('Aucun rapport disponible pour le moment.');
     } finally {
@@ -36,7 +37,7 @@ const CoachPanel = ({ levelName = 'Saver' }) => {
       setLoading(true);
       setError(null);
       const response = await coachService.generate();
-      setData(response.data);
+      setData(unwrapApiPayload(response));
     } catch {
       setError('Impossible de generer le rapport.');
     } finally {

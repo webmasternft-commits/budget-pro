@@ -6,6 +6,7 @@ import { useTheme } from '../context/ThemeContext';
 import { useSubscription } from '../context/SubscriptionContext';
 import { useToast } from '../components/Toast';
 import { budgetService } from '../services/budgetService';
+import { unwrapApiPayload } from '../services/api';
 import { UpgradeCard, LimitCounter } from '../components/SubscriptionStatus';
 import { FeatureGate, LockedFeatureOverlay } from '../components/FeatureGate';
 import { FEATURES } from '../config/subscriptionConfig';
@@ -154,7 +155,8 @@ const Dashboard = () => {
   const loadAllBudgets = useCallback(async () => {
     try {
       const response = await budgetService.getAllBudgets(activePortfolio);
-      setAllBudgets(response.data?.data?.budgets || response.data?.budgets || []);
+      const payload = unwrapApiPayload(response);
+      setAllBudgets(payload?.budgets || []);
     } catch (err) {
       console.error('Erreur chargement tous budgets:', err);
     }
@@ -216,8 +218,11 @@ const Dashboard = () => {
       setLoading(true);
       setError(null);
       const response = await budgetService.getBudget(MONTHS[currentMonth], currentYear, activePortfolio);
-      // response.data contient { success, data: { budget } }
-      const budgetData = response.data.data.budget.data;
+      const payload = unwrapApiPayload(response);
+      const budgetData = payload?.budget?.data;
+      if (!budgetData) {
+        throw new Error('Données de budget absentes');
+      }
       setData(budgetData);
       lastSavedDataRef.current = JSON.stringify(budgetData); // Marquer comme sauvegardé
     } catch (err) {
@@ -324,7 +329,8 @@ const Dashboard = () => {
     
     try {
       const response = await budgetService.getBudget(MONTHS[prevMonth], prevYear, activePortfolio);
-      const budgetResponse = response.data?.data?.budget?.data || response.data?.budget?.data;
+      const payload = unwrapApiPayload(response);
+      const budgetResponse = payload?.budget?.data;
       
       if (!budgetResponse) {
         toast.error(t('dashboard.loadingError') + ` - ${getMonthDisplay(prevMonth)} ${prevYear}`);
@@ -895,7 +901,8 @@ const Dashboard = () => {
   const handleExportJSON = async () => {
     try {
       const response = await budgetService.exportBudgets();
-      const dataStr = JSON.stringify(response.data.data.budgets, null, 2);
+      const payload = unwrapApiPayload(response);
+      const dataStr = JSON.stringify(payload?.budgets || [], null, 2);
       const dataBlob = new Blob([dataStr], { type: 'application/json' });
       const url = URL.createObjectURL(dataBlob);
       const link = document.createElement('a');
@@ -1787,7 +1794,7 @@ const Dashboard = () => {
         )}
 
         {/* Coach IA - page dédiée */}
-        {hasPaidPlan && activeSection === 'coach-ai' && (
+        {hasPaidPlan && FEATURE_FLAGS.COACH_ENABLED && activeSection === 'coach-ai' && (
           <div className="pro-focus-page">
             <div className="pro-focus-intro">
               <h3>Coach IA personnalisé</h3>
@@ -1799,7 +1806,7 @@ const Dashboard = () => {
         )}
 
         {/* Missions - page dédiée */}
-        {hasPaidPlan && activeSection === 'missions-weekly' && (
+        {hasPaidPlan && FEATURE_FLAGS.GAMIFICATION_ENABLED && activeSection === 'missions-weekly' && (
           <div className="pro-focus-page">
             <div className="pro-focus-intro">
               <h3>Missions hebdomadaires</h3>
@@ -1814,7 +1821,7 @@ const Dashboard = () => {
         )}
 
         {/* Badges - page dédiée */}
-        {hasPaidPlan && activeSection === 'badges-progression' && (
+        {hasPaidPlan && FEATURE_FLAGS.GAMIFICATION_ENABLED && activeSection === 'badges-progression' && (
           <div className="pro-focus-page">
             <div className="pro-focus-intro">
               <h3>Badges & progression</h3>
@@ -1832,7 +1839,7 @@ const Dashboard = () => {
         )}
 
         {/* Streak - page dédiée */}
-        {hasPaidPlan && activeSection === 'streak-tracking' && (
+        {hasPaidPlan && FEATURE_FLAGS.GAMIFICATION_ENABLED && activeSection === 'streak-tracking' && (
           <div className="pro-focus-page">
             <div className="pro-focus-intro">
               <h3>Streak & suivi</h3>
