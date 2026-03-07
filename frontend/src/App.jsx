@@ -1,9 +1,7 @@
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from './context/AuthContext';
-import CookieConsent from './components/CookieConsent';
-import InstallPWA from './components/InstallPWA';
-import ExitIntent from './components/ExitIntent';
+import FEATURE_FLAGS from './config/featureFlags';
 
 // Lazy loading des pages pour améliorer les performances
 const LandingPage = lazy(() => import('./pages/LandingPage'));
@@ -12,9 +10,12 @@ const Register = lazy(() => import('./pages/Register'));
 const ForgotPassword = lazy(() => import('./pages/ForgotPassword'));
 const ResetPassword = lazy(() => import('./pages/ResetPassword'));
 const VerifyEmail = lazy(() => import('./pages/VerifyEmail'));
+const Pricing = lazy(() => import('./pages/Pricing'));
+const CheckoutSuccess = lazy(() => import('./pages/CheckoutSuccess'));
 const Dashboard = lazy(() => import('./pages/Dashboard'));
 const Statistics = lazy(() => import('./pages/Statistics'));
 const Demo = lazy(() => import('./pages/Demo'));
+const SharePage = lazy(() => import('./pages/SharePage'));
 
 // Pages statiques
 const About = lazy(() => import('./pages/About'));
@@ -34,6 +35,14 @@ const BlogArticle = lazy(() => import('./pages/BlogArticle'));
 const Guides = lazy(() => import('./pages/Guides'));
 const Api = lazy(() => import('./pages/Api'));
 const Support = lazy(() => import('./pages/Support'));
+const OutilsHub = lazy(() => import('./pages/OutilsHub'));
+const OutilSimulateurBudget = lazy(() => import('./pages/OutilSimulateurBudget'));
+const OutilSimulateurEpargne = lazy(() => import('./pages/OutilSimulateurEpargne'));
+const OutilSimulateurResteAVivre = lazy(() => import('./pages/OutilSimulateurResteAVivre'));
+const OutilTestSanteFinanciere = lazy(() => import('./pages/OutilTestSanteFinanciere'));
+const CookieConsent = lazy(() => import('./components/CookieConsent'));
+const InstallPWA = lazy(() => import('./components/InstallPWA'));
+const ExitIntent = lazy(() => import('./components/ExitIntent'));
 
 // Page 404
 const NotFound = lazy(() => import('./pages/NotFound'));
@@ -109,6 +118,34 @@ function KeyboardShortcuts() {
   return null;
 }
 
+const DeferredUxWidgets = () => {
+  const [isReady, setIsReady] = useState(false);
+
+  useEffect(() => {
+    const idle = window.requestIdleCallback
+      ? window.requestIdleCallback(() => setIsReady(true), { timeout: 2500 })
+      : setTimeout(() => setIsReady(true), 1200);
+
+    return () => {
+      if (window.cancelIdleCallback && typeof idle === 'number') {
+        window.cancelIdleCallback(idle);
+      } else {
+        clearTimeout(idle);
+      }
+    };
+  }, []);
+
+  if (!isReady) return null;
+
+  return (
+    <>
+      <CookieConsent />
+      <InstallPWA />
+      <ExitIntent />
+    </>
+  );
+};
+
 function App() {
   return (
     <BrowserRouter>
@@ -131,6 +168,14 @@ function App() {
               </PublicRoute>
             } 
           />
+          <Route
+            path="/signup"
+            element={(
+              <PublicRoute>
+                <Register />
+              </PublicRoute>
+            )}
+          />
           <Route 
             path="/forgot-password" 
             element={
@@ -151,6 +196,14 @@ function App() {
             path="/verify-email" 
             element={<VerifyEmail />} 
           />
+          <Route
+            path="/pricing"
+            element={<Pricing />}
+          />
+          <Route
+            path="/checkout/success"
+            element={<CheckoutSuccess />}
+          />
           <Route 
             path="/dashboard" 
             element={
@@ -169,6 +222,7 @@ function App() {
           />
           <Route path="/" element={<LandingPage />} />
           <Route path="/demo" element={<Demo />} />
+          <Route path="/share/:token" element={FEATURE_FLAGS.SHARE_ENABLED ? <SharePage /> : <NotFound />} />
           
           {/* Pages statiques */}
           <Route path="/about" element={<About />} />
@@ -188,13 +242,18 @@ function App() {
           <Route path="/guides" element={<Guides />} />
           <Route path="/api" element={<Api />} />
           <Route path="/support" element={<Support />} />
+          <Route path="/outils" element={FEATURE_FLAGS.SEO_TOOLS_ENABLED ? <OutilsHub /> : <NotFound />} />
+          <Route path="/outils/simulateur-budget" element={FEATURE_FLAGS.SEO_TOOLS_ENABLED ? <OutilSimulateurBudget /> : <NotFound />} />
+          <Route path="/outils/simulateur-epargne" element={FEATURE_FLAGS.SEO_TOOLS_ENABLED ? <OutilSimulateurEpargne /> : <NotFound />} />
+          <Route path="/outils/simulateur-reste-a-vivre" element={FEATURE_FLAGS.SEO_TOOLS_ENABLED ? <OutilSimulateurResteAVivre /> : <NotFound />} />
+          <Route path="/outils/test-sante-financiere" element={FEATURE_FLAGS.SEO_TOOLS_ENABLED ? <OutilTestSanteFinanciere /> : <NotFound />} />
           
           {/* Page 404 */}
           <Route path="*" element={<NotFound />} />
         </Routes>
-        <CookieConsent />
-        <InstallPWA />
-        <ExitIntent />
+      </Suspense>
+      <Suspense fallback={null}>
+        <DeferredUxWidgets />
       </Suspense>
     </BrowserRouter>
   );

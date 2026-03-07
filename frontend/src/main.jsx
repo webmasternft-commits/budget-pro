@@ -9,6 +9,7 @@ import { SubscriptionProvider } from './context/SubscriptionContext.jsx'
 import { ToastProvider } from './components/Toast.jsx'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
 import './i18n'
+import './styles/tokens.css'
 import './index.css'
 
 // Handle Vite CSS preload errors (CDN/deployment race condition)

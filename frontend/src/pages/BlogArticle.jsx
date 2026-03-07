@@ -1160,7 +1160,7 @@ const BlogArticle = () => {
       "name": "BudgetPro",
       "logo": {
         "@type": "ImageObject",
-        "url": "https://budgetpro.fr/logo.png"
+        "url": "https://budgetpro.fr/mascots/tiger/logo/logobudgetpro.png"
       }
     },
     "datePublished": article.publishedAt || article.date,
@@ -1296,7 +1296,7 @@ const BlogArticle = () => {
         <div className="container">
           <div className="cta-box">
             <h3>Prêt à reprendre le contrôle de vos finances ?</h3>
-            <p>Rejoignez +50,000 utilisateurs qui gèrent leur budget avec BudgetPro.</p>
+            <p>Rejoignez des utilisateurs qui gerent leur budget avec BudgetPro.</p>
             <Link to="/register" className="btn-primary btn-large">
               <i className="fas fa-rocket"></i> Commencer gratuitement
             </Link>

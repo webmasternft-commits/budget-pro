@@ -41,21 +41,21 @@ export const TrialBanner = () => {
         </div>
         <div className="trial-banner-text">
           {daysRemaining === 0 ? (
-            <span><strong>Dernier jour d'essai !</strong> Votre accès sera bloqué demain.</span>
+            <span><strong>Dernier jour d'essai.</strong> Vous pouvez choisir un plan quand vous le souhaitez.</span>
           ) : daysRemaining === 1 ? (
-            <span><strong>Plus qu'1 jour d'essai !</strong> Passez au Pro pour continuer.</span>
+            <span><strong>1 jour d'essai restant.</strong> Comparez tranquillement les options Pro.</span>
           ) : (
             <span>
-              <strong>{daysRemaining} jours restants</strong> sur votre période d'essai gratuit.
+              <strong>{daysRemaining} jours restants</strong> sur votre période d'essai.
             </span>
           )}
         </div>
         <button 
           className="trial-banner-btn"
-          onClick={() => navigate('/#pricing')}
+          onClick={() => navigate('/pricing')}
         >
           <i className="fas fa-crown"></i>
-          Passer au Pro
+          Commencer l'essai Pro (7 jours)
         </button>
       </div>
     </div>
@@ -83,7 +83,7 @@ export const TrialExpiredModal = () => {
   }
 
   const handleUpgrade = () => {
-    navigate('/#pricing');
+    navigate('/pricing');
   };
 
   const handleRefresh = async () => {

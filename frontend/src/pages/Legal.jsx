@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import StaticHeader from '../components/StaticHeader';
+import SEOHead from '../components/SEOHead';
 import './StaticPages.css';
 import './LegalPages.css';
 
@@ -14,6 +15,11 @@ const Legal = () => {
 
   return (
     <div className="static-page legal-page">
+      <SEOHead
+        title="Mentions Légales - BudgetPro"
+        description="Retrouvez les informations légales obligatoires de BudgetPro : éditeur, hébergement, propriété intellectuelle et contacts."
+        path="/legal"
+      />
       <StaticHeader />
 
       {/* Hero */}

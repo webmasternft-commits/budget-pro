@@ -79,6 +79,7 @@ export const createCheckoutSession = async (req, res) => {
     }
 
     // Create Checkout Session
+    const checkoutPlan = plan || 'pro';
     const session = await stripe.checkout.sessions.create({
       customer: customerId,
       payment_method_types: ['card'],
@@ -89,17 +90,17 @@ export const createCheckoutSession = async (req, res) => {
         },
       ],
       mode: 'subscription',
-      success_url: `${process.env.CORS_ORIGIN}/dashboard?session_id={CHECKOUT_SESSION_ID}&success=true`,
-      cancel_url: `${process.env.CORS_ORIGIN}/?canceled=true`,
+      success_url: `${process.env.CORS_ORIGIN}/checkout/success?session_id={CHECKOUT_SESSION_ID}&plan=${checkoutPlan}`,
+      cancel_url: `${process.env.CORS_ORIGIN}/pricing?canceled=true&plan=${checkoutPlan}`,
       metadata: {
         userId: user.id,
-        plan: plan
+          plan: checkoutPlan
       },
       subscription_data: {
-        trial_period_days: (plan === 'pro' || plan === 'enterprise') ? 7 : 0,
+        trial_period_days: (checkoutPlan === 'pro' || checkoutPlan === 'enterprise') ? 7 : 0,
         metadata: {
           userId: user.id,
-          plan: plan
+          plan: checkoutPlan
         }
       }
     });

@@ -267,6 +267,36 @@
   box-shadow: var(--shadow-primary);
 }
 
+/* Back-office palette harmonization (logo colors) */
+.subscription-badge.plan-pro,
+.subscription-badge.plan-enterprise,
+.subscription-banner.free-promo {
+  background: var(--primary) !important;
+}
+
+.subscription-banner.free-promo .banner-cta {
+  color: var(--primary) !important;
+}
+
+.subscription-card.plan-enterprise {
+  border-color: var(--secondary) !important;
+}
+
+.subscription-card.plan-enterprise .plan-info h3 i,
+.subscription-card.plan-pro .plan-info h3 i {
+  color: var(--secondary) !important;
+}
+
+.subscription-card .btn-upgrade,
+.trial-cta-btn {
+  background: var(--primary) !important;
+}
+
+.subscription-card .btn-upgrade:hover,
+.trial-cta-btn:hover {
+  background: var(--primary-hover) !important;
+}
+
 .subscription-card .btn-manage {
   display: inline-flex;
   align-items: center;

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import StaticHeader from '../components/StaticHeader';
+import SEOHead from '../components/SEOHead';
 import './StaticPages.css';
 
 const Partners = () => {
@@ -103,6 +104,11 @@ const Partners = () => {
 
   return (
     <div className="static-page">
+      <SEOHead
+        title="Partenaires - BudgetPro | Programmes de partenariat"
+        description="Découvrez les programmes de partenariat BudgetPro : affiliation, intégration API, revendeur et offres entreprises."
+        path="/partners"
+      />
       <StaticHeader />
 
       {/* Hero Section */}

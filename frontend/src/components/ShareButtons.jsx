@@ -1,13 +1,15 @@
 import { useState } from 'react';
 import './ShareButtons.css';
+import { getTigerShareCardAsset } from '../lib/mascot/shareCardAsset';
 
 const SITE_URL = 'https://budgetpro.fr';
 
-const ShareButtons = ({ title, slug }) => {
+const ShareButtons = ({ title, slug, levelName = 'Saver' }) => {
   const [copied, setCopied] = useState(false);
   const articleUrl = `${SITE_URL}/blog/${slug}`;
   const encodedUrl = encodeURIComponent(articleUrl);
   const encodedTitle = encodeURIComponent(title);
+  const tigerAsset = getTigerShareCardAsset(levelName);
 
   const shareLinks = {
     twitter: `https://twitter.com/intent/tweet?text=${encodedTitle}&url=${encodedUrl}&via=budgetpro`,
@@ -54,7 +56,7 @@ const ShareButtons = ({ title, slug }) => {
   };
 
   return (
-    <div className="share-article">
+    <div className="share-article" data-share-card-tiger={tigerAsset.src}>
       <span>Partager cet article :</span>
       <div className="share-buttons">
         <button

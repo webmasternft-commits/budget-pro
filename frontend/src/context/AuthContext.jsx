@@ -106,6 +106,15 @@ export const AuthProvider = ({ children }) => {
     }
   }, []);
 
+  // Initialiser explicitement une session (ex: verify email)
+  const setAuthSession = useCallback((token, userData) => {
+    if (!token || !userData) return;
+    authService.setSession(token, userData);
+    setUser(userData);
+    setIsAuthenticated(true);
+    setAuthError(null);
+  }, []);
+
   // Mettre a jour le user (apres onboarding par exemple)
   const updateUser = useCallback((updatedUserData) => {
     if (updatedUserData) {
@@ -127,6 +136,7 @@ export const AuthProvider = ({ children }) => {
     authError,
     login,
     register,
+    setAuthSession,
     logout,
     updateUser,
     clearError

@@ -1,5 +1,5 @@
 import { Component } from 'react';
-import { captureError } from '../lib/sentry';
+import { captureError, isSentryEnabled } from '../lib/sentry';
 import './ErrorBoundary.css';
 
 class ErrorBoundary extends Component {
@@ -8,7 +8,8 @@ class ErrorBoundary extends Component {
     this.state = { 
       hasError: false, 
       error: null,
-      errorInfo: null 
+      errorInfo: null,
+      sentryEventId: null
     };
   }
 
@@ -16,27 +17,85 @@ class ErrorBoundary extends Component {
     return { hasError: true, error };
   }
 
+  componentDidMount() {
+    window.addEventListener('error', this.handleGlobalError);
+    window.addEventListener('unhandledrejection', this.handleUnhandledRejection);
+  }
+
+  componentWillUnmount() {
+    window.removeEventListener('error', this.handleGlobalError);
+    window.removeEventListener('unhandledrejection', this.handleUnhandledRejection);
+  }
+
+  shouldIgnoreError = (value) => {
+    const message = String(value || '').toLowerCase();
+    return (
+      message.includes('resizeobserver loop') ||
+      message.includes('non-error promise rejection') ||
+      message.includes('aborterror')
+    );
+  };
+
+  handleGlobalError = (event) => {
+    const error = event?.error || new Error(event?.message || 'Erreur javascript non gérée');
+    if (this.shouldIgnoreError(error?.message || error)) return;
+    const sentryEventId = this.reportError(error, { source: 'window.error' });
+    this.setState({ hasError: true, error, sentryEventId });
+  };
+
+  handleUnhandledRejection = (event) => {
+    const reason = event?.reason;
+    const error = reason instanceof Error
+      ? reason
+      : new Error(typeof reason === 'string' ? reason : 'Promesse rejetée non gérée');
+
+    if (this.shouldIgnoreError(error?.message || error)) return;
+    const sentryEventId = this.reportError(error, { source: 'window.unhandledrejection' });
+    this.setState({ hasError: true, error, sentryEventId });
+  };
+
+  reportError = (error, extraContext = {}) => {
+    return captureError(error, {
+      ...extraContext,
+      path: window.location.pathname,
+      href: window.location.href,
+      userAgent: navigator.userAgent,
+      boundary: 'ErrorBoundary',
+    });
+  };
+
   componentDidCatch(error, errorInfo) {
-    this.setState({ errorInfo });
-    
+    const sentryEventId = this.reportError(error, {
+      componentStack: errorInfo?.componentStack,
+    });
+    this.setState({ errorInfo, sentryEventId });
+
     // Log error to console in development
     if (import.meta.env.DEV) {
       console.error('ErrorBoundary caught an error:', error, errorInfo);
     }
-    
-    // Envoyer à Sentry
-    captureError(error, {
-      componentStack: errorInfo?.componentStack,
-      boundary: 'ErrorBoundary'
-    });
   }
 
   handleRetry = () => {
-    this.setState({ hasError: false, error: null, errorInfo: null });
+    this.setState({ hasError: false, error: null, errorInfo: null, sentryEventId: null });
+  };
+
+  handleReload = () => {
+    window.location.reload();
   };
 
   handleGoHome = () => {
     window.location.href = '/';
+  };
+
+  isChunkOrPreloadError = () => {
+    const message = String(this.state.error?.message || this.state.error || '').toLowerCase();
+    return (
+      message.includes('loading chunk') ||
+      message.includes('failed to fetch dynamically imported module') ||
+      message.includes('vite:preloaderror') ||
+      message.includes('dynamically imported module')
+    );
   };
 
   render() {
@@ -46,19 +105,35 @@ class ErrorBoundary extends Component {
         return this.props.fallback;
       }
 
+      const chunkError = this.isChunkOrPreloadError();
+      const title = chunkError
+        ? 'Une nouvelle version est disponible'
+        : 'Oups ! Une erreur est survenue';
+      const message = chunkError
+        ? 'Le site vient d’être mis à jour. Rechargez la page pour continuer.'
+        : 'Nous sommes désolés, quelque chose s\'est mal passé.';
+
       return (
         <div className="error-boundary">
           <div className="error-boundary__content">
             <div className="error-boundary__icon">
-              <i className="fas fa-exclamation-triangle"></i>
+              <i className={`fas ${chunkError ? 'fa-arrows-rotate' : 'fa-exclamation-triangle'}`}></i>
             </div>
             
-            <h1 className="error-boundary__title">Oups ! Une erreur est survenue</h1>
+            <h1 className="error-boundary__title">{title}</h1>
             
             <p className="error-boundary__message">
-              Nous sommes désolés, quelque chose s'est mal passé. 
-              Notre équipe a été notifiée et travaille à résoudre le problème.
+              {message}
+              {isSentryEnabled()
+                ? ' Notre équipe a été notifiée et travaille à résoudre le problème.'
+                : ' Veuillez recharger la page pour reprendre votre navigation.'}
             </p>
+
+            {isSentryEnabled() && this.state.sentryEventId && (
+              <p className="error-boundary__event-id">
+                Référence erreur : <code>{this.state.sentryEventId}</code>
+              </p>
+            )}
 
             {import.meta.env.DEV && this.state.error && (
               <details className="error-boundary__details">
@@ -71,13 +146,22 @@ class ErrorBoundary extends Component {
             )}
 
             <div className="error-boundary__actions">
-              <button 
+              <button
                 className="error-boundary__btn error-boundary__btn--primary"
-                onClick={this.handleRetry}
+                onClick={this.handleReload}
               >
-                <i className="fas fa-redo"></i>
-                Réessayer
+                <i className="fas fa-rotate-right"></i>
+                Recharger la page
               </button>
+              {!chunkError && (
+                <button 
+                  className="error-boundary__btn error-boundary__btn--primary"
+                  onClick={this.handleRetry}
+                >
+                  <i className="fas fa-redo"></i>
+                  Réessayer
+                </button>
+              )}
               <button 
                 className="error-boundary__btn error-boundary__btn--secondary"
                 onClick={this.handleGoHome}

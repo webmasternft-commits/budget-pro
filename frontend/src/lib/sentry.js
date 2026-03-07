@@ -1,10 +1,13 @@
 import * as Sentry from '@sentry/react';
 
+let sentryEnabled = false;
+
 // Initialiser Sentry uniquement en production
 export const initSentry = () => {
   const dsn = import.meta.env.VITE_SENTRY_DSN;
   
   if (!dsn || import.meta.env.DEV) {
+    sentryEnabled = false;
     return; // Ne pas initialiser en dev ou sans DSN
   }
 
@@ -48,26 +51,30 @@ export const initSentry = () => {
       'Non-Error promise rejection',
     ]
   });
+
+  sentryEnabled = true;
 };
 
 // Helper pour capturer des erreurs manuellement
 export const captureError = (error, context = {}) => {
-  if (import.meta.env.DEV) {
+  if (import.meta.env.DEV || !sentryEnabled) {
     console.error('[Sentry would capture]:', error, context);
-    return;
+    return null;
   }
   
+  let eventId = null;
   Sentry.withScope((scope) => {
     Object.entries(context).forEach(([key, value]) => {
       scope.setExtra(key, value);
     });
-    Sentry.captureException(error);
+    eventId = Sentry.captureException(error);
   });
+  return eventId;
 };
 
 // Identifier l'utilisateur (après login)
 export const setUser = (user) => {
-  if (import.meta.env.DEV) return;
+  if (import.meta.env.DEV || !sentryEnabled) return;
   
   if (user) {
     Sentry.setUser({
@@ -78,5 +85,7 @@ export const setUser = (user) => {
     Sentry.setUser(null);
   }
 };
+
+export const isSentryEnabled = () => sentryEnabled;
 
 export { Sentry };

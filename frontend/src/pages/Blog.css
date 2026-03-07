@@ -771,3 +771,123 @@
 [data-theme="dark"] .blog-page .newsletter-form input::placeholder {
   color: rgba(255, 255, 255, 0.6);
 }
+
+/* =========================================
+   TIGRE FINTECH REFRESH
+   ========================================= */
+
+.blog-page .blog-hero {
+  background:
+    radial-gradient(circle at 8% 12%, rgba(13, 148, 136, 0.2), transparent 32%),
+    radial-gradient(circle at 88% 15%, rgba(245, 158, 11, 0.2), transparent 28%),
+    linear-gradient(135deg, #0d9488 0%, #10b981 58%, #f59e0b 100%);
+}
+
+.blog-page .blog-hero-content {
+  position: relative;
+}
+
+.blog-page .blog-hero-content::after {
+  content: '';
+  position: absolute;
+  right: -22px;
+  top: -22px;
+  width: 110px;
+  height: 110px;
+  background: image-set(
+    url('/mascots/tiger/emotions/tiger-emotion-proud.webp') type('image/webp'),
+    url('/mascots/tiger/emotions/tiger-emotion-proud.png') type('image/png')
+  ) center/contain no-repeat;
+  filter: drop-shadow(0 10px 22px rgba(2, 6, 23, 0.24));
+  opacity: 0.98;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.blog-page .featured-article,
+.blog-page .article-card,
+.blog-page .category-chip {
+  border: 1px solid color-mix(in srgb, var(--border-color) 72%, #0d9488 28%);
+}
+
+.blog-page .featured-label,
+.blog-page .featured-cta,
+.blog-page .article-card-read-more {
+  background: linear-gradient(135deg, #0d9488 0%, #10b981 70%, #f59e0b 100%);
+}
+
+/* Visual fix: restore strong hero + newsletter contrast */
+.blog-page .blog-hero {
+  background:
+    radial-gradient(circle at 8% 12%, rgba(13, 148, 136, 0.2), transparent 32%),
+    radial-gradient(circle at 88% 15%, rgba(245, 158, 11, 0.2), transparent 28%),
+    linear-gradient(135deg, #0d9488 0%, #10b981 58%, #f59e0b 100%) !important;
+}
+
+.blog-page .blog-hero h1,
+.blog-page .blog-hero p,
+.blog-page .blog-hero .hero-badge {
+  color: #ffffff !important;
+}
+
+.blog-page .blog-hero .hero-badge {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.32);
+}
+
+.blog-page .newsletter-section {
+  background:
+    radial-gradient(circle at 10% 20%, rgba(13, 148, 136, 0.16), transparent 35%),
+    linear-gradient(135deg, #0d9488 0%, #10b981 58%, #f59e0b 100%) !important;
+}
+
+.blog-page .newsletter-card,
+.blog-page .newsletter-card h3,
+.blog-page .newsletter-card p {
+  color: #ffffff !important;
+}
+
+.blog-page .blog-search input {
+  border: 1px solid var(--border-color);
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+}
+
+.blog-page .newsletter-form input {
+  background: rgba(255, 255, 255, 0.96);
+  color: var(--text-primary);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+}
+
+.blog-page .newsletter-form input::placeholder {
+  color: var(--text-muted);
+}
+
+.blog-page .newsletter-form button {
+  background: #0f172a;
+}
+
+.blog-page .newsletter-form button:hover {
+  background: #111827;
+}
+
+@media (max-width: 768px) {
+  .blog-page .blog-hero-content::after {
+    width: 82px;
+    height: 82px;
+    right: -10px;
+    top: -16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .blog-page .blog-hero-content::after {
+    display: none;
+  }
+}
+
+.blog-page .featured-label,
+.blog-page .featured-cta,
+.blog-page .article-card-read-more,
+.blog-page .load-more-btn {
+  background: var(--primary) !important;
+}

@@ -8,11 +8,13 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       injectRegister: null, // Désactive l'injection auto pour éviter le blocage du rendu
-      includeAssets: ['favicon.svg', 'robots.txt', 'og-image.jpg'],
+      includeAssets: ['favicon.svg', 'robots.txt', 'og-image.jpg', 'mascots/tiger/logo/logobudgetpro.png', 'mascots/tiger/logo/logobudgetpromascote.png'],
       manifest: false, // On utilise le site.webmanifest existant
       workbox: {
         // Fichiers à pré-cacher
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
+        // Les images tigres/OG sont lourdes et restent servies en réseau (cache HTTP normal)
+        globIgnores: ['**/mascots/tiger/**', '**/og/outils-*.png', '**/og/landing.png', '**/landing/banners/**'],
         // Stratégies de cache runtime
         runtimeCaching: [
           {
@@ -126,6 +128,14 @@ export default defineConfig({
           // Séparer axios
           if (id.includes('node_modules/axios')) {
             return 'vendor-axios';
+          }
+          // Séparer i18n
+          if (id.includes('node_modules/i18next') || id.includes('node_modules/react-i18next')) {
+            return 'vendor-i18n';
+          }
+          // Séparer librairies utilitaires lourdes liées au rendu/export
+          if (id.includes('node_modules/html2canvas') || id.includes('node_modules/dompurify')) {
+            return 'vendor-dom-utils';
           }
         }
       }

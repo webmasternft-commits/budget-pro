@@ -196,6 +196,22 @@
   box-shadow: var(--shadow-primary);
 }
 
+/* Back-office palette harmonization (logo colors) */
+.upgrade-prompt-btn,
+.locked-feature-btn {
+  background: var(--primary) !important;
+}
+
+.upgrade-prompt-btn:hover,
+.locked-feature-btn:hover {
+  background: var(--primary-hover) !important;
+}
+
+.plan-badge.badge-pro {
+  background: var(--secondary) !important;
+  color: #fff !important;
+}
+
 /* ========================================
    FEATURE BUTTON LOCKED
    ======================================== */

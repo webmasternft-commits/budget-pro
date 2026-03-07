@@ -5,11 +5,12 @@ import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import api from '../services/api';
 import LanguageSelector from '../components/LanguageSelector';
+import SEOHead from '../components/SEOHead';
 import './Auth.css';
 
 const VerifyEmail = () => {
   const { t, i18n } = useTranslation();
-  const { login: authLogin } = useAuth();
+  const { setAuthSession } = useAuth();
   const { isDark, toggleTheme } = useTheme();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -51,7 +52,7 @@ const VerifyEmail = () => {
         
         // Si un token est retourné, connecter l'utilisateur automatiquement
         if (response.data.data?.token) {
-          authLogin(response.data.data.token, response.data.data.user);
+          setAuthSession(response.data.data.token, response.data.data.user);
           
           // Rediriger vers le dashboard après 2 secondes
           setTimeout(() => {
@@ -114,6 +115,14 @@ const VerifyEmail = () => {
 
   return (
     <div className={`auth-page ${isDark ? 'dark' : ''}`}>
+      <SEOHead
+        title={i18n.language === 'en' ? 'Email Verification - BudgetPro' : 'Vérification Email - BudgetPro'}
+        description={i18n.language === 'en'
+          ? 'Verify your email address to activate your BudgetPro account.'
+          : 'Vérifiez votre adresse email pour activer votre compte BudgetPro.'}
+        path="/verify-email"
+        noindex
+      />
       {/* Top Actions */}
       <div className="auth-top-actions">
         <LanguageSelector variant="minimal" />

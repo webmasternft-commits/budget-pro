@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import StaticHeader from '../components/StaticHeader';
+import SEOHead from '../components/SEOHead';
 import './StaticPages.css';
 import './LegalPages.css';
 
@@ -112,6 +113,11 @@ const Cookies = () => {
 
   return (
     <div className="static-page legal-page">
+      <SEOHead
+        title="Politique des Cookies - BudgetPro"
+        description="Consultez la politique des cookies de BudgetPro et gérez vos préférences de consentement en toute transparence."
+        path="/cookies"
+      />
       <StaticHeader />
 
       {/* Hero */}

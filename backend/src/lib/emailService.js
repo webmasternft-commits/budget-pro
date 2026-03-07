@@ -11,14 +11,30 @@ const escapeHtml = (str) => {
     .replace(/'/g, '&#039;');
 };
 
-// Configuration du transporteur SMTP Hostinger
+const parseBoolean = (value, fallback = false) => {
+  if (typeof value !== 'string') return fallback;
+  return value.toLowerCase() === 'true';
+};
+
+const SMTP_HOST = process.env.SMTP_HOST || 'smtp.hostinger.com';
+const SMTP_PORT = Number(process.env.SMTP_PORT || 587);
+const SMTP_SECURE = parseBoolean(process.env.SMTP_SECURE, SMTP_PORT === 465);
+const SMTP_REQUIRE_TLS = parseBoolean(process.env.SMTP_REQUIRE_TLS, SMTP_PORT === 587);
+const SMTP_USER = process.env.SMTP_USER || 'contact@budgetpro.fr';
+const SMTP_PASSWORD = process.env.SMTP_PASSWORD;
+const SMTP_FROM = process.env.SMTP_FROM || SMTP_USER || 'contact@budgetpro.fr';
+
+const formatFrom = (senderName) => `"${senderName}" <${SMTP_FROM}>`;
+
+// Configuration du transporteur SMTP
 const transporter = nodemailer.createTransport({
-  host: 'smtp.hostinger.com',
-  port: 465,
-  secure: true,
+  host: SMTP_HOST,
+  port: SMTP_PORT,
+  secure: SMTP_SECURE,
+  requireTLS: SMTP_REQUIRE_TLS,
   auth: {
-    user: process.env.SMTP_USER || 'contact@budgetpro.fr',
-    pass: process.env.SMTP_PASSWORD
+    user: SMTP_USER,
+    pass: SMTP_PASSWORD
   },
   connectionTimeout: 8000,
   greetingTimeout: 8000,
@@ -26,11 +42,11 @@ const transporter = nodemailer.createTransport({
 });
 
 // Vérifier la connexion SMTP au démarrage
-transporter.verify((error, success) => {
+transporter.verify((error) => {
   if (error) {
     console.log('SMTP connection error:', error.message);
   } else {
-    console.log('SMTP server ready to send emails');
+    console.log(`SMTP server ready (${SMTP_HOST}:${SMTP_PORT}, secure=${SMTP_SECURE})`);
   }
 });
 
@@ -134,7 +150,7 @@ export const sendVerificationEmail = async (user, verificationToken) => {
 
   try {
     await sendWithRetry({
-      from: '"BudgetPro" <contact@budgetpro.fr>',
+      from: formatFrom('BudgetPro'),
       to: user.email,
       subject: '📧 Confirmez votre inscription BudgetPro',
       html: baseTemplate(content)
@@ -200,7 +216,7 @@ export const sendWelcomeEmail = async (user) => {
 
   try {
     await sendWithRetry({
-      from: '"BudgetPro" <contact@budgetpro.fr>',
+      from: formatFrom('BudgetPro'),
       to: user.email,
       subject: '🎉 Bienvenue sur BudgetPro !',
       html: baseTemplate(content)
@@ -235,7 +251,7 @@ export const sendNewUserNotification = async (user) => {
 
   try {
     await sendWithRetry({
-      from: '"BudgetPro Notifications" <contact@budgetpro.fr>',
+      from: formatFrom('BudgetPro Notifications'),
       to: 'contact@budgetpro.fr',
       subject: `🆕 Nouvel inscrit : ${safeFirstName} ${safeLastName}`,
       html: baseTemplate(content)
@@ -272,7 +288,7 @@ export const sendPasswordResetEmail = async (user, resetToken) => {
 
   try {
     await sendWithRetry({
-      from: '"BudgetPro" <contact@budgetpro.fr>',
+      from: formatFrom('BudgetPro'),
       to: user.email,
       subject: '🔐 Réinitialisation de votre mot de passe BudgetPro',
       html: baseTemplate(content)
@@ -303,7 +319,7 @@ export const sendPasswordChangedEmail = async (user) => {
 
   try {
     await sendWithRetry({
-      from: '"BudgetPro" <contact@budgetpro.fr>',
+      from: formatFrom('BudgetPro'),
       to: user.email,
       subject: '🔒 Mot de passe modifié - BudgetPro',
       html: baseTemplate(content)
@@ -352,7 +368,7 @@ export const sendSubscriptionConfirmation = async (user, plan) => {
 
   try {
     await sendWithRetry({
-      from: '"BudgetPro" <contact@budgetpro.fr>',
+      from: formatFrom('BudgetPro'),
       to: user.email,
       subject: '🎉 Votre abonnement BudgetPro Pro est actif !',
       html: baseTemplate(content)
@@ -400,7 +416,7 @@ export const sendTrialReminder7Days = async (user) => {
 
   try {
     await sendWithRetry({
-      from: '"BudgetPro" <contact@budgetpro.fr>',
+      from: formatFrom('BudgetPro'),
       to: user.email,
       subject: '⏰ Plus que 7 jours d\'essai - Passez au Pro !',
       html: baseTemplate(content)
@@ -445,7 +461,7 @@ export const sendTrialReminder3Days = async (user) => {
 
   try {
     await sendWithRetry({
-      from: '"BudgetPro" <contact@budgetpro.fr>',
+      from: formatFrom('BudgetPro'),
       to: user.email,
       subject: '⚠️ 3 jours restants - Ne perdez pas vos données !',
       html: baseTemplate(content)
@@ -492,7 +508,7 @@ export const sendTrialReminderLastDay = async (user) => {
 
   try {
     await sendWithRetry({
-      from: '"BudgetPro" <contact@budgetpro.fr>',
+      from: formatFrom('BudgetPro'),
       to: user.email,
       subject: '🚨 DERNIER JOUR - Votre essai BudgetPro expire demain !',
       html: baseTemplate(content)
@@ -537,7 +553,7 @@ export const sendTrialExpiredEmail = async (user) => {
 
   try {
     await sendWithRetry({
-      from: '"BudgetPro" <contact@budgetpro.fr>',
+      from: formatFrom('BudgetPro'),
       to: user.email,
       subject: '😢 Votre essai BudgetPro a expiré - Réactivez votre compte',
       html: baseTemplate(content)
@@ -584,7 +600,7 @@ export const sendPaymentFailedEmail = async (user) => {
 
   try {
     await sendWithRetry({
-      from: '"BudgetPro" <contact@budgetpro.fr>',
+      from: formatFrom('BudgetPro'),
       to: user.email,
       subject: '⚠️ Échec de paiement - Action requise',
       html: baseTemplate(content)

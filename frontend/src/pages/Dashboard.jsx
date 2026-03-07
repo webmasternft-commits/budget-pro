@@ -6,18 +6,15 @@ import { useTheme } from '../context/ThemeContext';
 import { useSubscription } from '../context/SubscriptionContext';
 import { useToast } from '../components/Toast';
 import { budgetService } from '../services/budgetService';
-import { SubscriptionBadge, SubscriptionBanner, UpgradeCard, LimitCounter } from '../components/SubscriptionStatus';
+import { UpgradeCard, LimitCounter } from '../components/SubscriptionStatus';
 import { FeatureGate, LockedFeatureOverlay } from '../components/FeatureGate';
 import { FEATURES } from '../config/subscriptionConfig';
 import { 
   SavingsGoals, 
-  FinancialHealthScore, 
   SmartAlerts, 
-  Gamification, 
   SmartPredictions, 
   AIAdvice,
   QuickAddButton,
-  CSVImport,
   ExpenseCalendar,
   CustomCategories
 } from '../components/ProFeatures';
@@ -32,7 +29,7 @@ import {
   AccountantShare
 } from '../components/EnterpriseFeatures';
 import Sidebar from '../components/Sidebar';
-import { TrialBanner, TrialExpiredModal } from '../components/TrialBanner';
+import { TrialExpiredModal } from '../components/TrialBanner';
 import jsPDF from 'jspdf';
 import 'jspdf-autotable';
 import './Dashboard.css';
@@ -44,7 +41,19 @@ import '../components/TrialBanner.css';
 import BankImport from '../components/BankImport';
 import '../components/BankImport.css';
 import OnboardingWizard from '../components/OnboardingWizard';
-import { trackCheckoutCompleted, trackExport } from '../lib/analytics';
+import { trackActivationCheckpoint, trackExport, trackFeatureLockedClick, trackUpgradeModalOpen } from '../lib/analytics';
+import FEATURE_FLAGS from '../config/featureFlags';
+import ScoreGapModule from '../components/ScoreGapModule';
+import CoachPanel from '../components/CoachPanel';
+import GamificationPanel from '../components/GamificationPanel';
+import DashboardHeader from '../components/dashboard/DashboardHeader';
+import DashboardIntro from '../components/dashboard/DashboardIntro';
+import DashboardStats from '../components/dashboard/DashboardStats';
+import DashboardCharts from '../components/dashboard/DashboardCharts';
+import DashboardTransactions from '../components/dashboard/DashboardTransactions';
+import UpgradeFeatureModal from '../components/UpgradeFeatureModal';
+import UpgradeNudge from '../components/UpgradeNudge';
+import { canShowUpgradeNudge, markUpgradeNudgeShown } from '../lib/upgradeNudges';
 
 // Lazy load des graphiques pour améliorer les performances initiales
 const DonutChart = lazy(() => 
@@ -53,10 +62,6 @@ const DonutChart = lazy(() =>
 const BarChart = lazy(() => 
   import('../components/Charts').then(module => ({ default: module.BarChart }))
 );
-const ProgressRing = lazy(() => 
-  import('../components/Charts').then(module => ({ default: module.ProgressRing }))
-);
-
 // Composant de chargement pour les graphiques
 const ChartLoader = ({ t }) => (
   <div className="chart-loader">
@@ -81,20 +86,18 @@ const Dashboard = () => {
   const { t, i18n } = useTranslation();
   const { user, logout } = useAuth();
   const { isDark, toggleTheme } = useTheme();
-  const { currentPlan, hasFeature, canUpgrade, getLimits } = useSubscription();
+  const { currentPlan, hasFeature, canUpgrade, getLimits, isTrialing, trialInfo } = useSubscription();
   const toast = useToast();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
 
   useEffect(() => {
     if (searchParams.get('success') === 'true') {
-      toast.success(i18n.language === 'en' 
-        ? 'Subscription activated! Welcome to BudgetPro Pro!' 
-        : 'Abonnement activé ! Bienvenue sur BudgetPro Pro !');
-      trackCheckoutCompleted('pro');
-      searchParams.delete('success');
-      searchParams.delete('session_id');
-      setSearchParams(searchParams, { replace: true });
+      const sessionId = searchParams.get('session_id');
+      navigate(
+        `/checkout/success${sessionId ? `?session_id=${encodeURIComponent(sessionId)}&plan=pro` : '?plan=pro'}`,
+        { replace: true }
+      );
     } else if (searchParams.get('canceled') === 'true') {
       toast.error(i18n.language === 'en'
         ? 'Payment canceled. You can try again anytime.'
@@ -102,7 +105,7 @@ const Dashboard = () => {
       searchParams.delete('canceled');
       setSearchParams(searchParams, { replace: true });
     }
-  }, []);
+  }, [i18n.language, navigate, searchParams, setSearchParams, toast]);
 
   // Helper pour afficher les mois traduits
   const getMonthDisplay = useCallback((monthIndex) => {
@@ -121,16 +124,31 @@ const Dashboard = () => {
   const [allBudgets, setAllBudgets] = useState([]);
   const [activeSection, setActiveSection] = useState('budget');
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [upgradeModalFeature, setUpgradeModalFeature] = useState(null);
+  const [earnedNudge, setEarnedNudge] = useState(null);
+  const [showOnboardingWizard, setShowOnboardingWizard] = useState(false);
+  const [checklistSnoozedUntil, setChecklistSnoozedUntil] = useState(0);
+  const [activationTracked, setActivationTracked] = useState({
+    income: false,
+    expenses: false,
+    savings: false,
+    firstBudget: false
+  });
   const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
   const [activePortfolio, setActivePortfolio] = useState(() => {
     return localStorage.getItem('budgetpro_active_portfolio') || 'personal';
   });
   const exportMenuRef = useRef(null);
   const isInitialMount = useRef(true);
+  const onboardingChecklistStorageKey = useMemo(() => {
+    const userKey = user?.id || user?.email || 'anonymous';
+    return `budgetpro_onboarding_checklist_snooze_${userKey}`;
+  }, [user?.id, user?.email]);
   
   // Vérifier si l'utilisateur a Pro ou Enterprise
   const hasPaidPlan = currentPlan === 'pro' || currentPlan === 'enterprise';
   const hasEnterprise = currentPlan === 'enterprise';
+  const showUpgradeEntryPoint = currentPlan === 'free' || isTrialing;
   
   // Charger tous les budgets pour les statistiques et fonctionnalités Pro/Enterprise
   const loadAllBudgets = useCallback(async () => {
@@ -258,9 +276,13 @@ const Dashboard = () => {
     try {
       setSaving(true);
       setSaveStatus('saving');
-      await budgetService.saveBudget(MONTHS[currentMonth], currentYear, budgetData, activePortfolio);
+      const response = await budgetService.saveBudget(MONTHS[currentMonth], currentYear, budgetData, activePortfolio);
       setSaveStatus('saved');
       errorCountRef.current = 0; // Reset le compteur d'erreurs
+      const milestone = response?.data?.data?.streak?.milestone_reached;
+      if (milestone) {
+        toast.success(`🔥 ${milestone} jours d'affilee !`);
+      }
       
       // Réinitialiser le status après 3 secondes
       if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
@@ -579,6 +601,10 @@ const Dashboard = () => {
     
     setShowExportMenu(false);
     trackExport('csv');
+    triggerEarnedNudge(
+      'report-exported',
+      'Votre export est pret, passez Pro pour debloquer des rapports avances et des recommandations actionnables.'
+    );
     toast.success('Budget exporté en CSV avec succès');
   };
 
@@ -858,6 +884,10 @@ const Dashboard = () => {
     
     setShowExportMenu(false);
     trackExport('pdf');
+    triggerEarnedNudge(
+      'report-exported',
+      'Votre export est pret, passez Pro pour debloquer des rapports avances et des recommandations actionnables.'
+    );
     toast.success('Budget exporté en PDF avec succès');
   };
 
@@ -874,6 +904,10 @@ const Dashboard = () => {
       link.click();
       URL.revokeObjectURL(url);
       setShowExportMenu(false);
+      triggerEarnedNudge(
+        'report-exported',
+        'Votre export est pret, passez Pro pour debloquer des rapports avances et des recommandations actionnables.'
+      );
       toast.success('Export téléchargé avec succès');
     } catch (err) {
       console.error('Erreur export:', err);
@@ -986,6 +1020,71 @@ const Dashboard = () => {
     ].filter(d => d.value > 0);
   }, [annualStats]);
 
+  const hasIncomeConfigured = (data?.revenus || []).some(r => (parseFloat(r.prevu) || 0) > 0 || (parseFloat(r.reel) || 0) > 0);
+  const hasExpensesConfigured = (data?.depensesFixes || []).some(d => (parseFloat(d.prevu) || 0) > 0 || (parseFloat(d.reel) || 0) > 0)
+    || (data?.depensesVariables || []).some(d => (parseFloat(d.prevu) || 0) > 0 || (parseFloat(d.reel) || 0) > 0);
+  const hasSavingsConfigured = (data?.epargne || []).some(e => (parseFloat(e.prevu) || 0) > 0 || (parseFloat(e.reel) || 0) > 0);
+  const hasConfiguredBudget = hasIncomeConfigured || hasExpensesConfigured || hasSavingsConfigured;
+  const activationProgress = [Boolean(user?.onboardingCompleted), hasIncomeConfigured, hasExpensesConfigured, hasSavingsConfigured]
+    .filter(Boolean).length;
+  const onboardingChecklistProgress = [
+    Boolean(user?.onboardingCompleted),
+    hasIncomeConfigured,
+    (hasExpensesConfigured || hasSavingsConfigured),
+  ].filter(Boolean).length;
+  const onboardingChecklistCompleted = onboardingChecklistProgress >= 3;
+  const onboardingChecklistSnoozed = checklistSnoozedUntil > Date.now();
+  const showOnboardingChecklist = activeSection === 'budget'
+    && !onboardingChecklistCompleted
+    && !onboardingChecklistSnoozed;
+
+  useEffect(() => {
+    const raw = localStorage.getItem(onboardingChecklistStorageKey);
+    if (!raw) {
+      setChecklistSnoozedUntil(0);
+      return;
+    }
+
+    const parsed = Number(raw);
+    setChecklistSnoozedUntil(Number.isFinite(parsed) ? parsed : 0);
+  }, [onboardingChecklistStorageKey]);
+
+  useEffect(() => {
+    localStorage.setItem(onboardingChecklistStorageKey, String(checklistSnoozedUntil));
+  }, [onboardingChecklistStorageKey, checklistSnoozedUntil]);
+
+  useEffect(() => {
+    if (onboardingChecklistCompleted && checklistSnoozedUntil !== 0) {
+      setChecklistSnoozedUntil(0);
+    }
+  }, [onboardingChecklistCompleted, checklistSnoozedUntil]);
+
+  const handleSnoozeOnboardingChecklist = useCallback(() => {
+    const next = Date.now() + (24 * 60 * 60 * 1000);
+    setChecklistSnoozedUntil(next);
+    toast.success(i18n.language === 'en' ? 'Checklist hidden for 24 hours' : 'Checklist masquee pour 24h');
+  }, [toast, i18n.language]);
+
+  useEffect(() => {
+    if (!data) return;
+    if (hasIncomeConfigured && !activationTracked.income) {
+      trackActivationCheckpoint('income_configured');
+      setActivationTracked(prev => ({ ...prev, income: true }));
+    }
+    if (hasExpensesConfigured && !activationTracked.expenses) {
+      trackActivationCheckpoint('expenses_configured');
+      setActivationTracked(prev => ({ ...prev, expenses: true }));
+    }
+    if (hasSavingsConfigured && !activationTracked.savings) {
+      trackActivationCheckpoint('savings_configured');
+      setActivationTracked(prev => ({ ...prev, savings: true }));
+    }
+    if (activationProgress === 4 && !activationTracked.firstBudget) {
+      trackActivationCheckpoint('activation_complete');
+      setActivationTracked(prev => ({ ...prev, firstBudget: true }));
+    }
+  }, [data, hasIncomeConfigured, hasExpensesConfigured, hasSavingsConfigured, activationProgress, activationTracked]);
+
   // Données pour le bar chart mensuel des statistiques
   const statsBarData = useMemo(() => {
     return annualStats.monthlyData.map(m => ({
@@ -1040,6 +1139,53 @@ const Dashboard = () => {
     setShowExportMenu(!showExportMenu);
   };
 
+  const triggerEarnedNudge = useCallback((trigger, message) => {
+    if (!showUpgradeEntryPoint || !canUpgrade) return false;
+    if (!canShowUpgradeNudge(trigger)) return false;
+
+    markUpgradeNudgeShown(trigger);
+    setEarnedNudge({
+      trigger,
+      message,
+      ctaTo: `/pricing?source=earned_nudge&trigger=${encodeURIComponent(trigger)}`,
+    });
+    return true;
+  }, [showUpgradeEntryPoint, canUpgrade]);
+
+  const openUpgradeModal = useCallback((featureKey, metadata = {}) => {
+    const feature = featureKey || 'pro-experience';
+    trackUpgradeModalOpen({
+      feature,
+      source: metadata.source || 'dashboard',
+    });
+
+    if (metadata.fromLockedClick) {
+      trackFeatureLockedClick({
+        feature,
+        source: metadata.source || 'dashboard',
+        location: metadata.location || 'dashboard_feature_card',
+      });
+    }
+
+    if (featureKey === 'coach-ai') {
+      const shown = triggerEarnedNudge(
+        'coach-tried',
+        'Vous avez teste le parcours Coach IA, passez Pro pour recevoir un plan d action personnalise chaque semaine.'
+      );
+      if (shown) return;
+    }
+    setUpgradeModalFeature(feature);
+  }, [triggerEarnedNudge]);
+
+  const closeUpgradeModal = useCallback(() => {
+    setUpgradeModalFeature(null);
+  }, []);
+
+  const handleUpgradeFromModal = useCallback(() => {
+    const feature = upgradeModalFeature || 'pro-experience';
+    navigate(`/pricing?source=dashboard_feature_gate&feature=${encodeURIComponent(feature)}`);
+  }, [navigate, upgradeModalFeature]);
+
   return (
     <div className="dashboard-layout">
       {/* Sidebar Desktop */}
@@ -1049,360 +1195,120 @@ const Dashboard = () => {
         onExport={handleOpenExport}
         isMobileMenuOpen={isMobileMenuOpen}
         setIsMobileMenuOpen={setIsMobileMenuOpen}
+        showUpgradeEntryPoint={showUpgradeEntryPoint}
       />
 
       {/* Main Content */}
       <div className="dashboard-main">
-        {/* Mobile Header */}
-        <header className="mobile-header">
-          <button 
-            className="btn-menu-toggle"
-            onClick={() => setIsMobileMenuOpen(true)}
-            aria-label={i18n.language === 'en' ? 'Open menu' : 'Ouvrir le menu'}
-            aria-expanded={isMobileMenuOpen}
-          >
-            <i className="fas fa-bars"></i>
-          </button>
-          <div className="mobile-header-title">
-            <i className="fas fa-chart-line"></i>
-            <span>BudgetPro</span>
-          </div>
-          <div className="mobile-header-actions">
-            {hasEnterprise && (
-              <select 
-                value={activePortfolio} 
-                onChange={(e) => handlePortfolioChange(e.target.value)}
-                className="mobile-portfolio-select"
-              >
-                <option value="personal">💼 Perso</option>
-                <option value="professional">🏢 Pro</option>
-                <option value="investment">📈 Invest</option>
-                <option value="savings">🏦 Épargne</option>
-              </select>
-            )}
-            <SubscriptionBadge />
-          </div>
-        </header>
-
-        {/* Subscription Banner */}
-        <SubscriptionBanner />
-
-        {/* Trial Banner - Affiche les jours restants d'essai */}
-        <TrialBanner />
-
-        {/* Top Bar Desktop */}
-        <div className="dashboard-topbar">
-          <div className="topbar-left">
-            <h1 className="page-title">
-              {activeSection === 'budget' && t('dashboard.myBudget')}
-              {activeSection === 'charts' && t('dashboard.showCharts')}
-              {activeSection === 'statistics' && (i18n.language === 'en' ? 'Annual Statistics' : 'Statistiques Annuelles')}
-              {activeSection === 'pro-features' && t('dashboard.pro.title')}
-              {activeSection === 'enterprise-features' && t('dashboard.enterprise.title')}
-            </h1>
-            <p className="page-subtitle">{getMonthDisplay(currentMonth)} {currentYear}</p>
-          </div>
-          
-          {/* Sélecteur de portefeuille pour Enterprise - toujours visible dans la topbar */}
-          {hasEnterprise && (
-            <div className="portfolio-quick-selector">
-              <i className="fas fa-briefcase"></i>
-              <select 
-                value={activePortfolio} 
-                onChange={(e) => handlePortfolioChange(e.target.value)}
-                className="portfolio-select"
-              >
-                <option value="personal">💼 Personnel</option>
-                <option value="professional">🏢 Professionnel</option>
-                <option value="investment">📈 Investissement</option>
-                <option value="savings">🏦 Épargne</option>
-              </select>
-            </div>
-          )}
-          <div className="topbar-right">
-            {canUpgrade && (
-              <button 
-                className="btn-upgrade-header"
-                onClick={() => navigate('/#pricing')}
-                title="Passer au plan supérieur"
-              >
-                <i className="fas fa-rocket"></i>
-                <span>Upgrade</span>
-              </button>
-            )}
-            <div className="export-menu-container" ref={exportMenuRef}>
-              <button 
-                className="btn-icon" 
-                onClick={() => setShowExportMenu(!showExportMenu)} 
-                aria-label={i18n.language === 'en' ? 'Export budget' : 'Exporter le budget'}
-                aria-expanded={showExportMenu}
-                aria-haspopup="true"
-              >
-                <i className="fas fa-download"></i>
-              </button>
-              {showExportMenu && (
-                <div className="export-menu">
-                  <div className="export-menu-header">
-                    <i className="fas fa-file-export"></i>
-                    {i18n.language === 'en' ? 'Export budget' : 'Exporter le budget'}
-                  </div>
-                  <button className="export-menu-item" onClick={handleExportPDF}>
-                    <i className="fas fa-file-pdf"></i>
-                    <div className="export-menu-item-info">
-                      <span className="export-menu-item-title">PDF</span>
-                      <span className="export-menu-item-desc">{i18n.language === 'en' ? 'Formatted document' : 'Document formaté'}</span>
-                    </div>
-                  </button>
-                  <button className="export-menu-item" onClick={handleExportCSV}>
-                    <i className="fas fa-file-csv"></i>
-                    <div className="export-menu-item-info">
-                      <span className="export-menu-item-title">CSV</span>
-                      <span className="export-menu-item-desc">{i18n.language === 'en' ? 'Excel compatible' : 'Compatible Excel'}</span>
-                    </div>
-                  </button>
-                  <button className="export-menu-item" onClick={handleExportJSON}>
-                    <i className="fas fa-file-code"></i>
-                    <div className="export-menu-item-info">
-                      <span className="export-menu-item-title">JSON</span>
-                      <span className="export-menu-item-desc">{i18n.language === 'en' ? 'All budgets' : 'Tous les budgets'}</span>
-                    </div>
-                  </button>
-                </div>
-              )}
-            </div>
-            {hasPaidPlan && (
-              <CSVImport onImport={handleCSVImport} />
-            )}
-          </div>
-        </div>
-
-        {/* Save Status Indicator */}
-        <div className={`save-indicator ${saveStatus}`}>
-          {saveStatus === 'saving' && (
-            <>
-              <i className="fas fa-sync fa-spin"></i>
-              <span>{i18n.language === 'en' ? 'Saving...' : 'Sauvegarde en cours...'}</span>
-            </>
-          )}
-          {saveStatus === 'saved' && (
-            <>
-              <i className="fas fa-check-circle"></i>
-              <span>{i18n.language === 'en' ? 'Changes saved' : 'Modifications sauvegardées'}</span>
-            </>
-          )}
-          {saveStatus === 'error' && (
-            <>
-              <i className="fas fa-exclamation-circle"></i>
-              <span>{i18n.language === 'en' ? 'Save error - Retry' : 'Erreur de sauvegarde - Réessayez'}</span>
-            </>
-          )}
-          {saveStatus === 'paused' && (
-            <>
-              <i className="fas fa-pause-circle"></i>
-              <span>{i18n.language === 'en' ? 'Auto-save paused - Save manually' : 'Sauvegarde auto en pause - Sauvegardez manuellement'}</span>
-            </>
-          )}
-        </div>
+        <DashboardHeader
+          activeSection={activeSection}
+          t={t}
+          i18n={i18n}
+          currentMonth={currentMonth}
+          currentYear={currentYear}
+          getMonthDisplay={getMonthDisplay}
+          hasEnterprise={hasEnterprise}
+          activePortfolio={activePortfolio}
+          handlePortfolioChange={handlePortfolioChange}
+          canUpgrade={canUpgrade}
+          showUpgradeEntryPoint={showUpgradeEntryPoint}
+          navigate={navigate}
+          exportMenuRef={exportMenuRef}
+          showExportMenu={showExportMenu}
+          setShowExportMenu={setShowExportMenu}
+          handleExportPDF={handleExportPDF}
+          handleExportCSV={handleExportCSV}
+          handleExportJSON={handleExportJSON}
+          hasPaidPlan={hasPaidPlan}
+          handleCSVImport={handleCSVImport}
+          saveStatus={saveStatus}
+          isMobileMenuOpen={isMobileMenuOpen}
+          setIsMobileMenuOpen={setIsMobileMenuOpen}
+        />
 
         {/* Content Container */}
         <div className="dashboard-content">
-
-      {/* Phrase rassurante sous les stats */}
-      {(activeSection === 'budget' || activeSection === 'charts') && (
-      <p className="dashboard-reassurance">
-        <i className="fas fa-shield-alt"></i>
-        {i18n.language === 'en' 
-          ? 'Your data is encrypted and saved automatically. Hosted in France.' 
-          : 'Vos données sont chiffrées et sauvegardées automatiquement. Hébergement France.'}
-      </p>
+      {earnedNudge && (
+        <UpgradeNudge
+          message={earnedNudge.message}
+          ctaLabel="Commencer l'essai Pro (7 jours)"
+          to={earnedNudge.ctaTo}
+          onClose={() => setEarnedNudge(null)}
+        />
       )}
 
-      {/* Stats Cards - Toujours visibles sauf en mode pro-features ou enterprise-features uniquement */}
-      {(activeSection === 'budget' || activeSection === 'charts') && (
-      <div className="stats-grid">
-        <div className="stat-card revenus">
-          <div className="stat-header">
-            <div className="stat-label">{i18n.language === 'en' ? 'Total Income' : 'Revenus Total'}</div>
-            <div className="stat-icon">
-              <i className="fas fa-wallet"></i>
-            </div>
-          </div>
-          <div className="stat-value">{totals.totalRevenus.toFixed(2)} {t('common.currency')}</div>
-          <div className="stat-trend trend-up">
-            <i className="fas fa-arrow-up"></i>
-            <span>{i18n.language === 'en' ? 'Actual' : 'Réel'}</span>
-          </div>
-        </div>
+      <DashboardIntro
+        activeSection={activeSection}
+        i18n={i18n}
+        user={user}
+        isTrialing={isTrialing}
+        trialDaysLeft={trialInfo?.daysRemaining ?? null}
+        hasIncomeConfigured={hasIncomeConfigured}
+        hasExpensesConfigured={hasExpensesConfigured}
+        hasSavingsConfigured={hasSavingsConfigured}
+        setShowOnboardingWizard={setShowOnboardingWizard}
+        showOnboardingChecklist={showOnboardingChecklist}
+        onboardingChecklistProgress={onboardingChecklistProgress}
+        handleSnoozeOnboardingChecklist={handleSnoozeOnboardingChecklist}
+        hasPaidPlan={hasPaidPlan}
+        canUpgrade={canUpgrade}
+        onRequestUpgrade={openUpgradeModal}
+        handleSectionChange={handleSectionChange}
+      />
 
-        <div className="stat-card depenses">
-          <div className="stat-header">
-            <div className="stat-label">{i18n.language === 'en' ? 'Total Expenses' : 'Dépenses Total'}</div>
-            <div className="stat-icon">
-              <i className="fas fa-credit-card"></i>
-            </div>
-          </div>
-          <div className="stat-value">{totals.totalDepenses.toFixed(2)} {t('common.currency')}</div>
-          <div className="stat-trend trend-down">
-            <i className="fas fa-arrow-down"></i>
-            <span>{i18n.language === 'en' ? 'Actual' : 'Réel'}</span>
-          </div>
-        </div>
+      <DashboardStats
+        activeSection={activeSection}
+        i18n={i18n}
+        totals={totals}
+        t={t}
+      />
 
-        <div className="stat-card epargne">
-          <div className="stat-header">
-            <div className="stat-label">{i18n.language === 'en' ? 'Total Savings' : 'Épargne Total'}</div>
-            <div className="stat-icon">
-              <i className="fas fa-piggy-bank"></i>
-            </div>
-          </div>
-          <div className="stat-value">{totals.totalEpargne.toFixed(2)} {t('common.currency')}</div>
-          <div className="stat-trend trend-up">
-            <i className="fas fa-arrow-up"></i>
-            <span>{i18n.language === 'en' ? 'Savings' : 'Économies'}</span>
-          </div>
-        </div>
-
-        <div className={`stat-card reste ${totals.reste >= 0 ? 'positive' : 'negative'}`}>
-          <div className="stat-header">
-            <div className="stat-label">{i18n.language === 'en' ? 'Remaining' : 'Reste à Dépenser'}</div>
-            <div className="stat-icon">
-              <i className="fas fa-coins"></i>
-            </div>
-          </div>
-          <div className="stat-value">{totals.reste.toFixed(2)} {t('common.currency')}</div>
-          <div className={`stat-trend ${totals.reste >= 0 ? 'trend-up' : 'trend-down'}`}>
-            <i className={`fas fa-${totals.reste >= 0 ? 'arrow-up' : 'arrow-down'}`}></i>
-            <span>{totals.reste >= 0 ? (i18n.language === 'en' ? 'Surplus' : 'Excédent') : (i18n.language === 'en' ? 'Deficit' : 'Déficit')}</span>
-          </div>
-        </div>
-      </div>
-      )}
-
-      {/* Charts Section - visible en mode budget ou charts */}
-      {(activeSection === 'budget' || activeSection === 'charts') && showCharts && (
-        <div className="charts-section">
-          <div className="charts-grid">
-            {/* Graphiques de base - disponibles pour tous */}
-            <div className="chart-card">
-              <h3>{i18n.language === 'en' ? 'Expense Breakdown' : 'Répartition des Dépenses'}</h3>
-              {chartData.donut.length > 0 ? (
-                <Suspense fallback={<ChartLoader />}>
-                  <DonutChart data={chartData.donut} size={220} />
-                </Suspense>
-              ) : (
-                <p className="no-data">{i18n.language === 'en' ? 'No expenses recorded' : 'Aucune dépense enregistrée'}</p>
-              )}
-            </div>
-            <div className="chart-card">
-              <h3>{i18n.language === 'en' ? 'Planned vs Actual' : 'Prévu vs Réel'}</h3>
-              <Suspense fallback={<ChartLoader />}>
-                <BarChart data={chartData.bar} height={180} />
-              </Suspense>
-            </div>
-            
-            {/* Graphiques avancés - nécessitent plan payant */}
-            <FeatureGate 
-              feature={FEATURES.CHARTS_ADVANCED}
-              fallback={
-                <LockedFeatureOverlay feature={FEATURES.CHARTS_ADVANCED}>
-                  <div className="chart-card budget-gauge">
-                    <h3>Utilisation du Budget</h3>
-                    <div className="gauge-container">
-                      <Suspense fallback={<ChartLoader />}>
-                        <ProgressRing percentage={budgetPercent} size={120} strokeWidth={12} />
-                      </Suspense>
-                      <p className="gauge-label">Analysez vos dépenses</p>
-                    </div>
-                  </div>
-                </LockedFeatureOverlay>
-              }
-            >
-              <div className="chart-card budget-gauge">
-                <h3>Utilisation du Budget</h3>
-                <div className="gauge-container">
-                  <Suspense fallback={<ChartLoader />}>
-                    <ProgressRing percentage={budgetPercent} size={120} strokeWidth={12} />
-                  </Suspense>
-                  <p className="gauge-label">
-                    {budgetPercent > 90 ? '⚠️ Attention !' : 
-                     budgetPercent > 70 ? '👀 Vigilance' : 
-                     '✅ Bon budget'}
-                  </p>
-                </div>
-              </div>
-            </FeatureGate>
-          </div>
-        </div>
-      )}
+      <DashboardCharts
+        activeSection={activeSection}
+        showCharts={showCharts}
+        i18n={i18n}
+        chartData={chartData}
+        budgetPercent={budgetPercent}
+        ChartLoader={ChartLoader}
+      />
 
       {/* Budget Section - visible uniquement en mode budget */}
       {activeSection === 'budget' && (
-      <>
-      {/* Tabs */}
-      <div className="tabs-container">
-        <div className="tabs-scroll">
-          {MONTHS.map((month, index) => (
-            <button
-              key={month}
-              className={`tab ${currentMonth === index ? 'active' : ''}`}
-              onClick={() => setCurrentMonth(index)}
-            >
-              {getMonthDisplay(index)}
-            </button>
-          ))}
-        </div>
-        <div className="tabs-actions">
-          <button 
-            className="btn-copy-budget" 
-            onClick={copyPreviousMonth}
-            title={i18n.language === 'en' ? 'Copy previous month budget' : 'Copier le budget du mois précédent'}
-          >
-            <i className="fas fa-copy"></i>
-            <span className="btn-text">{i18n.language === 'en' ? 'Copy previous' : 'Copier mois précédent'}</span>
-          </button>
-          <button 
-            className="btn-reset-budget" 
-            onClick={() => {
-              const confirmMsg = i18n.language === 'en' 
-                ? `Are you sure you want to reset ${getMonthDisplay(currentMonth)} budget? All data will be deleted.`
-                : `Voulez-vous vraiment réinitialiser le budget de ${getMonthDisplay(currentMonth)} ? Toutes les données seront effacées.`;
-              if (window.confirm(confirmMsg)) {
-                resetCurrentMonth();
-              }
-            }}
-            title={i18n.language === 'en' ? 'Reset month to zero' : 'Réinitialiser le mois à zéro'}
-          >
-            <i className="fas fa-undo"></i>
-            <span className="btn-text">{t('common.reset')}</span>
-          </button>
-          <BankImport 
+      <DashboardTransactions
+        activeSection={activeSection}
+        MONTHS={MONTHS}
+        currentMonth={currentMonth}
+        setCurrentMonth={setCurrentMonth}
+        getMonthDisplay={getMonthDisplay}
+        copyPreviousMonth={copyPreviousMonth}
+        resetCurrentMonth={resetCurrentMonth}
+        i18n={i18n}
+        t={t}
+        budgetPercent={budgetPercent}
+        saveStatus={saveStatus}
+        bankImportNode={(
+          <BankImport
             onImport={handleBankImport}
             currentMonth={MONTHS[currentMonth]}
             currentYear={currentYear}
           />
-        </div>
-      </div>
-
-      {/* Content */}
-      <div className="content">
-        {/* Progress Bar */}
-        <div className="budget-progress">
-          <div className="progress-label">
-            <span>{i18n.language === 'en' ? 'Budget used' : 'Budget utilisé'}</span>
-            <span>{budgetPercent.toFixed(0)}%</span>
-          </div>
-          <div className="progress-bar-bg">
-            <div 
-              className="progress-bar-fill" 
-              style={{ 
-                width: `${budgetPercent}%`,
-                background: budgetPercent > 90 ? 'linear-gradient(90deg, #ef4444, #dc2626)' :
-                           budgetPercent > 70 ? 'linear-gradient(90deg, #f59e0b, #d97706)' :
-                           'linear-gradient(90deg, #10b981, #34d399)'
-              }}
-            ></div>
-          </div>
-        </div>
+        )}
+      >
+        {!hasConfiguredBudget && (
+          <section className="dashboard-empty-state" aria-label={i18n.language === 'en' ? 'Get started state' : 'État de démarrage'}>
+            <div className="dashboard-empty-icon" aria-hidden="true">🐯</div>
+            <h3>{i18n.language === 'en' ? 'Ready to build your first budget?' : 'Prêt à construire votre premier budget ?'}</h3>
+            <p>
+              {i18n.language === 'en'
+                ? 'Start with your income and expenses to unlock charts, missions and personalized recommendations.'
+                : 'Commencez par vos revenus et dépenses pour débloquer graphiques, missions et recommandations personnalisées.'}
+            </p>
+            <button type="button" className="btn-primary" onClick={() => setShowOnboardingWizard(true)}>
+              <i className="fas fa-rocket"></i>
+              {i18n.language === 'en' ? 'Launch setup assistant' : 'Lancer l assistant de configuration'}
+            </button>
+          </section>
+        )}
 
         {/* Récapitulatif */}
         <div className="section">
@@ -1749,8 +1655,7 @@ const Dashboard = () => {
             {i18n.language === 'en' ? 'Add savings' : 'Ajouter une épargne'}
           </button>
         </div>
-      </div>{/* End content div */}
-      </>
+      </DashboardTransactions>
       )}
       {/* Fin section Budget */}
 
@@ -1855,8 +1760,8 @@ const Dashboard = () => {
             
             {showProFeatures && (
               <div className="pro-features-grid">
-                {/* Score de santé financière */}
-                <FinancialHealthScore budgetData={data} allBudgets={allBudgets} />
+                {/* Module Score + Gap sous feature flag */}
+                {FEATURE_FLAGS.SCORE_MODULE_ENABLED && <ScoreGapModule />}
                 
                 {/* Alertes intelligentes */}
                 <SmartAlerts budgetData={data} allBudgets={allBudgets} />
@@ -1876,10 +1781,64 @@ const Dashboard = () => {
                 {/* Catégories personnalisées */}
                 <CustomCategories budgetData={data} />
                 
-                {/* Gamification */}
-                <Gamification budgetData={data} allBudgets={allBudgets} />
               </div>
             )}
+          </div>
+        )}
+
+        {/* Coach IA - page dédiée */}
+        {hasPaidPlan && activeSection === 'coach-ai' && (
+          <div className="pro-focus-page">
+            <div className="pro-focus-intro">
+              <h3>Coach IA personnalisé</h3>
+              <p>Recevez un plan d'action sur 14 jours adapté à votre profil.</p>
+              <small>Aperçu réservé aux membres</small>
+            </div>
+            <CoachPanel />
+          </div>
+        )}
+
+        {/* Missions - page dédiée */}
+        {hasPaidPlan && activeSection === 'missions-weekly' && (
+          <div className="pro-focus-page">
+            <div className="pro-focus-intro">
+              <h3>Missions hebdomadaires</h3>
+              <p>Des micro-actions chaque semaine pour améliorer votre score.</p>
+              <div className="pro-focus-tags">
+                <span>Suivre dépenses</span>
+                <span>Épargner 50€</span>
+              </div>
+            </div>
+            <GamificationPanel view="missions" />
+          </div>
+        )}
+
+        {/* Badges - page dédiée */}
+        {hasPaidPlan && activeSection === 'badges-progression' && (
+          <div className="pro-focus-page">
+            <div className="pro-focus-intro">
+              <h3>Badges & progression</h3>
+              <p>15 badges à débloquer. Devenez Maître Tigre 🐯</p>
+              <div className="pro-focus-emojis" aria-hidden="true">
+                <span>🏆</span>
+                <span>⭐</span>
+                <span>🔒</span>
+                <span>🔒</span>
+                <span>🔒</span>
+              </div>
+            </div>
+            <GamificationPanel view="badges" />
+          </div>
+        )}
+
+        {/* Streak - page dédiée */}
+        {hasPaidPlan && activeSection === 'streak-tracking' && (
+          <div className="pro-focus-page">
+            <div className="pro-focus-intro">
+              <h3>Streak & suivi</h3>
+              <p>Suivez votre régularité jour après jour.</p>
+            </div>
+            <GamificationPanel view="streak" />
           </div>
         )}
 
@@ -2068,6 +2027,16 @@ const Dashboard = () => {
               <span>Pro</span>
             </button>
           )}
+          {showUpgradeEntryPoint && (
+            <button
+              className="bottom-nav-item"
+              onClick={() => navigate('/pricing')}
+              aria-label={i18n.language === 'en' ? 'Start Pro trial (7 days)' : "Commencer l'essai Pro (7 jours)"}
+            >
+              <i className="fas fa-rocket"></i>
+              <span>{i18n.language === 'en' ? 'Start Pro trial (7 days)' : "Commencer l'essai Pro (7 jours)"}</span>
+            </button>
+          )}
           <button 
             className="bottom-nav-item"
             onClick={() => setIsMobileMenuOpen(true)}
@@ -2083,12 +2052,23 @@ const Dashboard = () => {
 
       {/* Wizard interactif de configuration du budget */}
       <OnboardingWizard
+        forceVisible={showOnboardingWizard}
         onComplete={() => {
+          setShowOnboardingWizard(false);
           loadBudget();
           loadAllBudgets();
           toast.success(i18n.language === 'en' ? 'Budget created successfully!' : 'Budget créé avec succès !');
         }}
-        onSkip={() => {}}
+        onSkip={() => {
+          setShowOnboardingWizard(false);
+        }}
+      />
+
+      <UpgradeFeatureModal
+        isOpen={Boolean(upgradeModalFeature)}
+        featureKey={upgradeModalFeature}
+        onClose={closeUpgradeModal}
+        onUpgrade={handleUpgradeFromModal}
       />
     </div>
   );

@@ -68,7 +68,7 @@
 .exit-intent-icon {
   width: 64px;
   height: 64px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--primary);
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -98,20 +98,20 @@
 }
 
 .exit-intent-offer {
-  background: linear-gradient(135deg, #f0f4ff 0%, #faf5ff 100%);
-  border: 2px solid #667eea;
+  background: var(--bg-secondary);
+  border: 2px solid var(--primary);
   border-radius: 14px;
   padding: 20px;
   margin-bottom: 20px;
 }
 
 [data-theme="dark"] .exit-intent-offer {
-  background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%);
+  background: var(--bg-secondary);
 }
 
 .exit-intent-badge {
   display: inline-block;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--primary);
   color: white;
   font-size: 11px;
   font-weight: 700;
@@ -125,7 +125,7 @@
   margin: 0 0 4px;
   font-size: 22px;
   font-weight: 800;
-  color: #667eea;
+  color: var(--primary);
 }
 
 .exit-intent-offer p {
@@ -159,7 +159,7 @@
 .exit-intent-cta {
   width: 100%;
   padding: 14px 24px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--primary);
   color: white;
   border: none;
   border-radius: 12px;
@@ -176,7 +176,7 @@
 
 .exit-intent-cta:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(102, 126, 234, 0.4);
+  box-shadow: 0 8px 24px rgba(18, 174, 184, 0.35);
 }
 
 .exit-intent-dismiss {

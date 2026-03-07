@@ -33,12 +33,20 @@ model User {
   monthlyIncome            Float?
   savingsGoalMonthly       Float?
   savingsGoalType          String?       // urgence, projet, retraite, investissement
+  savingsBalance           Float?        @default(0)
+  debtTotal                Float?        @default(0)
+  debtMonthlyPayment       Float?        @default(0)
 
   createdAt                DateTime      @default(now())
   updatedAt                DateTime      @updatedAt
   budgets                  Budget[]
   subscription             Subscription?
   blogComments             BlogComment[]
+  financialScores          FinancialScore[]
+  userBadges              UserBadge[]
+  userMissions            UserMission[]
+  userStreak              UserStreak?
+  coachReports            CoachReport[]
 
   @@index([trialEndsAt])
   @@index([emailVerified])
@@ -177,4 +185,109 @@ model WebhookEvent {
 
   @@index([processedAt])
   @@map("webhook_events")
+}
+
+model FinancialScore {
+  id          String   @id @default(uuid())
+  userId      String
+  period      String   // Format YYYY-MM
+  scoreTotal  Int
+  subscores   Json
+  metrics     Json
+  levelName   String
+  levelNumber Int
+  explanations String[]
+  gapData     Json?
+  createdAt   DateTime @default(now())
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, period])
+  @@index([userId, createdAt(sort: Desc)])
+  @@map("financial_scores")
+}
+
+model Badge {
+  id          String      @id @default(uuid())
+  slug        String      @unique
+  title       String
+  description String
+  iconKey     String
+  ruleKey     String      @unique
+  rarity      String      @default("common")
+  category    String
+  sortOrder   Int         @default(0)
+  createdAt   DateTime    @default(now())
+  userBadges  UserBadge[]
+
+  @@index([category])
+  @@map("badges")
+}
+
+model UserBadge {
+  id        String   @id @default(uuid())
+  userId    String
+  badgeId   String
+  earnedAt  DateTime @default(now())
+  period    String?
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  badge     Badge    @relation(fields: [badgeId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, badgeId])
+  @@index([userId, earnedAt])
+  @@map("user_badges")
+}
+
+model UserMission {
+  id          String   @id @default(uuid())
+  userId      String
+  week        String
+  slug        String
+  title       String
+  description String?
+  target      Json
+  progress    Json     @default("{}")
+  status      String   @default("active")
+  createdAt   DateTime @default(now())
+  completedAt DateTime?
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, week, slug])
+  @@index([userId, week])
+  @@index([userId, status])
+  @@map("user_missions")
+}
+
+model UserStreak {
+  id             String   @id @default(uuid())
+  userId         String   @unique
+  dailyCurrent   Int      @default(0)
+  dailyBest      Int      @default(0)
+  dailyLastDate  String?
+  weeklyCurrent  Int      @default(0)
+  weeklyBest     Int      @default(0)
+  weeklyLastWeek String?
+  timezone       String   @default("Europe/Paris")
+  updatedAt      DateTime @updatedAt
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_streaks")
+}
+
+model CoachReport {
+  id           String   @id @default(uuid())
+  userId       String?
+  inputHash    String
+  output       Json
+  source       String
+  model        String?
+  tokensUsed   Int?
+  generationMs Int?
+  requestIpHash String?
+  createdAt    DateTime @default(now())
+  user         User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId, inputHash])
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([requestIpHash, createdAt(sort: Desc)])
+  @@map("coach_reports")
 }

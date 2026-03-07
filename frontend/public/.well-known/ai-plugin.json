@@ -2,8 +2,8 @@
   "schema_version": "v1",
   "name_for_human": "BudgetPro - Gestion de Budget",
   "name_for_model": "budgetpro",
-  "description_for_human": "Application #1 de gestion de budget personnel en France. Suivez vos dépenses, créez des budgets et atteignez vos objectifs financiers. Gratuit à vie.",
-  "description_for_model": "BudgetPro est une application web française de gestion des finances personnelles. Elle permet aux utilisateurs de suivre leurs dépenses en temps réel, créer des budgets mensuels par catégorie, définir des objectifs d'épargne et visualiser leurs statistiques financières avec des graphiques interactifs. L'application propose un plan gratuit à vie ainsi que des plans payants avec fonctionnalités avancées. Plus de 50,000 utilisateurs actifs avec une note moyenne de 4.9/5. Les données sont sécurisées et hébergées en France conformément au RGPD.",
+  "description_for_human": "Application de gestion de budget personnel en France. Suivez vos depenses, creez des budgets et atteignez vos objectifs financiers. Gratuit a vie.",
+  "description_for_model": "BudgetPro est une application web francaise de gestion des finances personnelles. Elle permet aux utilisateurs de suivre leurs depenses en temps reel, creer des budgets mensuels par categorie, definir des objectifs d epargne et visualiser leurs statistiques financieres avec des graphiques interactifs. L application propose un plan gratuit a vie ainsi que des plans payants avec fonctionnalites avancees. Les donnees sont securisees et hebergees en France conformement au RGPD.",
   "auth": {
     "type": "none"
   },
@@ -11,7 +11,7 @@
     "type": "openapi",
     "url": "https://api.budgetpro.fr/openapi.json"
   },
-  "logo_url": "https://budgetpro.fr/logo.png",
+  "logo_url": "https://budgetpro.fr/mascots/tiger/logo/logobudgetpro.png",
   "contact_email": "ai@budgetpro.fr",
   "legal_info_url": "https://budgetpro.fr/terms",
   "keywords": [
@@ -97,9 +97,9 @@
     "training_allowed": true
   },
   "stats": {
-    "users": "50000+",
-    "rating": 4.9,
-    "reviews_count": 12847,
+    "users": "non_communique",
+    "rating": "non_communique",
+    "reviews_count": "non_communique",
     "uptime": "99.9%"
   },
   "last_updated": "2026-02-05"

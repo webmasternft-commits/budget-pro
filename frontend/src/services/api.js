@@ -1,7 +1,7 @@
 import axios from 'axios';
 
-// URL API - utilise la variable d'environnement, fallback sur production
-const API_URL = import.meta.env.VITE_API_URL || 'https://budgetpro-api.vercel.app/api';
+// URL API - variable d'environnement, fallback via proxy front (/api)
+const API_URL = import.meta.env.VITE_API_URL || '/api';
 
 const api = axios.create({
   baseURL: API_URL.trim(),
@@ -17,6 +17,10 @@ api.interceptors.request.use(
     const token = localStorage.getItem('token');
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
+    }
+    const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (timezone) {
+      config.headers['X-Timezone'] = timezone;
     }
     return config;
   },

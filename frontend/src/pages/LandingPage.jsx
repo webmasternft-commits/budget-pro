@@ -1,13 +1,31 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '../context/ThemeContext';
 import SEOHead from '../components/SEOHead';
 import PricingCard from '../components/PricingCard';
 import LanguageSelector from '../components/LanguageSelector';
+import LandingDemoWidget from '../components/LandingDemoWidget';
+import { Button } from '../components/ui';
+import FEATURE_FLAGS from '../config/featureFlags';
 import { PRICING_DISPLAY, PRICING } from '../config/subscriptionConfig';
+import { trackLandingCtaClick } from '../lib/analytics';
 import blogService from '../services/blogService';
 import './LandingPage.css';
+
+const BRAND_LOGO = '/mascots/tiger/logo/logobudgetpro.png';
+const HERO_TIGER = '/mascots/tiger/emotions/tiger-emotion-proud.webp';
+const HERO_BANNER = '/landing/banners/banner-1.webp';
+const STEPS_TIGER_IMAGE = '/landing/banners/banner-steps.png';
+const TRANSPARENCY_BANNER = '/landing/banners/banner-transparency.png';
+const TIGER_LEVELS = [
+  { key: 'survivor', src: '/mascots/tiger/levels/tiger-level-1-survivor.png', fr: 'Niveau 1 - Survivant', en: 'Level 1 - Survivor' },
+  { key: 'spender', src: '/mascots/tiger/levels/tiger-level-2-spender.png', fr: 'Niveau 2 - Depensier', en: 'Level 2 - Spender' },
+  { key: 'saver', src: '/mascots/tiger/levels/tiger-level-3-saver.png', fr: 'Niveau 3 - Epargnant', en: 'Level 3 - Saver' },
+  { key: 'strategist', src: '/mascots/tiger/levels/tiger-level-4-strategist.png', fr: 'Niveau 4 - Strategiste', en: 'Level 4 - Strategist' },
+  { key: 'sage', src: '/mascots/tiger/levels/tiger-level-5-sage.png', fr: 'Niveau 5 - Sage', en: 'Level 5 - Sage' },
+  { key: 'master', src: '/mascots/tiger/levels/tiger-level-6-master.png', fr: 'Niveau 6 - Maitre', en: 'Level 6 - Master' },
+];
 
 // Hook pour animation au scroll
 const useScrollAnimation = () => {
@@ -73,12 +91,55 @@ const LandingPage = () => {
   const { isDark, toggleTheme } = useTheme();
   const [faqOpen, setFaqOpen] = useState(null);
   const [showAllFaqs, setShowAllFaqs] = useState(false);
-  const [isAnnual, setIsAnnual] = useState(true); // Annuel par défaut
+  const [isAnnual, setIsAnnual] = useState(false); // Mensuel par défaut
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState('');
   const [blogPosts, setBlogPosts] = useState(staticBlogPosts);
   const [loadingBlog, setLoadingBlog] = useState(true);
+  const headerRef = useRef(null);
   
   const isEn = i18n.language === 'en';
+  const hasDemoModule = FEATURE_FLAGS.SCORE_MODULE_ENABLED;
+  const navSectionIds = useMemo(() => ['features', 'confidentialite', 'pricing', 'blog', 'faq'], []);
+  const navItems = useMemo(() => ([
+    { id: 'features', label: 'Fonctionnalités' },
+    { id: 'confidentialite', label: 'Confidentialité' },
+    { id: 'pricing', label: 'Tarifs' },
+    { id: 'blog', label: 'Blog' },
+    { id: 'faq', label: 'FAQ' },
+  ]), []);
+
+  const getHeaderOffset = useCallback(() => {
+    const headerHeight = headerRef.current?.offsetHeight || 88;
+    return headerHeight + 12;
+  }, []);
+
+  const heroDescription = 'L\'application de gestion de budget qui vous aide à reprendre le contrôle de vos finances. Suivez vos dépenses, visualisez où part votre argent et atteignez vos objectifs d\'épargne — en toute simplicité.';
+  const heroBenefits = [
+    'Suivi des dépenses en temps réel',
+    'Économisez sans effort chaque mois',
+    'Budget personnel 100% personnalisé',
+  ];
+  const primaryCtaLabel = 'Tester gratuitement (30 sec)';
+  const secondaryCtaLabel = 'Essai Pro gratuit 7 jours';
+  const demoBudgetLabel = 'Voir la démo';
+  const trustPoints = [
+    {
+      icon: 'fa-credit-card',
+      title: 'Sans carte bancaire',
+      text: 'Commencez immédiatement, aucun paiement requis.',
+    },
+    {
+      icon: 'fa-bolt',
+      title: 'Prêt en 30 secondes',
+      text: 'Votre espace budget est créé instantanément.',
+    },
+    {
+      icon: 'fa-mouse-pointer',
+      title: 'Résiliation libre',
+      text: 'Annulez quand vous voulez, en un clic.',
+    },
+  ];
 
   // Activer les animations au scroll
   useScrollAnimation();
@@ -113,9 +174,25 @@ const LandingPage = () => {
     setMobileMenuOpen(!mobileMenuOpen);
   };
   
-  const closeMobileMenu = () => {
+  const closeMobileMenu = useCallback(() => {
     setMobileMenuOpen(false);
-  };
+  }, []);
+
+  const scrollToSection = useCallback((sectionId, closeMenu = false) => (event) => {
+    event.preventDefault();
+    const section = document.getElementById(sectionId);
+    if (!section) return;
+
+    if (closeMenu) {
+      closeMobileMenu();
+    }
+
+    requestAnimationFrame(() => {
+      const top = section.getBoundingClientRect().top + window.scrollY - getHeaderOffset();
+      window.scrollTo({ top: Math.max(top, 0), behavior: 'smooth' });
+      setActiveSection(sectionId);
+    });
+  }, [closeMobileMenu, getHeaderOffset]);
   
   // Fermer le menu mobile quand on clique sur un lien
   useEffect(() => {
@@ -129,45 +206,98 @@ const LandingPage = () => {
     };
   }, [mobileMenuOpen]);
 
+  useEffect(() => {
+    const applyHeaderOffset = () => {
+      const offset = getHeaderOffset();
+      document.documentElement.style.setProperty('--landing-header-offset', `${offset}px`);
+    };
+
+    applyHeaderOffset();
+    window.addEventListener('resize', applyHeaderOffset);
+    return () => window.removeEventListener('resize', applyHeaderOffset);
+  }, [getHeaderOffset]);
+
+  const updateActiveSection = useCallback(() => {
+    const currentScroll = window.scrollY + getHeaderOffset() + 12;
+    let current = '';
+
+    navSectionIds.forEach((id) => {
+      const section = document.getElementById(id);
+      if (section && currentScroll >= section.offsetTop) {
+        current = id;
+      }
+    });
+
+    setActiveSection(current);
+  }, [getHeaderOffset, navSectionIds]);
+
+  useEffect(() => {
+    updateActiveSection();
+    window.addEventListener('scroll', updateActiveSection, { passive: true });
+    window.addEventListener('resize', updateActiveSection);
+    return () => {
+      window.removeEventListener('scroll', updateActiveSection);
+      window.removeEventListener('resize', updateActiveSection);
+    };
+  }, [updateActiveSection]);
+
+  const trackLandingCta = useCallback((placement, destination, ctaType = 'primary') => {
+    trackLandingCtaClick({
+      placement,
+      destination,
+      ctaType,
+      source: hasDemoModule ? 'landing_demo' : 'landing',
+    });
+  }, [hasDemoModule]);
+
   const features = [
     {
-      icon: 'fa-shield-alt',
-      title: t('features.security.title'),
-      description: t('features.security.description')
-    },
-    {
-      icon: 'fa-sync',
-      title: t('features.sync.title'),
-      description: t('features.sync.description')
-    },
-    {
       icon: 'fa-chart-line',
-      title: t('features.analytics.title'),
-      description: t('features.analytics.description')
+      title: 'Suivi des dépenses intelligent',
+      description: 'Visualisez instantanément où part votre argent chaque mois. Catégorisation automatique et graphiques clairs.',
     },
     {
-      icon: 'fa-bullseye',
-      title: t('features.goals.title'),
-      description: t('features.goals.description')
+      icon: 'fa-piggy-bank',
+      title: 'Objectifs d\'épargne',
+      description: 'Définissez vos objectifs et suivez votre progression. Économisez plus facilement grâce au suivi visuel.',
+    },
+    {
+      icon: 'fa-cloud',
+      title: 'Accessible partout',
+      description: 'Gérez votre budget personnel depuis votre ordinateur, tablette ou smartphone. Synchronisation instantanée.',
+    },
+    {
+      icon: 'fa-shield-alt',
+      title: 'Vos données protégées',
+      description: 'Conforme RGPD, hébergement en France. Vos finances personnelles restent confidentielles.',
     },
     {
       icon: 'fa-file-export',
-      title: t('features.export.title'),
-      description: t('features.export.description')
+      title: 'Exports PDF et CSV',
+      description: 'Téléchargez vos rapports de budget pour votre comptable ou vos archives personnelles.',
     },
     {
       icon: 'fa-brain',
-      title: t('features.ai.title'),
-      description: t('features.ai.description')
-    }
+      title: 'Conseils IA personnalisés',
+      description: 'Recevez des recommandations adaptées à votre situation pour optimiser votre gestion de budget.',
+    },
   ];
 
   // Textes de pricing selon la langue
   const pricingTexts = {
-    freeForever: i18n.language === 'en' ? 'forever' : 'pour toujours',
-    perMonth: i18n.language === 'en' ? '/month' : '/mois',
-    perYear: i18n.language === 'en' ? '/year' : '/an',
-    popular: i18n.language === 'en' ? 'POPULAR' : 'POPULAIRE'
+    freeForever: 'pour toujours',
+    perMonth: ' / mois',
+    perYear: ' / an',
+    popular: 'Recommandé',
+  };
+
+  const computeAnnualDiscountPercent = (monthlyPrice, annualPrice) => {
+    const monthly = Number(monthlyPrice || 0);
+    const annual = Number(annualPrice || 0);
+    if (monthly <= 0 || annual <= 0) return 0;
+    const yearlyMonthlyTotal = monthly * 12;
+    const discount = ((yearlyMonthlyTotal - annual) / yearlyMonthlyTotal) * 100;
+    return Math.max(0, Math.round(discount));
   };
 
   // Convertir la config centralisée en format pour PricingCard
@@ -175,18 +305,16 @@ const LandingPage = () => {
     const pricing = PRICING[planConfig.plan];
     // Formatage du prix selon la langue : EN = "9.90", FR = "9,90"
     const formatPrice = (price) => {
-      if (price === 0) return i18n.language === 'en' ? 'FREE' : 'GRATUIT';
-      return i18n.language === 'en' 
-        ? price.toFixed(2) 
-        : price.toFixed(2).replace('.', ',');
+      if (price === 0) return 'GRATUIT';
+      return price.toFixed(2).replace('.', ',');
     };
     return {
-      name: t(`pricing.${planConfig.plan}.name`),
+      name: planConfig.name,
       monthlyPrice: formatPrice(planConfig.monthlyPrice),
       annualPrice: formatPrice(planConfig.annualPrice),
       period: planConfig.monthlyPrice === 0 ? pricingTexts.freeForever : pricingTexts.perMonth,
       annualPeriod: pricingTexts.perYear,
-      description: t(`pricing.${planConfig.plan}.description`),
+      description: planConfig.description,
       planName: planConfig.plan,
       priceId: pricing.stripePriceId?.monthly || null,
       annualPriceId: pricing.stripePriceId?.annual || null,
@@ -196,7 +324,7 @@ const LandingPage = () => {
       })),
       notIncluded: planConfig.notIncluded || planConfig.features.filter(f => !f.included).map(f => f.text),
       badge: planConfig.badge || (planConfig.popular ? pricingTexts.popular : null),
-      cta: t(`pricing.${planConfig.plan}.cta`),
+      cta: planConfig.cta,
       ctaSubtext: planConfig.ctaSubtext || null,
       ctaSecondary: planConfig.ctaSecondary || null,
       ctaIcon: planConfig.ctaIcon,
@@ -207,6 +335,7 @@ const LandingPage = () => {
       hideTrialBadge: planConfig.hideTrialBadge || false,
       annualMonthlyEquivalent: planConfig.annualMonthlyEquivalent || null,
       annualTotalPrice: planConfig.annualTotalPrice || null,
+      annualDiscountPercent: computeAnnualDiscountPercent(planConfig.monthlyPrice, planConfig.annualPrice),
       color: planConfig.plan === 'free'
         ? 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)'
         : planConfig.plan === 'enterprise'
@@ -222,30 +351,10 @@ const LandingPage = () => {
     period: plan.planName === 'free' ? pricingTexts.freeForever : (isAnnual ? pricingTexts.perYear : pricingTexts.perMonth),
     priceId: isAnnual ? plan.annualPriceId : plan.priceId
   }));
-
-  const testimonials = [
-    {
-      name: t('testimonials.t1.name'),
-      role: t('testimonials.t1.role'),
-      avatar: 'SM',
-      rating: 5,
-      text: t('testimonials.t1.text')
-    },
-    {
-      name: t('testimonials.t2.name'),
-      role: t('testimonials.t2.role'),
-      avatar: 'TD',
-      rating: 5,
-      text: t('testimonials.t2.text')
-    },
-    {
-      name: t('testimonials.t3.name'),
-      role: t('testimonials.t3.role'),
-      avatar: 'ML',
-      rating: 5,
-      text: t('testimonials.t3.text')
-    }
-  ];
+  const businessPlan = PRICING_DISPLAY.find((plan) => plan.plan === 'enterprise');
+  const annualBusinessDiscount = businessPlan
+    ? computeAnnualDiscountPercent(businessPlan.monthlyPrice, businessPlan.annualPrice)
+    : 0;
 
   const faqKeys = Array.from({ length: 30 }, (_, i) => `q${i + 1}`);
   const faqs = faqKeys.map(key => ({
@@ -254,46 +363,110 @@ const LandingPage = () => {
   }));
 
   const stats = [
-    { number: '50K+', label: t('stats.activeUsers') },
-    { number: i18n.language === 'en' ? '$2.5M' : '€2.5M', label: t('stats.savingsGenerated') },
-    { number: '4.9/5', label: t('stats.averageRating') },
-    { number: '99.9%', label: t('stats.uptime') }
+    {
+      number: '30 sec',
+      label: 'Pour créer votre premier budget et voir où part votre argent.',
+    },
+    {
+      number: '100%',
+      label: 'Gratuit pour démarrer. Passez Pro seulement si vous le souhaitez.',
+    },
+    {
+      number: '0€',
+      label: 'Aucune carte bancaire requise. Aucun engagement.',
+    },
+    {
+      number: '24/7',
+      label: 'Accès à votre budget personnel depuis n\'importe quel appareil.',
+    },
   ];
+
+  // JSON-LD Structured Data
+  const jsonLdData = useMemo(() => {
+    const webApp = {
+      '@context': 'https://schema.org',
+      '@type': 'WebApplication',
+      name: 'BudgetPro',
+      url: 'https://budgetpro.fr',
+      description: isEn
+        ? 'Budget management application with financial health score, AI coach and gamification.'
+        : 'Application de gestion de budget avec score de santé financière, coach IA et gamification.',
+      applicationCategory: 'FinanceApplication',
+      operatingSystem: 'Web',
+      offers: {
+        '@type': 'Offer',
+        price: '0',
+        priceCurrency: 'EUR',
+        description: isEn ? 'Free financial health score' : 'Score de santé financière gratuit',
+      },
+    };
+    const faqPage = {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: faqs.slice(0, 10).map((faq) => ({
+        '@type': 'Question',
+        name: faq.question,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: faq.answer,
+        },
+      })),
+    };
+    return [webApp, faqPage];
+  }, [isEn, faqs]);
 
   return (
     <div className="landing-page">
       <SEOHead
-        title={isEn ? 'BudgetPro - Free Budget Management App | #1 in France' : 'BudgetPro - Gestion de Budget Gratuite | App #1 France'}
+        title={isEn ? 'BudgetPro - Free Budget Management App' : 'BudgetPro - Gestion de Budget Gratuite'}
         description={isEn ? 'Free personal and family budget management app. Track your monthly budget, monitor spending, and reach your financial goals.' : 'Application gratuite de gestion de budget personnel et familial. Gérez votre budget mensuel, suivez vos dépenses et atteignez vos objectifs financiers.'}
         path="/"
+        jsonLd={jsonLdData}
       />
       {/* Header / Navigation */}
-      <header className="landing-header">
+      <header className="landing-header" ref={headerRef}>
         <div className="container">
           <div className="header-content">
-            <Link to="/" className="logo">
-              <i className="fas fa-chart-line"></i>
-              <span>BudgetPro</span>
+            <Link to="/" className="logo" aria-label="Accueil BudgetPro">
+              <img src={BRAND_LOGO} alt="Logo BudgetPro" className="brand-logo" />
             </Link>
             <nav className="nav-menu">
-              <a href="#features">{t('nav.features')}</a>
-              <a href="#no-scan">{isEn ? 'Transparency' : 'Transparence'}</a>
-              <a href="#pricing">{t('nav.pricing')}</a>
-              <Link to="/blog">{t('common.blog')}</Link>
-              <a href="#faq">{t('nav.faq')}</a>
+              {navItems.map((item) => (
+                <a
+                  key={item.id}
+                  href={`#${item.id}`}
+                  onClick={scrollToSection(item.id)}
+                  className={activeSection === item.id ? 'active' : ''}
+                >
+                  {item.label}
+                </a>
+              ))}
             </nav>
             <div className="header-actions">
               <LanguageSelector />
-              <button 
-                className="btn-icon-landing" 
+              <Button
+                className="btn-icon-landing"
+                variant="ghost"
+                size="medium"
                 onClick={toggleTheme}
                 title={isDark ? t('common.lightMode') : t('common.darkMode')}
-                aria-label={isDark ? t('common.lightMode') : t('common.darkMode')}
+                ariaLabel={isDark ? t('common.lightMode') : t('common.darkMode')}
+                icon={`fa-${isDark ? 'sun' : 'moon'}`}
+              />
+              <Link
+                to="/demo"
+                className="header-demo-link"
+                onClick={() => trackLandingCta('header', 'demo_app', 'secondary')}
               >
-                <i className={`fas fa-${isDark ? 'sun' : 'moon'}`}></i>
-              </button>
-              <Link to="/login" className="btn-secondary">{t('common.login')}</Link>
-              <Link to="/register" className="btn-primary">{t('common.tryFree')}</Link>
+                {demoBudgetLabel}
+              </Link>
+              <Link to="/login" className="header-login-link">{t('common.login')}</Link>
+              <Button as="a" href="#demo-widget" className="btn-secondary" variant="secondary" size="medium" onClick={() => trackLandingCta('header', 'demo_widget', 'primary')}>
+                {primaryCtaLabel}
+              </Button>
+              <Button as={Link} to="/pricing" className="btn-primary" variant="primary" size="medium" onClick={() => trackLandingCta('header', 'pricing', 'secondary')}>
+                {secondaryCtaLabel}
+              </Button>
               <button 
                 className="mobile-menu-toggle"
                 onClick={toggleMobileMenu}
@@ -310,31 +483,80 @@ const LandingPage = () => {
       <div className={`mobile-nav ${mobileMenuOpen ? 'open' : ''}`} onClick={closeMobileMenu}>
         <div className="mobile-nav-content" onClick={(e) => e.stopPropagation()}>
           <div className="mobile-nav-header">
-            <Link to="/" className="logo" onClick={closeMobileMenu}>
-              <i className="fas fa-chart-line"></i>
-              <span>BudgetPro</span>
+            <Link to="/" className="logo" onClick={closeMobileMenu} aria-label="Accueil BudgetPro">
+              <img src={BRAND_LOGO} alt="Logo BudgetPro" className="brand-logo" />
             </Link>
             <button className="mobile-nav-close" onClick={closeMobileMenu} aria-label={t('nav.closeMenu')}>
               <i className="fas fa-times"></i>
             </button>
           </div>
           <nav className="mobile-nav-links">
-            <a href="#features" onClick={closeMobileMenu}>{t('nav.features')}</a>
-            <a href="#no-scan" onClick={closeMobileMenu}>{isEn ? 'Transparency' : 'Transparence'}</a>
-            <a href="#pricing" onClick={closeMobileMenu}>{t('nav.pricing')}</a>
-            <Link to="/blog" onClick={closeMobileMenu}>{t('common.blog')}</Link>
-            <a href="#faq" onClick={closeMobileMenu}>{t('nav.faq')}</a>
+            {navItems.map((item) => (
+              <a
+                key={item.id}
+                href={`#${item.id}`}
+                onClick={scrollToSection(item.id, true)}
+                className={activeSection === item.id ? 'active' : ''}
+              >
+                {item.label}
+              </a>
+            ))}
           </nav>
           <div className="mobile-nav-actions">
             <LanguageSelector variant="minimal" />
-            <Link to="/login" className="btn-secondary" onClick={closeMobileMenu}>
-              <i className="fas fa-sign-in-alt"></i>
+            <Button
+              as={Link}
+              to="/login"
+              className="btn-secondary"
+              variant="secondary"
+              size="medium"
+              onClick={closeMobileMenu}
+              icon="fa-sign-in-alt"
+            >
               {t('common.login')}
-            </Link>
-            <Link to="/register" className="btn-primary" onClick={closeMobileMenu}>
-              <i className="fas fa-rocket"></i>
-              {t('common.tryFree')}
-            </Link>
+            </Button>
+            <Button
+              as="a"
+              href="#demo-widget"
+              className="btn-secondary"
+              variant="secondary"
+              size="medium"
+              onClick={(event) => {
+                trackLandingCta('mobile_menu', 'demo_widget', 'primary');
+                scrollToSection('demo-widget', true)(event);
+              }}
+              icon="fa-play"
+            >
+              {primaryCtaLabel}
+            </Button>
+            <Button
+              as={Link}
+              to="/demo"
+              className="btn-secondary"
+              variant="secondary"
+              size="medium"
+              onClick={() => {
+                trackLandingCta('mobile_menu', 'demo_app', 'secondary');
+                closeMobileMenu();
+              }}
+              icon="fa-chart-line"
+            >
+              {demoBudgetLabel}
+            </Button>
+            <Button
+              as={Link}
+              to="/pricing"
+              className="btn-primary"
+              variant="primary"
+              size="medium"
+              onClick={() => {
+                trackLandingCta('mobile_menu', 'pricing', 'secondary');
+                closeMobileMenu();
+              }}
+              icon="fa-rocket"
+            >
+              {secondaryCtaLabel}
+            </Button>
           </div>
         </div>
       </div>
@@ -346,94 +568,114 @@ const LandingPage = () => {
         <div className="container">
           <div className="hero-content">
             <div className="hero-text">
-              <div className="badge">{t('hero.badge')}</div>
-              <h1>
-                {t('hero.title')} <span className="gradient-text">{t('hero.titleHighlight')}</span> {t('hero.titleEnd')}
-              </h1>
+              <div className="badge">Application de gestion de budget n°1 en France</div>
+              <h1>Reprenez le contrôle de vos finances personnelles</h1>
               <p className="hero-description">
-                {t('hero.description')}
+                {heroDescription}
               </p>
               <div className="hero-cta">
-                <Link to="/register" className="btn-primary btn-large">
-                  <i className="fas fa-rocket"></i>
-                  {t('common.startFree')}
-                </Link>
-                <Link to="/demo" className="btn-secondary btn-large">
-                  <i className="fas fa-play"></i>
-                  {t('common.watchDemo')}
-                </Link>
+                <Button as="a" href="#demo-widget" className="btn-primary btn-large" variant="primary" size="large" icon="fa-play" onClick={() => trackLandingCta('hero', 'demo_widget', 'primary')}>
+                  {primaryCtaLabel}
+                </Button>
+                <Button as={Link} to="/pricing" className="btn-secondary btn-large" variant="secondary" size="large" icon="fa-rocket" onClick={() => trackLandingCta('hero', 'pricing', 'secondary')}>
+                  {secondaryCtaLabel}
+                </Button>
               </div>
+              <Link
+                to="/demo"
+                className="hero-demo-link"
+                onClick={() => trackLandingCta('hero', 'demo_app', 'secondary')}
+              >
+                Essayer la démo interactive (aucune inscription)
+              </Link>
               <div className="hero-trust">
-                <div className="trust-item">
-                  <i className="fas fa-check-circle"></i>
-                  <span>{t('hero.trustFree')}</span>
-                </div>
-                <div className="trust-item">
-                  <i className="fas fa-check-circle"></i>
-                  <span>{t('hero.trustNoCard')}</span>
-                </div>
-                <div className="trust-item">
-                  <i className="fas fa-check-circle"></i>
-                  <span>{t('hero.trustSetup')}</span>
-                </div>
+                {heroBenefits.map((item) => (
+                  <div className="trust-item" key={item}>
+                    <i className="fas fa-check-circle"></i>
+                    <span>{item}</span>
+                  </div>
+                ))}
               </div>
-              <div className="hero-urgency">
-                <div className="urgency-badge">
-                  <i className="fas fa-gift"></i>
-                  <span>{i18n.language === 'en' ? '7-day free trial on all paid plans — No commitment' : 'Essai gratuit 7 jours sur tous les plans payants — Sans engagement'}</span>
-                </div>
+              <p className="cta-note">Sans carte bancaire • Accès immédiat • Annulation en 1 clic</p>
+              <div className="cta-trust-block" aria-label="Informations de confiance">
+                {trustPoints.map((point) => (
+                  <div className="cta-trust-block-item" key={point.title}>
+                    <div className="cta-trust-block-icon" aria-hidden="true">
+                      <i className={`fas ${point.icon}`}></i>
+                    </div>
+                    <div>
+                      <h3>{point.title}</h3>
+                      <p>{point.text}</p>
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
             <div className="hero-image">
-              <div className="dashboard-preview">
-                <div className="preview-card">
-                  <div className="card-header">
-                    <span>{t('preview.dashboard')}</span>
-                    <span className="live-dot">{t('preview.live')}</span>
-                  </div>
-                  <div className="preview-stats">
-                    <div className="stat-item">
-                      <span className="stat-label">{t('preview.income')}</span>
-                      <span className="stat-value green">{i18n.language === 'en' ? '+$3,250' : '+3,250€'}</span>
-                    </div>
-                    <div className="stat-item">
-                      <span className="stat-label">{t('preview.expenses')}</span>
-                      <span className="stat-value red">{i18n.language === 'en' ? '-$2,180' : '-2,180€'}</span>
-                    </div>
-                    <div className="stat-item">
-                      <span className="stat-label">{t('preview.savings')}</span>
-                      <span className="stat-value blue">{i18n.language === 'en' ? '+$1,070' : '+1,070€'}</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
+              <img
+                src={HERO_BANNER}
+                alt="Illustration BudgetPro tigre"
+                className="hero-banner-image"
+                loading="eager"
+                decoding="async"
+                fetchPriority="high"
+                width="1536"
+                height="1024"
+              />
+              <img
+                src={HERO_TIGER}
+                alt="Mascotte tigre BudgetPro"
+                className="hero-tiger-image"
+                loading="eager"
+                decoding="async"
+                fetchPriority="high"
+                width="1536"
+                height="1024"
+              />
             </div>
           </div>
         </div>
       </section>
+
+      {FEATURE_FLAGS.SCORE_MODULE_ENABLED ? (
+        <section className="demo-spotlight-section">
+          <div className="container">
+            <div className="demo-spotlight-head animate-on-scroll">
+              <span className="section-badge">
+                <i className="fas fa-bolt"></i> Test gratuit
+              </span>
+              <h2>Évaluez votre santé financière en 30 secondes</h2>
+              <p>
+                Découvrez votre score et recevez des conseils personnalisés pour mieux gérer vos finances.
+              </p>
+            </div>
+            <LandingDemoWidget source="landing-main" />
+          </div>
+        </section>
+      ) : null}
 
       {/* Social Proof Banner - Animated */}
       <section className="social-proof-banner">
         <div className="container">
           <div className="proof-ticker">
             <div className="proof-item">
-              <i className="fas fa-users"></i>
-              <span><strong>50K+</strong> {t('stats.activeUsers')}</span>
+              <i className="fas fa-credit-card"></i>
+              <span><strong>Sans carte bancaire</strong> pour commencer</span>
             </div>
             <div className="proof-divider"></div>
             <div className="proof-item">
-              <i className="fas fa-star"></i>
-              <span><strong>4.9/5</strong> {t('stats.averageRating')}</span>
-            </div>
-            <div className="proof-divider"></div>
-            <div className="proof-item">
-              <i className="fas fa-piggy-bank"></i>
-              <span><strong>{i18n.language === 'en' ? '$2.5M' : '2.5M€'}</strong> {t('stats.savingsGenerated')}</span>
+              <i className="fas fa-bolt"></i>
+              <span><strong>Accès immédiat</strong> dès l’activation</span>
             </div>
             <div className="proof-divider"></div>
             <div className="proof-item">
               <i className="fas fa-shield-alt"></i>
-              <span><strong>99.9%</strong> {t('stats.uptime')}</span>
+              <span><strong>Confidentialité</strong> par conception</span>
+            </div>
+            <div className="proof-divider"></div>
+            <div className="proof-item">
+              <i className="fas fa-mouse-pointer"></i>
+              <span><strong>Annulation en 1 clic</strong> à tout moment</span>
             </div>
           </div>
         </div>
@@ -444,38 +686,45 @@ const LandingPage = () => {
         <div className="container">
           <div className="section-header animate-on-scroll">
             <span className="section-badge">
-              <i className="fas fa-magic"></i> {i18n.language === 'en' ? 'Simple' : 'Simple'}
+              <i className="fas fa-magic"></i> Prise en main immédiate
             </span>
-            <h2>{i18n.language === 'en' ? 'Get started in 3 steps' : 'Commencez en 3 étapes'}</h2>
-            <p>{i18n.language === 'en' ? 'No technical knowledge needed. Ready in 2 minutes.' : 'Aucune connaissance technique requise. Prêt en 2 minutes.'}</p>
+            <h2>Commencez à gérer votre budget en 3 étapes</h2>
+            <p>Pas besoin d'être expert en finances. Créez votre premier budget en quelques clics.</p>
+          </div>
+          <div className="steps-illustration animate-on-scroll">
+            <img
+              src={STEPS_TIGER_IMAGE}
+              alt={isEn ? 'Tiger guide for 3 easy steps' : 'Tigre guide pour démarrer en 3 étapes'}
+              loading="lazy"
+              decoding="async"
+            />
           </div>
           <div className="steps-grid">
             <div className="step-card animate-on-scroll">
               <div className="step-number">1</div>
               <div className="step-icon"><i className="fas fa-user-plus"></i></div>
-              <h3>{i18n.language === 'en' ? 'Create your account' : 'Créez votre compte'}</h3>
-              <p>{i18n.language === 'en' ? 'Free, no credit card required. 30 seconds max.' : 'Gratuit, sans carte bancaire. 30 secondes max.'}</p>
+              <h3>Créez votre compte gratuit</h3>
+              <p>Sans carte bancaire, sans engagement. Prêt en 30 secondes.</p>
             </div>
             <div className="step-arrow"><i className="fas fa-arrow-right"></i></div>
             <div className="step-card animate-on-scroll" style={{ transitionDelay: '150ms' }}>
               <div className="step-number">2</div>
               <div className="step-icon"><i className="fas fa-edit"></i></div>
-              <h3>{i18n.language === 'en' ? 'Enter your budget' : 'Entrez votre budget'}</h3>
-              <p>{i18n.language === 'en' ? 'Income, expenses, savings... Everything in one place.' : 'Revenus, dépenses, épargne... Tout au même endroit.'}</p>
+              <h3>Renseignez votre budget</h3>
+              <p>Ajoutez revenus et dépenses. L'application s'occupe des calculs.</p>
             </div>
             <div className="step-arrow"><i className="fas fa-arrow-right"></i></div>
             <div className="step-card animate-on-scroll" style={{ transitionDelay: '300ms' }}>
               <div className="step-number">3</div>
               <div className="step-icon"><i className="fas fa-chart-pie"></i></div>
-              <h3>{i18n.language === 'en' ? 'Track & save' : 'Suivez & économisez'}</h3>
-              <p>{i18n.language === 'en' ? 'Visualize your finances and save more every month.' : 'Visualisez vos finances et économisez chaque mois.'}</p>
+              <h3>Suivez vos progrès</h3>
+              <p>Visualisez vos économies et atteignez vos objectifs financiers.</p>
             </div>
           </div>
           <div className="steps-cta">
-            <Link to="/register" className="btn-primary btn-large">
-              <i className="fas fa-rocket"></i>
-              {t('common.startFree')}
-            </Link>
+            <Button as="a" href="#demo-widget" className="btn-primary btn-large" variant="primary" size="large" icon="fa-play" onClick={() => trackLandingCta('steps', 'demo_widget', 'primary')}>
+              {primaryCtaLabel}
+            </Button>
           </div>
         </div>
       </section>
@@ -499,48 +748,42 @@ const LandingPage = () => {
       </section>
 
       {/* Section : Pourquoi nous ne faisons pas de scan agressif */}
-      <section id="no-scan" className="no-scan-section">
+      <section id="confidentialite" className="no-scan-section">
         <div className="container">
           <div className="section-header animate-on-scroll">
             <span className="section-badge">
-              <i className="fas fa-shield-alt"></i> {isEn ? 'Transparency' : 'Transparence'}
+              <i className="fas fa-shield-alt"></i> Vie privée respectée
             </span>
-            <h2>{isEn ? 'Why we don\'t do aggressive bank scanning' : 'Pourquoi nous ne faisons pas de scan agressif'}</h2>
-            <p>{isEn 
-              ? 'Your finances deserve respect. Here is our approach.' 
-              : 'Vos finances méritent le respect. Voici notre approche.'}
-            </p>
+            <h2>Vos données financières restent les vôtres</h2>
+            <p>Contrairement aux apps qui scannent vos comptes, nous respectons votre vie privée.</p>
+          </div>
+          <div className="transparency-banner-wrap animate-on-scroll">
+            <img
+              src={TRANSPARENCY_BANNER}
+              alt="Illustration confidentialité"
+              className="transparency-banner-image"
+              loading="lazy"
+              decoding="async"
+            />
           </div>
           <div className="no-scan-grid">
             <div className="no-scan-card animate-on-scroll">
               <div className="no-scan-icon"><i className="fas fa-user-shield"></i></div>
-              <h3>{isEn ? 'You stay in control' : 'Vous restez aux commandes'}</h3>
-              <p>{isEn 
-                ? 'No automatic connection to your bank. You decide when to import via CSV.' 
-                : 'Pas de connexion automatique à votre banque. Vous décidez quand importer via CSV.'}
-              </p>
+              <h3>Vous gardez le contrôle</h3>
+              <p>Aucune connexion bancaire obligatoire. Import CSV optionnel si vous le souhaitez.</p>
             </div>
             <div className="no-scan-card animate-on-scroll" style={{ transitionDelay: '100ms' }}>
               <div className="no-scan-icon"><i className="fas fa-database"></i></div>
-              <h3>{isEn ? 'No intrusive data collection' : 'Pas de collecte intrusive'}</h3>
-              <p>{isEn 
-                ? 'We only store what you enter. No tracking of your spending habits.' 
-                : 'Nous ne stockons que ce que vous saisissez. Aucun pistage de vos habitudes.'}
-              </p>
+              <h3>Données minimales</h3>
+              <p>Nous ne stockons que ce que vous saisissez. Pas de tracking de vos habitudes.</p>
             </div>
             <div className="no-scan-card animate-on-scroll" style={{ transitionDelay: '200ms' }}>
               <div className="no-scan-icon"><i className="fas fa-hand-holding-heart"></i></div>
-              <h3>{isEn ? 'Serious and accessible' : 'Sérieux et accessible'}</h3>
-              <p>{isEn 
-                ? 'Premium tool, without the aggressive practices. For your peace of mind.' 
-                : 'Outil premium, sans les pratiques agressives. Pour votre sérénité.'}
-              </p>
+              <h3>Conforme RGPD</h3>
+              <p>Hébergement en France. Suppression de vos données sur simple demande.</p>
             </div>
           </div>
-          <p className="no-scan-tagline">{isEn 
-            ? 'Your budget, your rules. We accompany you without encroaching.' 
-            : 'Votre budget, vos règles. Nous vous accompagnons sans empiéter.'}
-          </p>
+          <p className="no-scan-tagline">Gérer ses finances ne devrait pas compromettre sa vie privée.</p>
         </div>
       </section>
 
@@ -548,9 +791,9 @@ const LandingPage = () => {
       <section id="features" className="features-section">
         <div className="container">
           <div className="section-header animate-on-scroll">
-            <span className="section-badge">{t('features.badge')}</span>
-            <h2>{t('features.title')}</h2>
-            <p>{t('features.subtitle')}</p>
+            <span className="section-badge">Fonctionnalités</span>
+            <h2>Tout ce dont vous avez besoin pour gérer vos finances</h2>
+            <p>Une application budget complète et intuitive. Suivez vos dépenses, épargnez plus et atteignez vos objectifs.</p>
           </div>
           <div className="features-grid">
             {features.map((feature, index) => (
@@ -574,11 +817,10 @@ const LandingPage = () => {
       <section id="pricing" className="pricing-section">
         <div className="container">
           <div className="section-header animate-on-scroll">
-            <span className="section-badge">{t('pricing.badge')}</span>
-            <h2>{t('pricing.title')}</h2>
-            <p>{t('pricing.subtitle')}</p>
+            <span className="section-badge">Tarifs transparents</span>
+            <h2>Choisissez l'offre qui vous correspond</h2>
+            <p>Commencez gratuitement, puis passez à Pro pour débloquer toutes les fonctionnalités. Essai 7 jours sans engagement.</p>
           </div>
-          
           {/* Toggle Mensuel / Annuel */}
           <div className="pricing-toggle">
             <span className={!isAnnual ? 'active' : ''}>{t('common.monthly')}</span>
@@ -589,9 +831,12 @@ const LandingPage = () => {
             >
               <span className="toggle-slider"></span>
             </button>
-            <span className={isAnnual ? 'active' : ''}>
+            <span className={`annual-choice ${isAnnual ? 'active' : ''}`}>
               {t('common.annual')}
               <span className="savings-badge">{t('pricing.savings')}</span>
+              {annualBusinessDiscount > 0 && (
+                <span className="annual-discount-note">Économisez {annualBusinessDiscount}%</span>
+              )}
             </span>
           </div>
 
@@ -608,85 +853,84 @@ const LandingPage = () => {
           </div>
           {/* Réassurance */}
           <div className="pricing-reassurance">
-            <span><i className="fas fa-lock"></i> {isEn ? 'Secure payment' : 'Paiement sécurisé'}</span>
-            <span><i className="fas fa-mouse-pointer"></i> {isEn ? 'Cancel in 1 click' : 'Résiliation en 1 clic'}</span>
-            <span><i className="fas fa-handshake"></i> {isEn ? 'No commitment' : 'Sans engagement'}</span>
-            <span><i className="fas fa-flag"></i> {isEn ? 'Data hosted in France' : 'Données hébergées en France'}</span>
+            <span><i className="fas fa-credit-card"></i> Sans carte bancaire</span>
+            <span><i className="fas fa-bolt"></i> Accès immédiat</span>
+            <span><i className="fas fa-mouse-pointer"></i> Annulation en 1 clic</span>
           </div>
 
           {/* Tableau comparatif */}
           <div className="pricing-comparison animate-on-scroll">
-            <h3>{isEn ? 'Compare our plans' : 'Comparez nos offres'}</h3>
+            <h3>Comparez nos offres</h3>
             <div className="comparison-table-wrapper">
               <table className="comparison-table">
                 <thead>
                   <tr>
-                    <th>{isEn ? 'Features' : 'Fonctionnalités'}</th>
-                    <th>{isEn ? 'Free' : 'Gratuit'}</th>
+                    <th>Fonctionnalités</th>
+                    <th>Gratuit</th>
                     <th className="highlighted">Pro</th>
-                    <th>{isEn ? 'Business' : 'Entreprise'}</th>
+                    <th>Business (Freelance)</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr>
-                    <td>{isEn ? 'Monthly budgets' : 'Budgets mensuels'}</td>
+                    <td>Budgets mensuels</td>
                     <td>1</td>
-                    <td className="highlighted">{isEn ? 'Unlimited' : 'Illimités'}</td>
-                    <td>{isEn ? 'Unlimited' : 'Illimités'}</td>
+                    <td className="highlighted">Illimités</td>
+                    <td>Illimités</td>
                   </tr>
                   <tr>
-                    <td>{isEn ? 'History' : 'Historique'}</td>
-                    <td>{isEn ? '1 month' : '1 mois'}</td>
-                    <td className="highlighted">{isEn ? 'Unlimited' : 'Illimité'}</td>
-                    <td>{isEn ? '10 years' : '10 ans'}</td>
+                    <td>Historique</td>
+                    <td>1 mois</td>
+                    <td className="highlighted">Illimité</td>
+                    <td>10 ans</td>
                   </tr>
                   <tr>
-                    <td>{isEn ? 'Financial health score' : 'Score santé financière'}</td>
+                    <td>Score santé financière</td>
                     <td><i className="fas fa-times"></i></td>
                     <td className="highlighted"><i className="fas fa-check"></i></td>
                     <td><i className="fas fa-check"></i></td>
                   </tr>
                   <tr>
-                    <td>{isEn ? 'AI advice' : 'Conseils IA'}</td>
+                    <td>Conseils IA</td>
                     <td><i className="fas fa-times"></i></td>
                     <td className="highlighted"><i className="fas fa-check"></i></td>
                     <td><i className="fas fa-check"></i></td>
                   </tr>
                   <tr>
-                    <td>{isEn ? 'Savings goals' : 'Objectifs d\'épargne'}</td>
+                    <td>Objectifs d'épargne</td>
                     <td><i className="fas fa-times"></i></td>
                     <td className="highlighted"><i className="fas fa-check"></i></td>
                     <td><i className="fas fa-check"></i></td>
                   </tr>
                   <tr>
-                    <td>{isEn ? 'Bank CSV import' : 'Import CSV bancaire'}</td>
+                    <td>Import CSV bancaire</td>
                     <td><i className="fas fa-times"></i></td>
                     <td className="highlighted"><i className="fas fa-check"></i></td>
                     <td><i className="fas fa-check"></i></td>
                   </tr>
                   <tr>
-                    <td>{isEn ? 'Personal/Business separation' : 'Séparation Perso/Pro'}</td>
+                    <td>Séparation Perso/Pro</td>
                     <td><i className="fas fa-times"></i></td>
                     <td className="highlighted"><i className="fas fa-times"></i></td>
                     <td><i className="fas fa-check"></i></td>
                   </tr>
                   <tr>
-                    <td>{isEn ? 'URSSAF tax calculator' : 'Calcul charges URSSAF'}</td>
+                    <td>Calcul charges URSSAF</td>
                     <td><i className="fas fa-times"></i></td>
                     <td className="highlighted"><i className="fas fa-times"></i></td>
                     <td><i className="fas fa-check"></i></td>
                   </tr>
                   <tr>
-                    <td>{isEn ? 'Accounting export' : 'Export comptable'}</td>
+                    <td>Export comptable</td>
                     <td><i className="fas fa-times"></i></td>
                     <td className="highlighted"><i className="fas fa-times"></i></td>
                     <td><i className="fas fa-check"></i></td>
                   </tr>
                   <tr>
                     <td>Support</td>
-                    <td>{isEn ? 'Community' : 'Communautaire'}</td>
-                    <td className="highlighted">{isEn ? 'Priority' : 'Prioritaire'}</td>
-                    <td>{isEn ? 'Phone' : 'Téléphonique'}</td>
+                    <td>Communautaire</td>
+                    <td className="highlighted">Prioritaire</td>
+                    <td>Téléphonique</td>
                   </tr>
                 </tbody>
               </table>
@@ -694,42 +938,111 @@ const LandingPage = () => {
           </div>
 
           <div className="pricing-footer">
-            <p>{t('pricing.guarantee')}</p>
-            <p className="pricing-note">{t('pricing.secure')}</p>
+            <p>Sans carte bancaire • Accès immédiat • Annulation en 1 clic</p>
           </div>
         </div>
       </section>
 
-      {/* Testimonials Section */}
-      <section id="testimonials" className="testimonials-section">
-        <div className="container">
-          <div className="section-header animate-on-scroll">
-            <span className="section-badge">{t('testimonials.badge')}</span>
-            <h2>{t('testimonials.title')}</h2>
-            <p>{t('testimonials.subtitle')}</p>
-          </div>
-          <div className="testimonials-grid">
-            {testimonials.map((testimonial, index) => (
-              <div 
-                className="testimonial-card animate-on-scroll" 
-                key={index}
-                style={{ transitionDelay: `${index * 150}ms` }}
-              >
-                <div className="testimonial-rating">
-                  {[...Array(testimonial.rating)].map((_, i) => (
-                    <i className="fas fa-star" key={i}></i>
-                  ))}
+      {/* Teaser Gamification Section */}
+      {FEATURE_FLAGS.SCORE_MODULE_ENABLED && (
+        <section id="gamification" className="gamification-teaser-section">
+          <div className="container">
+            <div className="section-header animate-on-scroll">
+              <span className="section-badge">
+                <i className="fas fa-trophy"></i> {isEn ? 'Gamification' : 'Gamification'}
+              </span>
+              <h2>{isEn ? 'Go further with your account' : 'Allez plus loin avec votre compte'}</h2>
+              <p>{isEn ? 'Features reserved for registered members.' : 'Fonctionnalités réservées aux membres inscrits.'}</p>
+            </div>
+            <div className="gamification-grid">
+              <div className="gamification-card animate-on-scroll">
+                <div className="gamification-card-icon">
+                  <i className="fas fa-brain"></i>
                 </div>
-                <p className="testimonial-text">"{testimonial.text}"</p>
-                <div className="testimonial-author">
-                  <div className="author-avatar">{testimonial.avatar}</div>
-                  <div className="author-info">
-                    <div className="author-name">{testimonial.name}</div>
-                    <div className="author-role">{testimonial.role}</div>
-                  </div>
+                <h3>{isEn ? 'Personalized AI Coach' : 'Coach IA personnalisé'}</h3>
+                <p>{isEn ? 'Get a 14-day action plan tailored to your profile.' : 'Recevez un plan d\'action sur 14 jours adapté à votre profil.'}</p>
+                <div className="gamification-card-preview">
+                  <span className="mission-item locked"><i className="fas fa-lock"></i> {isEn ? 'Preview for members' : 'Aperçu réservé aux membres'}</span>
                 </div>
               </div>
-            ))}
+              <div className="gamification-card animate-on-scroll" style={{ transitionDelay: '100ms' }}>
+                <div className="gamification-card-icon">
+                  <i className="fas fa-tasks"></i>
+                </div>
+                <h3>{isEn ? 'Weekly Missions' : 'Missions hebdomadaires'}</h3>
+                <p>{isEn ? 'Micro-actions each week to improve your score.' : 'Des micro-actions chaque semaine pour améliorer votre score.'}</p>
+                <div className="gamification-card-missions">
+                  <span className="mission-item locked"><i className="fas fa-lock"></i> {isEn ? 'Track expenses' : 'Suivre dépenses'}</span>
+                  <span className="mission-item locked"><i className="fas fa-lock"></i> {isEn ? 'Save €50' : 'Épargner 50€'}</span>
+                </div>
+              </div>
+              <div className="gamification-card animate-on-scroll" style={{ transitionDelay: '200ms' }}>
+                <div className="gamification-card-icon">
+                  <i className="fas fa-medal"></i>
+                </div>
+                <h3>{isEn ? 'Badges & Progress' : 'Badges & progression'}</h3>
+                <p>{isEn ? '15 badges to unlock. Become Tiger Master 🐯' : '15 badges à débloquer. Devenez Maître Tigre 🐯'}</p>
+                <div className="gamification-card-badges">
+                  <span className="badge-item">🏆</span>
+                  <span className="badge-item">⭐</span>
+                  <span className="badge-item locked">🔒</span>
+                  <span className="badge-item locked">🔒</span>
+                  <span className="badge-item locked">🔒</span>
+                </div>
+              </div>
+              <div className="gamification-card animate-on-scroll" style={{ transitionDelay: '300ms' }}>
+                <div className="gamification-card-icon">
+                  <i className="fas fa-fire"></i>
+                </div>
+                <h3>{isEn ? 'Streak & Tracking' : 'Serie et suivi'}</h3>
+                <p>{isEn ? 'Track your consistency day by day.' : 'Suivez votre régularité jour après jour.'}</p>
+                <div className="gamification-card-streak">
+                  <span className="streak-flame">🔥</span>
+                  <span className="streak-count">0 {isEn ? 'days' : 'jours'}</span>
+                </div>
+              </div>
+            </div>
+            <div className="gamification-evolutions animate-on-scroll">
+              <div className="gamification-evolutions-head">
+                <h3>{isEn ? 'Tiger Evolutions' : 'Évolutions du tigre'}</h3>
+                <p>{isEn ? 'Unlock each evolution as your score improves.' : 'Débloquez chaque évolution à mesure que votre score progresse.'}</p>
+              </div>
+              <div className="gamification-evolutions-grid">
+                {TIGER_LEVELS.map((level) => (
+                  <div className="gamification-evolution-card" key={level.key}>
+                    <img src={level.src} alt={isEn ? `${level.en} tiger` : `Tigre ${level.fr}`} loading="lazy" decoding="async" />
+                    <span>{isEn ? level.en : level.fr}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="gamification-cta">
+              <Button as={Link} to="/pricing" className="btn-primary btn-large" variant="primary" size="large" icon="fa-rocket" onClick={() => trackLandingCta('gamification', 'pricing', 'secondary')}>
+                {secondaryCtaLabel}
+              </Button>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Pourquoi BudgetPro */}
+      <section className="testimonials-section">
+        <div className="container">
+          <div className="section-header animate-on-scroll">
+            <span className="section-badge">Pourquoi nous choisir</span>
+            <h2>L'application budget qui respecte ses utilisateurs</h2>
+            <p>Rejoignez les Français qui ont choisi BudgetPro pour gérer leurs finances personnelles.</p>
+          </div>
+          <div className="testimonials-grid">
+            <div className="testimonial-card animate-on-scroll">
+              <p className="testimonial-text">Prise en main en 2 minutes</p>
+            </div>
+            <div className="testimonial-card animate-on-scroll" style={{ transitionDelay: '120ms' }}>
+              <p className="testimonial-text">Vos données restent privées</p>
+            </div>
+            <div className="testimonial-card animate-on-scroll" style={{ transitionDelay: '240ms' }}>
+              <p className="testimonial-text">Sans engagement, résiliez quand vous voulez</p>
+            </div>
           </div>
         </div>
       </section>
@@ -771,9 +1084,9 @@ const LandingPage = () => {
             ))}
           </div>
           <div className="blog-cta">
-            <Link to="/blog" className="btn-secondary btn-large">
-              <i className="fas fa-th-large"></i> {t('common.viewAllArticles')}
-            </Link>
+            <Button as={Link} to="/blog" className="btn-secondary btn-large" variant="secondary" size="large" icon="fa-th-large">
+              {t('common.viewAllArticles')}
+            </Button>
           </div>
         </div>
       </section>
@@ -807,10 +1120,9 @@ const LandingPage = () => {
           </div>
           {!showAllFaqs && faqs.length > 8 && (
             <div className="faq-show-more">
-              <button onClick={() => setShowAllFaqs(true)} className="btn-show-more">
-                <i className="fas fa-plus-circle"></i>
+              <Button onClick={() => setShowAllFaqs(true)} className="btn-show-more" variant="secondary" size="large" icon="fa-plus-circle">
                 {i18n.language === 'en' ? `Show ${faqs.length - 8} more questions` : `Voir les ${faqs.length - 8} autres questions`}
-              </button>
+              </Button>
             </div>
           )}
         </div>
@@ -820,31 +1132,17 @@ const LandingPage = () => {
       <section className="cta-section">
         <div className="container">
           <div className="cta-content animate-on-scroll">
-            <h2>{t('cta.title')}</h2>
-            <p>{t('cta.subtitle')}</p>
-            <Link to="/register" className="btn-primary btn-large">
-              <i className="fas fa-rocket"></i>
-              {t('common.startFree')}
-            </Link>
-            <p className="cta-note">{t('cta.note')}</p>
-            <div className="cta-trust-badges">
-              <div className="cta-trust-badge">
-                <i className="fas fa-shield-alt"></i>
-                <span>{i18n.language === 'en' ? 'GDPR compliant' : 'Conforme RGPD'}</span>
-              </div>
-              <div className="cta-trust-badge">
-                <i className="fas fa-lock"></i>
-                <span>{i18n.language === 'en' ? 'AES-256 encryption' : 'Chiffrement AES-256'}</span>
-              </div>
-              <div className="cta-trust-badge">
-                <i className="fas fa-server"></i>
-                <span>{i18n.language === 'en' ? 'EU servers' : 'Serveurs EU'}</span>
-              </div>
-              <div className="cta-trust-badge">
-                <i className="fas fa-star"></i>
-                <span>4.9/5</span>
-              </div>
+            <h2>Prêt à reprendre le contrôle de votre budget ?</h2>
+            <p>Rejoignez BudgetPro gratuitement et commencez à mieux gérer vos finances dès aujourd'hui.</p>
+            <div className="cta-buttons">
+              <Button as="a" href="#demo-widget" className="btn-primary btn-large" variant="primary" size="large" icon="fa-play" onClick={() => trackLandingCta('final_cta', 'demo_widget', 'primary')}>
+                {primaryCtaLabel}
+              </Button>
+              <Button as={Link} to="/pricing" className="btn-secondary btn-large" variant="secondary" size="large" icon="fa-rocket" onClick={() => trackLandingCta('final_cta', 'pricing', 'secondary')}>
+                {secondaryCtaLabel}
+              </Button>
             </div>
+            <p className="cta-note">Sans carte bancaire • Accès immédiat • Annulation en 1 clic</p>
           </div>
         </div>
       </section>
@@ -852,10 +1150,9 @@ const LandingPage = () => {
 
       {/* Floating CTA - Mobile */}
       <div className="floating-cta-mobile">
-        <Link to="/register" className="floating-cta-btn">
-          <i className="fas fa-rocket"></i>
-          {t('common.startFree')}
-        </Link>
+        <Button as="a" href="#demo-widget" className="floating-cta-btn" variant="primary" size="large" icon="fa-play" onClick={() => trackLandingCta('floating_mobile', 'demo_widget', 'primary')}>
+          {primaryCtaLabel}
+        </Button>
       </div>
 
       {/* Footer */}
@@ -863,11 +1160,10 @@ const LandingPage = () => {
         <div className="container">
           <div className="footer-grid">
             <div className="footer-col">
-              <Link to="/" className="footer-logo">
-                <i className="fas fa-chart-line"></i>
-                <span>BudgetPro</span>
+              <Link to="/" className="footer-logo" aria-label="Accueil BudgetPro">
+                <img src={BRAND_LOGO} alt="Logo BudgetPro" className="brand-logo" />
               </Link>
-              <p>{t('footer.tagline')}</p>
+              <p>L'application de gestion de budget qui vous aide à suivre vos dépenses, économiser plus et atteindre vos objectifs financiers.</p>
               <div className="social-links">
                 <a href="https://www.instagram.com/budgetprofr/" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
                   <i className="fab fa-instagram"></i>
@@ -896,6 +1192,7 @@ const LandingPage = () => {
               <h3>{t('footer.resources')}</h3>
               <ul>
                 <li><Link to="/blog">{t('common.blog')}</Link></li>
+                <li><Link to="/outils">{isEn ? 'Free tools' : 'Outils gratuits'}</Link></li>
                 <li><Link to="/about">{t('common.about')}</Link></li>
                 <li><Link to="/contact">{t('common.contact')}</Link></li>
               </ul>
@@ -912,7 +1209,7 @@ const LandingPage = () => {
           </div>
           <div className="footer-bottom">
             <p>{t('footer.copyright')}</p>
-            <p>{t('footer.madeWith')}</p>
+            <p>Produit conçu pour une gestion de budget claire et responsable.</p>
           </div>
         </div>
       </footer>

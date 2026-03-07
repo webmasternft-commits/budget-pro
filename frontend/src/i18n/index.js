@@ -19,8 +19,9 @@ i18n
     supportedLngs: ['fr', 'en'],
     
     detection: {
-      // Ordre de détection : localStorage > navigator > htmlTag
-      order: ['localStorage', 'navigator', 'htmlTag'],
+      // Ordre de détection : localStorage > htmlTag > navigator
+      // Permet de garder le français par défaut (index.html lang="fr")
+      order: ['localStorage', 'htmlTag', 'navigator'],
       caches: ['localStorage'],
       lookupLocalStorage: 'i18nextLng',
     },

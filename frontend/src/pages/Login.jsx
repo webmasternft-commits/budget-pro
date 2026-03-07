@@ -6,10 +6,11 @@ import { useTheme } from '../context/ThemeContext';
 import { Button, Input, Card } from '../components/ui';
 import LanguageSelector from '../components/LanguageSelector';
 import { trackLogin } from '../lib/analytics';
+import SEOHead from '../components/SEOHead';
 import './Auth.css';
 
 const Login = () => {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -59,6 +60,13 @@ const Login = () => {
 
   return (
     <div className="auth-page">
+      <SEOHead
+        title="Connexion - BudgetPro"
+        description="Connectez-vous à votre compte BudgetPro pour retrouver vos budgets et suivre vos dépenses en toute sécurité."
+        path="/login"
+        image="https://budgetpro.fr/og/landing.png"
+        noindex
+      />
       {/* Background Elements */}
       <div className="auth-bg-elements">
         <div className="bg-circle bg-circle-1"></div>
@@ -69,9 +77,14 @@ const Login = () => {
       {/* Theme Toggle & Language */}
       <div className="auth-top-actions">
         <LanguageSelector variant="minimal" />
-        <button className="auth-theme-toggle" onClick={toggleTheme} aria-label={isDark ? (i18n.language === 'en' ? 'Switch to light mode' : 'Passer en mode clair') : (i18n.language === 'en' ? 'Switch to dark mode' : 'Passer en mode sombre')}>
-          <i className={`fas fa-${isDark ? 'sun' : 'moon'}`}></i>
-        </button>
+        <Button
+          className="auth-theme-toggle"
+          variant="ghost"
+          size="medium"
+          onClick={toggleTheme}
+          ariaLabel={isDark ? 'Passer en mode clair' : 'Passer en mode sombre'}
+          icon={`fa-${isDark ? 'sun' : 'moon'}`}
+        />
       </div>
 
       <div className="auth-container">
@@ -137,28 +150,28 @@ const Login = () => {
 
             <form onSubmit={handleSubmit} className="auth-form">
               {error && (
-                <div className={`auth-alert ${requiresVerification ? 'auth-alert-warning' : 'auth-alert-error'}`}>
+                <div id="login-form-error" className={`auth-alert ${requiresVerification ? 'auth-alert-warning' : 'auth-alert-error'}`} role="alert">
                   <i className={`fas ${requiresVerification ? 'fa-envelope' : 'fa-exclamation-circle'}`}></i>
                   <div className="auth-alert-content">
                     <span>{error}</span>
                     {requiresVerification && (
                       <div className="auth-resend-section">
                         {!resendSuccess ? (
-                          <button 
+                          <Button
                             type="button"
                             onClick={handleResendVerification}
-                            disabled={resendLoading}
+                            loading={resendLoading}
+                            loadingText="Envoi..."
                             className="auth-resend-btn"
+                            variant="ghost"
+                            size="small"
+                            icon="fa-paper-plane"
                           >
-                            {resendLoading ? (
-                              <><i className="fas fa-spinner fa-spin"></i> {i18n.language === 'en' ? 'Sending...' : 'Envoi...'}</>
-                            ) : (
-                              <><i className="fas fa-paper-plane"></i> {i18n.language === 'en' ? 'Resend verification email' : 'Renvoyer l\'email de vérification'}</>
-                            )}
-                          </button>
+                            Renvoyer l email de verification
+                          </Button>
                         ) : (
                           <span className="auth-resend-success">
-                            <i className="fas fa-check"></i> {i18n.language === 'en' ? 'Email sent! Check your inbox.' : 'Email envoyé ! Vérifiez votre boîte de réception.'}
+                            <i className="fas fa-check"></i> Email envoye. Verifiez votre boite de reception.
                           </span>
                         )}
                       </div>
@@ -170,10 +183,12 @@ const Login = () => {
               <Input
                 label={t('common.email')}
                 type="email"
+                name="email"
                 icon="fa-envelope"
                 placeholder={t('auth.emailPlaceholder')}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                aria-describedby={error ? 'login-form-error' : undefined}
                 required
                 disabled={loading}
               />
@@ -181,17 +196,19 @@ const Login = () => {
               <Input
                 label={t('common.password')}
                 type="password"
+                name="password"
                 icon="fa-lock"
                 placeholder="••••••••"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+                aria-describedby={error ? 'login-form-error' : undefined}
                 required
                 disabled={loading}
               />
 
               <div className="auth-options">
                 <label className="auth-remember">
-                  <input type="checkbox" />
+                  <input id="login-remember-me" name="rememberMe" type="checkbox" />
                   <span>{t('auth.rememberMe')}</span>
                 </label>
                 <Link to="/forgot-password" className="auth-forgot">

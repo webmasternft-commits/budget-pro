@@ -14,16 +14,18 @@ const DEFAULT_IMAGE = `${SITE_URL}/og-image.jpg`;
  * @param {object} jsonLd - Schema.org JSON-LD data
  */
 const SEOHead = ({
-  title = 'BudgetPro - Gestion de Budget Gratuite | App #1 France',
-  description = 'Application gratuite de gestion de budget personnel et familial. Gérez votre budget mensuel, suivez vos dépenses et atteignez vos objectifs financiers.',
+  title = 'BudgetPro - Gestion de Budget Gratuite',
+  description = 'Application de gestion de budget personnel et familial. Gérez votre budget mensuel, suivez vos dépenses et atteignez vos objectifs financiers.',
   path = '',
   image = DEFAULT_IMAGE,
   type = 'website',
   article = null,
   jsonLd = null,
-  noindex = false
+  noindex = false,
+  canonicalPath = null,
 }) => {
   const fullUrl = `${SITE_URL}${path}`;
+  const canonicalUrl = `${SITE_URL}${canonicalPath ?? path}`;
   const fullTitle = title.includes('BudgetPro') ? title : `${title} - BudgetPro`;
 
   return (
@@ -35,7 +37,7 @@ const SEOHead = ({
       {noindex && <meta name="robots" content="noindex, nofollow" />}
 
       {/* Canonical URL */}
-      <link rel="canonical" href={fullUrl} />
+      <link rel="canonical" href={canonicalUrl} />
 
       {/* Open Graph / Facebook */}
       <meta property="og:type" content={type} />

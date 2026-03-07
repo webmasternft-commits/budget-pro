@@ -1,4 +1,7 @@
 import prisma from '../lib/prisma.js';
+import { createStreakService } from '../lib/gamification/streakService.js';
+
+const streakService = createStreakService(prisma);
 
 // Ordre des mois pour le tri chronologique
 const MONTHS_ORDER = {
@@ -149,10 +152,19 @@ export const saveBudget = async (req, res) => {
       }
     });
 
+    const timezoneHint = req.headers['x-timezone'];
+    const streakMark = await streakService.markDaily(userId, { headerTimezone: timezoneHint });
+
     res.json({
       success: true,
       message: 'Budget saved successfully',
-      data: { budget }
+      data: {
+        budget,
+        streak: {
+          daily_current: streakMark.state.daily.current,
+          milestone_reached: streakMark.milestone,
+        },
+      }
     });
   } catch (error) {
     console.error('Save budget error:', error);

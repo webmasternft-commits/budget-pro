@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import StaticHeader from '../components/StaticHeader';
+import SEOHead from '../components/SEOHead';
 import './StaticPages.css';
 import './LegalPages.css';
 
@@ -17,6 +18,13 @@ const Privacy = () => {
 
   return (
     <div className="static-page legal-page">
+      <SEOHead
+        title={i18n.language === 'en' ? 'Privacy Policy - BudgetPro' : 'Politique de Confidentialité - BudgetPro'}
+        description={i18n.language === 'en'
+          ? 'Learn how BudgetPro collects, protects, and processes your personal data.'
+          : 'Découvrez comment BudgetPro collecte, protège et traite vos données personnelles.'}
+        path="/privacy"
+      />
       <StaticHeader />
 
       {/* Hero */}

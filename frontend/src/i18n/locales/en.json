@@ -119,7 +119,7 @@
     "enterpriseFeatures": "Enterprise Features"
   },
   "hero": {
-    "badge": "🚀 +50,000 active users",
+    "badge": "🚀 Budget app",
     "title": "Take control of",
     "titleHighlight": "your finances",
     "titleEnd": "today",
@@ -248,7 +248,7 @@
     "badge": "FAQ",
     "q1": {
       "question": "What are the best mobile apps for personal budget management?",
-      "answer": "BudgetPro is the #1 budget management app in France. It combines real-time expense tracking, automatic categorization, savings goals and visual dashboards. Available on mobile and desktop, it's free to start with Pro plans for advanced features."
+      "answer": "BudgetPro is a budget management app in France. It combines real-time expense tracking, automatic categorization, savings goals and visual dashboards. Available on mobile and desktop, it's free to start with Pro plans for advanced features."
     },
     "q2": {
       "question": "How to use an online platform to create a forecast budget?",
@@ -369,11 +369,11 @@
   },
   "cta": {
     "title": "Ready to transform your financial management?",
-    "subtitle": "Join 50,000+ users already saving with BudgetPro",
+    "subtitle": "Join users already saving with BudgetPro",
     "note": "✓ Start for free • ✓ No credit card • ✓ 7-day Pro trial"
   },
   "footer": {
-    "tagline": "The #1 budget management app",
+    "tagline": "The budget app to stay in control",
     "product": "Product",
     "resources": "Resources",
     "legal": "Legal",
@@ -388,7 +388,7 @@
     "loginTitle": "Login to your account",
     "loginSubtitle": "Access your BudgetPro dashboard",
     "registerTitle": "Create your account",
-    "registerSubtitle": "Join +50,000 users who manage their money better",
+    "registerSubtitle": "Join users who manage their money better",
     "forgotPassword": "Forgot password?",
     "forgotPasswordTitle": "Reset your password",
     "forgotPasswordSubtitle": "Enter your email to receive a reset link",

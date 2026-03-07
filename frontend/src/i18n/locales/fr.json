@@ -2,7 +2,7 @@
   "common": {
     "login": "Connexion",
     "register": "S'inscrire",
-    "tryFree": "Essayer Gratuitement",
+    "tryFree": "Commencer Gratuitement",
     "startFree": "Commencer Gratuitement",
     "watchDemo": "Voir la Démo",
     "learnMore": "En savoir plus",
@@ -35,7 +35,7 @@
     "monthly": "Mensuel",
     "annual": "Annuel",
     "forever": "Pour toujours",
-    "popular": "POPULAIRE",
+    "popular": "Recommande",
     "min": "min",
     "lightMode": "Mode clair",
     "darkMode": "Mode sombre",
@@ -119,11 +119,11 @@
     "enterpriseFeatures": "Fonctionnalités Entreprise"
   },
   "hero": {
-    "badge": "🚀 +50,000 utilisateurs actifs",
+    "badge": "🚀 Application de budget",
     "title": "Prenez le contrôle de",
     "titleHighlight": "vos finances",
     "titleEnd": "dès aujourd'hui",
-    "description": "Gérez votre budget simplement, suivez vos dépenses en temps réel et atteignez vos objectifs d'épargne. L'application de gestion budgétaire préférée des Français.",
+    "description": "Gérez votre budget simplement, suivez vos dépenses en temps réel et atteignez vos objectifs d'épargne.",
     "trustFree": "Commencez gratuitement",
     "trustNoCard": "Sans carte bancaire",
     "trustSetup": "Prêt en 2 min"
@@ -186,32 +186,32 @@
     "pro": {
       "name": "Pro",
       "description": "Moins d'un café par jour pour maîtriser vos finances. Sérieux, accessible, sans engagement.",
-      "cta": "Essayer Pro 7 jours — Gratuit"
+      "cta": "Commencer l'essai Pro (7 jours)"
     },
     "enterprise": {
-      "name": "Business",
+      "name": "Business (Freelance)",
       "description": "Tout le Pro + outils professionnels. Un investissement rentabilisé dès la première déclaration.",
       "cta": "Essayer 7 jours gratuit"
     }
   },
   "testimonials": {
-    "title": "Ils nous font confiance",
-    "subtitle": "Découvrez ce que disent nos utilisateurs",
-    "badge": "Témoignages",
+    "title": "Pourquoi BudgetPro",
+    "subtitle": "Simple, clair et respectueux de votre vie privée",
+    "badge": "Pourquoi BudgetPro",
     "t1": {
-      "text": "BudgetPro a révolutionné ma gestion financière. J'ai économisé 30% sur mes dépenses en seulement 3 mois !",
-      "name": "Sophie Martin",
-      "role": "Entrepreneure"
+      "text": "Simple à prendre en main.",
+      "name": "BudgetPro",
+      "role": "Produit"
     },
     "t2": {
-      "text": "Interface intuitive et rapide. La synchronisation cloud est parfaite. Je recommande à 100% !",
-      "name": "Thomas Dubois",
-      "role": "Développeur"
+      "text": "Respectueux de votre vie privée.",
+      "name": "BudgetPro",
+      "role": "Produit"
     },
     "t3": {
-      "text": "J'ai commencé avec le plan gratuit et j'ai rapidement upgradé vers Pro pour les objectifs d'épargne. Je recommande !",
-      "name": "Marie Lefebvre",
-      "role": "Étudiante"
+      "text": "Résiliation en 1 clic.",
+      "name": "BudgetPro",
+      "role": "Produit"
     }
   },
   "blog": {
@@ -248,7 +248,7 @@
     "badge": "FAQ",
     "q1": {
       "question": "Quelles sont les meilleures applications mobiles pour la gestion de budget personnel en France ?",
-      "answer": "BudgetPro est l'application #1 de gestion de budget en France. Elle combine suivi des dépenses en temps réel, catégorisation automatique, objectifs d'épargne et tableaux de bord visuels. Disponible sur mobile et desktop, elle est gratuite pour démarrer et propose des plans Pro pour les fonctionnalités avancées."
+      "answer": "BudgetPro est une application de gestion de budget en France. Elle combine suivi des dépenses en temps réel, catégorisation automatique, objectifs d'épargne et tableaux de bord visuels. Disponible sur mobile et desktop, elle est gratuite pour démarrer et propose des plans Pro pour les fonctionnalités avancées."
     },
     "q2": {
       "question": "Comment utiliser une plateforme en ligne pour créer un budget prévisionnel ?",
@@ -369,11 +369,11 @@
   },
   "cta": {
     "title": "Prêt à transformer votre gestion financière ?",
-    "subtitle": "Rejoignez 50,000+ utilisateurs qui économisent déjà avec BudgetPro",
+    "subtitle": "Rejoignez des utilisateurs qui economisent deja avec BudgetPro",
     "note": "✓ Commencez gratuitement • ✓ Sans carte bancaire • ✓ Essai Pro 7 jours"
   },
   "footer": {
-    "tagline": "L'application #1 de gestion budgétaire en France",
+    "tagline": "L'application de gestion budgetaire pour garder le controle",
     "product": "Produit",
     "resources": "Ressources",
     "legal": "Légal",
@@ -382,19 +382,19 @@
     "cookies": "Cookies",
     "legalNotice": "Mentions légales",
     "copyright": "© 2026 BudgetPro. Tous droits réservés.",
-    "madeWith": "Made with ❤️ in France"
+    "madeWith": "Fait avec ❤️ en France"
   },
   "auth": {
     "loginTitle": "Connexion à votre compte",
-    "loginSubtitle": "Accédez à votre tableau de bord BudgetPro",
+    "loginSubtitle": "Retrouvez vos budgets en toute securite. Aucune pub, aucun spam.",
     "registerTitle": "Créer votre compte",
-    "registerSubtitle": "Rejoignez +50,000 utilisateurs qui gèrent mieux leur argent",
+    "registerSubtitle": "Inscription en 2 etapes. Sans carte bancaire, sans engagement.",
     "forgotPassword": "Mot de passe oublié ?",
-    "forgotPasswordTitle": "Réinitialiser le mot de passe",
-    "forgotPasswordSubtitle": "Entrez votre email pour recevoir un lien de réinitialisation",
+    "forgotPasswordTitle": "Reinitialiser le mot de passe",
+    "forgotPasswordSubtitle": "Entrez votre email. Nous enverrons un lien unique, sans message commercial.",
     "resetPassword": "Réinitialiser",
     "backToLogin": "Retour à la connexion",
-    "emailSent": "Email envoyé ! Vérifiez votre boîte de réception.",
+    "emailSent": "Email envoye. Verifiez votre boite de reception.",
     "noAccount": "Pas encore de compte ?",
     "hasAccount": "Déjà un compte ?",
     "orContinueWith": "Ou continuer avec",
@@ -414,8 +414,8 @@
       "passwordTooShort": "Le mot de passe doit contenir au moins 8 caractères",
       "passwordsNoMatch": "Les mots de passe ne correspondent pas",
       "nameRequired": "Le nom est requis",
-      "loginFailed": "Échec de la connexion. Vérifiez vos identifiants.",
-      "registerFailed": "Échec de l'inscription. Réessayez plus tard."
+      "loginFailed": "Connexion impossible. Verifiez votre email et votre mot de passe.",
+      "registerFailed": "Inscription impossible pour le moment. Reessayez dans quelques instants."
     }
   },
   "dashboard": {

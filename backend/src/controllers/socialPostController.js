@@ -8,10 +8,16 @@ import nodemailer from 'nodemailer';
 
 // Transporteur SMTP
 const getTransporter = () => {
+  const smtpHost = process.env.SMTP_HOST || 'smtp.hostinger.com';
+  const smtpPort = Number(process.env.SMTP_PORT || 587);
+  const smtpSecure = String(process.env.SMTP_SECURE || (smtpPort === 465)).toLowerCase() === 'true';
+  const smtpRequireTls = String(process.env.SMTP_REQUIRE_TLS || (smtpPort === 587)).toLowerCase() === 'true';
+
   return nodemailer.createTransport({
-    host: 'smtp.hostinger.com',
-    port: 465,
-    secure: true,
+    host: smtpHost,
+    port: smtpPort,
+    secure: smtpSecure,
+    requireTLS: smtpRequireTls,
     auth: {
       user: process.env.SMTP_USER || 'contact@budgetpro.fr',
       pass: process.env.SMTP_PASSWORD
@@ -426,7 +432,7 @@ export const generateSocialPosts = async (req, res) => {
     }
 
     await transporter.sendMail({
-      from: '"BudgetPro Bot 🤖" <contact@budgetpro.fr>',
+      from: `"BudgetPro Bot 🤖" <${process.env.SMTP_FROM || process.env.SMTP_USER || 'contact@budgetpro.fr'}>`,
       to: 'contact@budgetpro.fr',
       subject: `📱 Posts sociaux - ${article.title}`,
       html: emailHTML,

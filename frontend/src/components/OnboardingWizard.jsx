@@ -2,9 +2,10 @@ import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import { authService } from '../services/authService';
+import { trackOnboardingStarted, trackOnboardingCompleted, trackOnboardingSkipped } from '../lib/analytics';
 import './OnboardingWizard.css';
 
-const OnboardingWizard = ({ onComplete, onSkip }) => {
+const OnboardingWizard = ({ onComplete, onSkip, forceVisible = false }) => {
   const { t, i18n } = useTranslation();
   const { user, updateUser } = useAuth();
   const isEn = i18n.language === 'en';
@@ -13,6 +14,7 @@ const OnboardingWizard = ({ onComplete, onSkip }) => {
   const [step, setStep] = useState(0);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
+  const [startedTracked, setStartedTracked] = useState(false);
 
   // Données collectées
   const [financialGoal, setFinancialGoal] = useState('');
@@ -23,11 +25,22 @@ const OnboardingWizard = ({ onComplete, onSkip }) => {
 
   useEffect(() => {
     if (!user) return;
+    if (forceVisible) {
+      setVisible(true);
+      return;
+    }
     if (!user.onboardingCompleted) {
       const timer = setTimeout(() => setVisible(true), 500);
       return () => clearTimeout(timer);
     }
-  }, [user]);
+  }, [user, forceVisible]);
+
+  useEffect(() => {
+    if (visible && !startedTracked) {
+      trackOnboardingStarted();
+      setStartedTracked(true);
+    }
+  }, [visible, startedTracked]);
 
   const handleSkip = async () => {
     try {
@@ -38,6 +51,7 @@ const OnboardingWizard = ({ onComplete, onSkip }) => {
       } else {
         updateUser({ onboardingCompleted: true });
       }
+      trackOnboardingSkipped(step + 1);
       setVisible(false);
       onSkip?.();
     } catch (err) {
@@ -79,6 +93,7 @@ const OnboardingWizard = ({ onComplete, onSkip }) => {
         updateUser({ onboardingCompleted: true });
       }
 
+      trackOnboardingCompleted(steps.length);
       setVisible(false);
       onComplete?.(response?.data?.data?.budget || null);
     } catch (err) {

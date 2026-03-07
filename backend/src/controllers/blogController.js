@@ -1272,7 +1272,7 @@ export const prerenderArticle = async (req, res) => {
     </article>
     <section>
       <h2>Gérez votre budget avec BudgetPro</h2>
-      <p>Rejoignez +50 000 utilisateurs qui gèrent leur budget avec BudgetPro. Application gratuite de gestion de budget personnel.</p>
+      <p>Rejoignez des utilisateurs qui gerent leur budget avec BudgetPro. Application gratuite de gestion de budget personnel.</p>
       <a href="${SITE_URL}/register">Créer un compte gratuit</a>
     </section>
   </main>

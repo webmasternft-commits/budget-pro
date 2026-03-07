@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useTheme } from '../context/ThemeContext';
 import { Button, Input, Card } from '../components/ui';
 import api from '../services/api';
+import SEOHead from '../components/SEOHead';
 import './Auth.css';
 
 const ForgotPassword = () => {
@@ -29,6 +30,13 @@ const ForgotPassword = () => {
 
   return (
     <div className="auth-page">
+      <SEOHead
+        title="Mot de passe oublie - BudgetPro"
+        description="Recevez un lien securise pour reinitialiser votre mot de passe BudgetPro."
+        path="/forgot-password"
+        image="https://budgetpro.fr/og/landing.png"
+        noindex
+      />
       {/* Background Elements */}
       <div className="auth-bg-elements">
         <div className="bg-circle bg-circle-1"></div>

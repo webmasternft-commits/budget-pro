@@ -1,7 +1,8 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
+import SEOHead from '../components/SEOHead';
 import './NotFound.css';
 
 const NotFound = () => {
@@ -9,9 +10,19 @@ const NotFound = () => {
   const { isDark } = useTheme();
   const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
 
   return (
     <div className={`not-found-page ${isDark ? 'dark' : ''}`}>
+      <SEOHead
+        title={i18n.language === 'en' ? 'Page not found - BudgetPro' : 'Page introuvable - BudgetPro'}
+        description={i18n.language === 'en'
+          ? 'The page you are looking for does not exist.'
+          : "La page que vous recherchez n'existe pas."}
+        path={location.pathname}
+        canonicalPath="/"
+        noindex
+      />
       <div className="not-found-container">
         {/* Animated background elements */}
         <div className="floating-elements">

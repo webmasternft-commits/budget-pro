@@ -1,11 +1,13 @@
 import { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { Button, Input, Card } from '../components/ui';
 import LanguageSelector from '../components/LanguageSelector';
-import { trackSignup, trackTrialStarted } from '../lib/analytics';
+import { trackSignup, trackSignupStepCompleted, trackTrialStarted } from '../lib/analytics';
+import { runDemoOnboarding } from '../services/demoOnboardingService';
+import SEOHead from '../components/SEOHead';
 import './Auth.css';
 
 const Register = () => {
@@ -15,27 +17,158 @@ const Register = () => {
     lastName: '',
     email: '',
     password: '',
-    confirmPassword: ''
+    confirmPassword: '',
+    goal: ''
   });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [step, setStep] = useState(1);
+  const [acceptTerms, setAcceptTerms] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState({});
+  const [touchedFields, setTouchedFields] = useState({});
   const [registrationComplete, setRegistrationComplete] = useState(false);
   const { register } = useAuth();
   const { isDark, toggleTheme } = useTheme();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+
+  const isDemoSignup = searchParams.get('from') === 'demo';
+  const demoAction = searchParams.get('action');
+  const resolvePostSignupRedirect = () => {
+    switch (demoAction) {
+      case 'coach':
+      case 'missions':
+      case 'badges':
+      case 'streak':
+      case 'save':
+      case 'history':
+      default:
+        return '/dashboard';
+    }
+  };
+
+  const validateEmail = (email) => {
+    const normalized = String(email || '').trim();
+    if (!normalized) return t('auth.errors.invalidEmail');
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return emailRegex.test(normalized) ? null : t('auth.errors.invalidEmail');
+  };
+
+  const validateOptionalName = (value, isFirstName = true) => {
+    const normalized = String(value || '').trim();
+    if (!normalized) return null;
+    if (normalized.length < 2) {
+      return isFirstName
+        ? 'Le prenom doit contenir au moins 2 caracteres'
+        : 'Le nom doit contenir au moins 2 caracteres';
+    }
+    return null;
+  };
+
+  const validateField = (name, value, data = formData) => {
+    if (name === 'email') return validateEmail(value);
+    if (name === 'password') return validatePassword(value || '');
+    if (name === 'confirmPassword') {
+      if (!value) return 'Veuillez confirmer votre mot de passe';
+      if (value !== data.password) return t('auth.errors.passwordsNoMatch');
+      return null;
+    }
+    if (name === 'firstName') return validateOptionalName(value, true);
+    if (name === 'lastName') return validateOptionalName(value, false);
+    if (name === 'goal') {
+      return value
+        ? null
+        : 'Veuillez selectionner votre objectif principal';
+    }
+    return null;
+  };
+
+  const markFieldsTouched = (fields) => {
+    setTouchedFields((prev) => {
+      const next = { ...prev };
+      fields.forEach((field) => {
+        next[field] = true;
+      });
+      return next;
+    });
+  };
+
+  const collectErrors = (fields, data = formData) => {
+    const nextErrors = {};
+    fields.forEach((field) => {
+      const fieldError = validateField(field, data[field], data);
+      if (fieldError) nextErrors[field] = fieldError;
+    });
+    return nextErrors;
+  };
+
+  const isStep1Valid = () => {
+    return !validateEmail(formData.email)
+      && !validatePassword(formData.password)
+      && !validateField('confirmPassword', formData.confirmPassword, formData);
+  };
+
+  const isStep2Valid = () => {
+    const step2Errors = collectErrors(['firstName', 'lastName', 'goal'], formData);
+    return Object.keys(step2Errors).length === 0 && acceptTerms;
+  };
+
+  const toTitleCase = (value) => {
+    const normalized = String(value || '').trim().toLowerCase();
+    if (!normalized) return '';
+    return normalized.charAt(0).toUpperCase() + normalized.slice(1);
+  };
+
+  const resolveNameDefaults = () => {
+    const safeFirst = String(formData.firstName || '').trim();
+    const safeLast = String(formData.lastName || '').trim();
+    if (safeFirst && safeLast) {
+      return { firstName: safeFirst, lastName: safeLast };
+    }
+
+    const emailLocalPart = String(formData.email || '').split('@')[0] || '';
+    const chunks = emailLocalPart
+      .split(/[._-]+/)
+      .map((chunk) => chunk.replace(/[^a-zA-Z]/g, ''))
+      .filter((chunk) => chunk.length >= 2);
+
+    const fallbackFirst = toTitleCase(chunks[0] || 'Utilisateur');
+    const fallbackLast = toTitleCase(chunks[1] || 'Budgetpro');
+    return {
+      firstName: safeFirst || fallbackFirst,
+      lastName: safeLast || fallbackLast
+    };
+  };
 
   const handleChange = (e) => {
-    setFormData({
+    const { name, value } = e.target;
+    const nextData = {
       ...formData,
-      [e.target.name]: e.target.value
-    });
+      [name]: value
+    };
+    setFormData(nextData);
+    setError('');
+    if (touchedFields[name]) {
+      setFieldErrors((prev) => ({
+        ...prev,
+        [name]: validateField(name, value, nextData)
+      }));
+    }
+  };
+
+  const handleBlur = (e) => {
+    const { name, value } = e.target;
+    setTouchedFields((prev) => ({ ...prev, [name]: true }));
+    setFieldErrors((prev) => ({
+      ...prev,
+      [name]: validateField(name, value, formData)
+    }));
   };
 
   const validatePassword = (password) => {
     if (password.length < 8) return t('auth.errors.passwordTooShort');
-    if (!/[a-zA-Z]/.test(password)) return i18n.language === 'en' ? 'Password must contain at least one letter' : 'Le mot de passe doit contenir au moins une lettre';
-    if (!/[0-9]/.test(password)) return i18n.language === 'en' ? 'Password must contain at least one number' : 'Le mot de passe doit contenir au moins un chiffre';
+    if (!/[a-zA-Z]/.test(password)) return 'Le mot de passe doit contenir au moins une lettre';
+    if (!/[0-9]/.test(password)) return 'Le mot de passe doit contenir au moins un chiffre';
     return null;
   };
 
@@ -49,46 +182,74 @@ const Register = () => {
   };
 
   const handleNextStep = () => {
-    if (!formData.firstName.trim() || !formData.lastName.trim()) {
-      setError(t('auth.errors.nameRequired'));
+    const fields = ['email', 'password', 'confirmPassword'];
+    const nextErrors = collectErrors(fields, formData);
+    markFieldsTouched(fields);
+    setFieldErrors((prev) => ({ ...prev, ...nextErrors }));
+    if (Object.keys(nextErrors).length > 0) {
+      setError('Veuillez corriger les champs en erreur');
       return;
     }
     setError('');
+    trackSignupStepCompleted({
+      step: 1,
+      source: 'register',
+      flow: isDemoSignup ? 'demo' : 'standard',
+    });
     setStep(2);
+  };
+
+  const handleTermsChange = (e) => {
+    setAcceptTerms(e.target.checked);
+    setError('');
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+    const fields = ['firstName', 'lastName', 'goal'];
+    const nextErrors = collectErrors(fields, formData);
+    markFieldsTouched(fields);
+    setFieldErrors((prev) => ({ ...prev, ...nextErrors }));
 
-    if (formData.password !== formData.confirmPassword) {
-      setError(t('auth.errors.passwordsNoMatch'));
-      return;
-    }
-
-    const passwordError = validatePassword(formData.password);
-    if (passwordError) {
-      setError(passwordError);
+    if (Object.keys(nextErrors).length > 0 || !acceptTerms) {
+      setError('Veuillez completer les champs requis pour continuer');
       return;
     }
 
     setLoading(true);
 
     try {
+      const resolvedNames = resolveNameDefaults();
+      localStorage.setItem('signupGoal', formData.goal);
+
       const result = await register({
         email: formData.email,
         password: formData.password,
-        firstName: formData.firstName,
-        lastName: formData.lastName
+        firstName: resolvedNames.firstName,
+        lastName: resolvedNames.lastName
       });
       
       trackSignup('email');
       trackTrialStarted();
       
       if (result?.requiresVerification) {
+        trackSignupStepCompleted({
+          step: 2,
+          source: 'register',
+          flow: isDemoSignup ? 'demo' : 'standard',
+        });
         setRegistrationComplete(true);
       } else {
-        navigate('/dashboard');
+        trackSignupStepCompleted({
+          step: 2,
+          source: 'register',
+          flow: isDemoSignup ? 'demo' : 'standard',
+        });
+        if (isDemoSignup) {
+          await runDemoOnboarding();
+        }
+        navigate(resolvePostSignupRedirect());
       }
     } catch (err) {
       setError(err.response?.data?.message || t('auth.errors.registerFailed'));
@@ -98,13 +259,21 @@ const Register = () => {
   };
 
   const passwordStrength = getPasswordStrength(formData.password);
-  const strengthLabels = i18n.language === 'en' ? ['Weak', 'Fair', 'Good', 'Strong'] : ['Faible', 'Moyen', 'Bon', 'Fort'];
+  const strengthLabels = ['Faible', 'Moyen', 'Bon', 'Fort'];
   const strengthColors = ['#ef4444', '#f59e0b', '#10b981', '#059669'];
 
   // Écran de confirmation d'inscription
   if (registrationComplete) {
     return (
       <div className="auth-page">
+        <SEOHead
+          title="Inscription - Verification Email - BudgetPro"
+          description="Finalisez votre inscription BudgetPro et verifiez votre email pour activer votre compte."
+          path="/register"
+          canonicalPath="/register"
+          image="https://budgetpro.fr/og/landing.png"
+          noindex
+        />
         <div className="auth-bg-elements">
           <div className="bg-circle bg-circle-1"></div>
           <div className="bg-circle bg-circle-2"></div>
@@ -113,9 +282,14 @@ const Register = () => {
 
         <div className="auth-top-actions">
           <LanguageSelector variant="minimal" />
-          <button className="auth-theme-toggle" onClick={toggleTheme} aria-label={isDark ? (i18n.language === 'en' ? 'Switch to light mode' : 'Passer en mode clair') : (i18n.language === 'en' ? 'Switch to dark mode' : 'Passer en mode sombre')}>
-            <i className={`fas fa-${isDark ? 'sun' : 'moon'}`}></i>
-          </button>
+          <Button
+            className="auth-theme-toggle"
+            variant="ghost"
+            size="medium"
+            onClick={toggleTheme}
+            ariaLabel={isDark ? 'Passer en mode clair' : 'Passer en mode sombre'}
+            icon={`fa-${isDark ? 'sun' : 'moon'}`}
+          />
         </div>
 
         <div className="auth-container">
@@ -124,28 +298,21 @@ const Register = () => {
               <div className="auth-success-icon">
                 <i className="fas fa-envelope-open-text"></i>
               </div>
-              <h1>{i18n.language === 'en' ? 'Check your email!' : 'Vérifiez votre email !'}</h1>
-              <p>
-                {i18n.language === 'en' 
-                  ? `We've sent a verification link to`
-                  : `Nous avons envoyé un lien de vérification à`}
-              </p>
+              <h1>Verifiez votre email</h1>
+              <p>Nous avons envoye un lien de verification a</p>
               <p className="auth-success-email">{formData.email}</p>
               <p className="auth-success-hint">
-                {i18n.language === 'en'
-                  ? 'Click the link in the email to activate your account. The link expires in 24 hours.'
-                  : 'Cliquez sur le lien dans l\'email pour activer votre compte. Le lien expire dans 24 heures.'}
+                Cliquez sur le lien recu pour activer votre compte. Le lien expire dans 24 heures.
               </p>
               
               <div className="auth-success-tips">
-                <p><i className="fas fa-info-circle"></i> {i18n.language === 'en' ? 'No email? Check your spam folder.' : 'Pas d\'email ? Vérifiez vos spams.'}</p>
+                <p><i className="fas fa-info-circle"></i> Pas d email ? Verifiez vos spams. Aucun spam marketing ensuite.</p>
               </div>
               
               <div className="auth-success-actions">
-                <Link to="/login" className="btn-secondary">
-                  <i className="fas fa-arrow-left"></i>
-                  {i18n.language === 'en' ? 'Go to Login' : 'Aller à la connexion'}
-                </Link>
+                <Button as={Link} to="/login" className="btn-secondary" variant="secondary" size="large" icon="fa-arrow-left">
+                  Aller a la connexion
+                </Button>
               </div>
             </div>
           </div>
@@ -156,6 +323,13 @@ const Register = () => {
 
   return (
     <div className="auth-page">
+      <SEOHead
+        title="Inscription - BudgetPro"
+        description="Creez votre compte BudgetPro en quelques etapes pour commencer a gerer votre budget sans engagement."
+        path="/register"
+        image="https://budgetpro.fr/og/landing.png"
+        noindex
+      />
       {/* Background Elements */}
       <div className="auth-bg-elements">
         <div className="bg-circle bg-circle-1"></div>
@@ -166,9 +340,14 @@ const Register = () => {
       {/* Theme Toggle & Language */}
       <div className="auth-top-actions">
         <LanguageSelector variant="minimal" />
-        <button className="auth-theme-toggle" onClick={toggleTheme} aria-label={isDark ? (i18n.language === 'en' ? 'Switch to light mode' : 'Passer en mode clair') : (i18n.language === 'en' ? 'Switch to dark mode' : 'Passer en mode sombre')}>
-          <i className={`fas fa-${isDark ? 'sun' : 'moon'}`}></i>
-        </button>
+        <Button
+          className="auth-theme-toggle"
+          variant="ghost"
+          size="medium"
+          onClick={toggleTheme}
+          ariaLabel={isDark ? 'Passer en mode clair' : 'Passer en mode sombre'}
+          icon={`fa-${isDark ? 'sun' : 'moon'}`}
+        />
       </div>
 
       <div className="auth-container">
@@ -197,7 +376,7 @@ const Register = () => {
               </div>
               <div className="auth-benefit">
                 <i className="fas fa-check-circle"></i>
-                <span>{i18n.language === 'en' ? 'Support 24/7' : 'Support 24/7'}</span>
+                <span>Sans engagement, resiliation a tout moment</span>
               </div>
             </div>
           </div>
@@ -208,7 +387,7 @@ const Register = () => {
               <div className="auth-avatar">SM</div>
               <div>
                 <strong>{t('testimonials.t1.name')}</strong>
-                <span>{i18n.language === 'en' ? 'User since 2024' : 'Utilisatrice depuis 2024'}</span>
+                <span>Utilisatrice depuis 2024</span>
               </div>
             </div>
           </div>
@@ -219,7 +398,7 @@ const Register = () => {
           <Card variant="glass" padding="large" className="auth-card">
             <div className="auth-card-header">
               <h2>{t('auth.registerTitle')}</h2>
-              <p>{i18n.language === 'en' ? `Step ${step} of 2` : `Étape ${step} sur 2`}</p>
+              <p>{`Etape ${step} sur 2`}</p>
             </div>
 
             {/* Progress Bar */}
@@ -237,44 +416,6 @@ const Register = () => {
 
               {step === 1 && (
                 <>
-                  <div className="auth-form-row">
-                    <Input
-                      label={t('common.firstName')}
-                      type="text"
-                      name="firstName"
-                      icon="fa-user"
-                      placeholder={i18n.language === 'en' ? 'John' : 'Jean'}
-                      value={formData.firstName}
-                      onChange={handleChange}
-                      required
-                    />
-                    <Input
-                      label={t('common.lastName')}
-                      type="text"
-                      name="lastName"
-                      icon="fa-user"
-                      placeholder={i18n.language === 'en' ? 'Doe' : 'Dupont'}
-                      value={formData.lastName}
-                      onChange={handleChange}
-                      required
-                    />
-                  </div>
-
-                  <Button
-                    type="submit"
-                    variant="primary"
-                    size="large"
-                    fullWidth
-                    icon="fa-arrow-right"
-                    iconPosition="right"
-                  >
-                    {i18n.language === 'en' ? 'Continue' : 'Continuer'}
-                  </Button>
-                </>
-              )}
-
-              {step === 2 && (
-                <>
                   <Input
                     label={t('common.email')}
                     type="email"
@@ -283,6 +424,8 @@ const Register = () => {
                     placeholder={t('auth.emailPlaceholder')}
                     value={formData.email}
                     onChange={handleChange}
+                    onBlur={handleBlur}
+                    error={touchedFields.email ? fieldErrors.email : undefined}
                     required
                     disabled={loading}
                   />
@@ -296,9 +439,11 @@ const Register = () => {
                       placeholder="••••••••"
                       value={formData.password}
                       onChange={handleChange}
+                      onBlur={handleBlur}
+                      error={touchedFields.password ? fieldErrors.password : undefined}
                       required
                       disabled={loading}
-                      hint={i18n.language === 'en' ? 'Min. 8 characters, 1 letter, 1 number' : 'Min. 8 caractères, 1 lettre, 1 chiffre'}
+                      helper="Min. 8 caracteres, 1 lettre, 1 chiffre"
                     />
                     
                     {formData.password && (
@@ -313,7 +458,7 @@ const Register = () => {
                           ))}
                         </div>
                         <span className="strength-label" style={{ color: passwordStrength > 0 ? strengthColors[passwordStrength - 1] : '#9ca3af' }}>
-                          {passwordStrength > 0 ? strengthLabels[passwordStrength - 1] : (i18n.language === 'en' ? 'Very weak' : 'Très faible')}
+                          {passwordStrength > 0 ? strengthLabels[passwordStrength - 1] : 'Tres faible'}
                         </span>
                       </div>
                     )}
@@ -327,14 +472,94 @@ const Register = () => {
                     placeholder="••••••••"
                     value={formData.confirmPassword}
                     onChange={handleChange}
+                    onBlur={handleBlur}
                     required
                     disabled={loading}
-                    success={formData.confirmPassword && formData.password === formData.confirmPassword ? (i18n.language === 'en' ? 'Passwords match' : 'Les mots de passe correspondent') : undefined}
-                    error={formData.confirmPassword && formData.password !== formData.confirmPassword ? t('auth.errors.passwordsNoMatch') : undefined}
+                    success={formData.confirmPassword && !fieldErrors.confirmPassword ? 'Les mots de passe correspondent' : undefined}
+                    error={touchedFields.confirmPassword ? fieldErrors.confirmPassword : undefined}
                   />
 
+                  <Button
+                    type="submit"
+                    variant="primary"
+                    size="large"
+                    fullWidth
+                    icon="fa-arrow-right"
+                    iconPosition="right"
+                    disabled={!isStep1Valid() || loading}
+                  >
+                    Continuer
+                  </Button>
+                </>
+              )}
+
+              {step === 2 && (
+                <>
+                  <div className="auth-form-row">
+                    <Input
+                      label={`${t('common.firstName')} (optionnel)`}
+                      type="text"
+                      name="firstName"
+                      icon="fa-user"
+                      placeholder="Jean"
+                      value={formData.firstName}
+                      onChange={handleChange}
+                      onBlur={handleBlur}
+                      error={touchedFields.firstName ? fieldErrors.firstName : undefined}
+                      helper="Utilise dans votre profil et vos emails"
+                      disabled={loading}
+                    />
+                    <Input
+                      label={`${t('common.lastName')} (optionnel)`}
+                      type="text"
+                      name="lastName"
+                      icon="fa-user"
+                      placeholder="Dupont"
+                      value={formData.lastName}
+                      onChange={handleChange}
+                      onBlur={handleBlur}
+                      error={touchedFields.lastName ? fieldErrors.lastName : undefined}
+                      disabled={loading}
+                    />
+                  </div>
+
+                  <div className="auth-onboarding-question">
+                    <label htmlFor="signup-goal">
+                      Quel est votre objectif principal ?
+                      <span aria-hidden="true">*</span>
+                    </label>
+                    <select
+                      id="signup-goal"
+                      name="goal"
+                      value={formData.goal}
+                      onChange={handleChange}
+                      onBlur={handleBlur}
+                      required
+                      aria-invalid={touchedFields.goal && fieldErrors.goal ? 'true' : undefined}
+                      aria-describedby={touchedFields.goal && fieldErrors.goal ? 'signup-goal-error' : undefined}
+                    >
+                      <option value="">Selectionnez votre objectif</option>
+                      <option value="reduce_spending">Reduire mes depenses</option>
+                      <option value="save_more">Epargner plus chaque mois</option>
+                      <option value="track_budget">Mieux suivre mon budget</option>
+                    </select>
+                    {touchedFields.goal && fieldErrors.goal && (
+                      <p id="signup-goal-error" className="auth-field-error" role="alert">
+                        <i className="fas fa-exclamation-circle" aria-hidden="true"></i>
+                        {fieldErrors.goal}
+                      </p>
+                    )}
+                  </div>
+
                   <label className="auth-terms">
-                    <input type="checkbox" required />
+                    <input
+                      id="register-accept-terms"
+                      name="acceptTerms"
+                      type="checkbox"
+                      checked={acceptTerms}
+                      onChange={handleTermsChange}
+                      required
+                    />
                     <span>{t('auth.acceptTerms')} <Link to="/terms">{t('auth.termsLink')}</Link> {t('auth.and')} <Link to="/privacy">{t('auth.privacyLink')}</Link></span>
                   </label>
 
@@ -346,7 +571,7 @@ const Register = () => {
                       onClick={() => setStep(1)}
                       icon="fa-arrow-left"
                     >
-                      {i18n.language === 'en' ? 'Back' : 'Retour'}
+                      Retour
                     </Button>
                     <Button
                       type="submit"
@@ -354,6 +579,7 @@ const Register = () => {
                       size="large"
                       loading={loading}
                       icon="fa-rocket"
+                      disabled={!isStep2Valid() || loading}
                     >
                       {t('auth.registerButton')}
                     </Button>

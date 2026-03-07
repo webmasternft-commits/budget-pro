@@ -111,7 +111,7 @@
 }
 
 .btn-accept {
-  background: var(--gradient-primary);
+  background: var(--primary);
   color: white;
 }
 
@@ -131,13 +131,13 @@
 }
 
 .btn-save {
-  background: var(--gradient-success);
+  background: var(--secondary);
   color: white;
 }
 
 .btn-save:hover {
   transform: translateY(-2px);
-  box-shadow: 0 4px 15px rgba(34, 197, 94, 0.3);
+  box-shadow: 0 4px 15px rgba(245, 174, 26, 0.3);
 }
 
 /* Preferences Panel */

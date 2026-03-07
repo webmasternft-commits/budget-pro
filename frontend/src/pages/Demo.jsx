@@ -17,47 +17,112 @@ const MONTHS_EN = [
   'July', 'August', 'September', 'October', 'November', 'December'
 ];
 
-// Données de démonstration
-const DEMO_DATA = {
-  revenus: [
-    { type: 'Salaire', prevu: 3200, reel: 3250 },
-    { type: 'Freelance', prevu: 500, reel: 750 },
-    { type: 'Dividendes', prevu: 100, reel: 85 }
-  ],
-  depensesFixes: [
-    { facture: 'Loyer', prevu: 950, reel: 950 },
-    { facture: 'Électricité', prevu: 80, reel: 72 },
-    { facture: 'Internet', prevu: 40, reel: 40 },
-    { facture: 'Assurance', prevu: 120, reel: 120 },
-    { facture: 'Téléphone', prevu: 25, reel: 25 },
-    { facture: 'Netflix/Spotify', prevu: 25, reel: 25 }
-  ],
-  depensesVariables: [
-    { achat: 'Alimentation', prevu: 400, reel: 385 },
-    { achat: 'Transport', prevu: 150, reel: 142 },
-    { achat: 'Restaurants', prevu: 100, reel: 165 },
-    { achat: 'Shopping', prevu: 150, reel: 89 },
-    { achat: 'Loisirs', prevu: 100, reel: 75 }
-  ],
-  epargne: [
-    { type: 'Livret A', prevu: 300, reel: 300 },
-    { type: 'PEA', prevu: 200, reel: 200 },
-    { type: 'Crypto', prevu: 100, reel: 150 }
-  ]
+// Données de démonstration réalistes sur 3 mois
+const DEMO_DATA_BY_MONTH = {
+  // Janvier - Mois difficile après fêtes
+  0: {
+    revenus: [
+      { type: 'Salaire', prevu: 2800, reel: 2800 },
+      { type: 'Prime', prevu: 0, reel: 150 },
+    ],
+    depensesFixes: [
+      { facture: 'Loyer', prevu: 850, reel: 850 },
+      { facture: 'Électricité', prevu: 95, reel: 112 },
+      { facture: 'Internet', prevu: 35, reel: 35 },
+      { facture: 'Assurance habitation', prevu: 25, reel: 25 },
+      { facture: 'Téléphone', prevu: 20, reel: 20 },
+      { facture: 'Abonnements', prevu: 30, reel: 30 }
+    ],
+    depensesVariables: [
+      { achat: 'Courses alimentaires', prevu: 350, reel: 420 },
+      { achat: 'Transport', prevu: 80, reel: 75 },
+      { achat: 'Restaurants', prevu: 60, reel: 95 },
+      { achat: 'Loisirs', prevu: 50, reel: 35 },
+      { achat: 'Soldes/Shopping', prevu: 0, reel: 180 }
+    ],
+    epargne: [
+      { type: 'Livret A', prevu: 200, reel: 150 },
+      { type: 'Assurance vie', prevu: 100, reel: 100 }
+    ]
+  },
+  // Février - Mois normal
+  1: {
+    revenus: [
+      { type: 'Salaire', prevu: 2800, reel: 2800 },
+    ],
+    depensesFixes: [
+      { facture: 'Loyer', prevu: 850, reel: 850 },
+      { facture: 'Électricité', prevu: 90, reel: 88 },
+      { facture: 'Internet', prevu: 35, reel: 35 },
+      { facture: 'Assurance habitation', prevu: 25, reel: 25 },
+      { facture: 'Téléphone', prevu: 20, reel: 20 },
+      { facture: 'Abonnements', prevu: 30, reel: 30 }
+    ],
+    depensesVariables: [
+      { achat: 'Courses alimentaires', prevu: 350, reel: 340 },
+      { achat: 'Transport', prevu: 80, reel: 82 },
+      { achat: 'Restaurants', prevu: 60, reel: 55 },
+      { achat: 'Loisirs', prevu: 50, reel: 60 },
+      { achat: 'Divers', prevu: 50, reel: 45 }
+    ],
+    epargne: [
+      { type: 'Livret A', prevu: 200, reel: 200 },
+      { type: 'Assurance vie', prevu: 100, reel: 100 }
+    ]
+  },
+  // Mars - Mois actuel (données par défaut)
+  2: {
+    revenus: [
+      { type: 'Salaire', prevu: 2800, reel: 2850 },
+      { type: 'Freelance', prevu: 300, reel: 450 },
+    ],
+    depensesFixes: [
+      { facture: 'Loyer', prevu: 850, reel: 850 },
+      { facture: 'Électricité', prevu: 75, reel: 68 },
+      { facture: 'Internet', prevu: 35, reel: 35 },
+      { facture: 'Assurance habitation', prevu: 25, reel: 25 },
+      { facture: 'Téléphone', prevu: 20, reel: 20 },
+      { facture: 'Abonnements', prevu: 30, reel: 30 }
+    ],
+    depensesVariables: [
+      { achat: 'Courses alimentaires', prevu: 350, reel: 335 },
+      { achat: 'Transport', prevu: 80, reel: 72 },
+      { achat: 'Restaurants', prevu: 60, reel: 85 },
+      { achat: 'Loisirs', prevu: 50, reel: 45 },
+      { achat: 'Divers', prevu: 50, reel: 38 }
+    ],
+    epargne: [
+      { type: 'Livret A', prevu: 250, reel: 300 },
+      { type: 'Assurance vie', prevu: 100, reel: 100 },
+      { type: 'PEA', prevu: 0, reel: 150 }
+    ]
+  }
 };
+
+// Données par défaut (mois de mars)
+const DEMO_DATA = DEMO_DATA_BY_MONTH[2];
 
 const Demo = () => {
   const { t, i18n } = useTranslation();
   const { isDark, toggleTheme } = useTheme();
   const navigate = useNavigate();
-  const [currentMonth, setCurrentMonth] = useState(new Date().getMonth());
+  const [currentMonth, setCurrentMonth] = useState(2); // Mars par défaut
   const [data, setData] = useState(DEMO_DATA);
   const [showCharts, setShowCharts] = useState(true);
   const [showTip, setShowTip] = useState(true);
-  
+
   const MONTHS = i18n.language === 'en' ? MONTHS_EN : MONTHS_FR;
 
   useEffect(() => { trackDemoViewed(); }, []);
+
+  // Charger les données du mois sélectionné
+  const handleMonthChange = (monthIndex) => {
+    setCurrentMonth(monthIndex);
+    // Utiliser les données historiques si disponibles, sinon générer des données similaires
+    if (DEMO_DATA_BY_MONTH[monthIndex]) {
+      setData(DEMO_DATA_BY_MONTH[monthIndex]);
+    }
+  };
 
   // Calculs
   const totals = useMemo(() => {
@@ -123,8 +188,8 @@ const Demo = () => {
   return (
     <div className="demo-container">
       <SEOHead
-        title={i18n.language === 'en' ? 'Demo - Try BudgetPro Free' : 'Démo - Essayez BudgetPro Gratuitement'}
-        description={i18n.language === 'en' ? 'Try BudgetPro for free with our interactive demo. See how to manage your budget, track expenses, and save money.' : 'Essayez BudgetPro gratuitement avec notre démo interactive. Découvrez comment gérer votre budget, suivre vos dépenses et économiser.'}
+        title={i18n.language === 'en' ? 'Interactive Demo - Try BudgetPro Free' : 'Démo Interactive - Testez BudgetPro Gratuitement'}
+        description={i18n.language === 'en' ? 'Try our budget management app for free. Track expenses, visualize your spending, and see how BudgetPro helps you save money - no signup required.' : 'Testez notre application de gestion de budget gratuitement. Suivez vos dépenses, visualisez où va votre argent et découvrez comment BudgetPro vous aide à économiser - aucune inscription requise.'}
         path="/demo"
       />
       {/* Demo Banner */}
@@ -294,7 +359,7 @@ const Demo = () => {
             <button
               key={month}
               className={`tab ${currentMonth === index ? 'active' : ''}`}
-              onClick={() => setCurrentMonth(index)}
+              onClick={() => handleMonthChange(index)}
             >
               {month}
             </button>
@@ -625,7 +690,6 @@ const Demo = () => {
               </Link>
             </div>
             <div className="demo-cta-features">
-              <span><i className="fas fa-check"></i> {i18n.language === 'en' ? 'Free forever' : 'Gratuit à vie'}</span>
               <span><i className="fas fa-check"></i> {i18n.language === 'en' ? 'No credit card' : 'Sans carte bancaire'}</span>
               <span><i className="fas fa-check"></i> {i18n.language === 'en' ? 'Secure data' : 'Données sécurisées'}</span>
             </div>

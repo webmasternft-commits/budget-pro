@@ -66,6 +66,21 @@
   margin-bottom: 24px;
 }
 
+.error-boundary__event-id {
+  margin: -8px 0 16px;
+  color: var(--text-tertiary);
+  font-size: 0.8rem;
+}
+
+.error-boundary__event-id code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 2px 6px;
+  color: var(--text-primary);
+}
+
 /* ========================================
    ERROR DETAILS
    ======================================== */
@@ -109,6 +124,7 @@
   display: flex;
   gap: 12px;
   justify-content: center;
+  flex-wrap: wrap;
   margin-bottom: 24px;
 }
 
@@ -123,6 +139,7 @@
   cursor: pointer;
   transition: all var(--transition-fast);
   border: none;
+  min-height: 44px;
 }
 
 .error-boundary__btn--primary {
@@ -143,6 +160,11 @@
 
 .error-boundary__btn--secondary:hover {
   background: var(--bg-hover);
+}
+
+.error-boundary__btn:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
 }
 
 /* ========================================

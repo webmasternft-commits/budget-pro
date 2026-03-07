@@ -1,5 +1,6 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { useSubscription } from '../context/SubscriptionContext';
+import TigerMascot from './TigerMascot';
 import './ProFeatures.css';
 
 // ============================================
@@ -459,6 +460,8 @@ export const SmartAlerts = ({ budgetData, allBudgets = [] }) => {
 // ============================================
 export const Gamification = ({ budgetData, allBudgets = [] }) => {
   const [streak, setStreak] = useState(0);
+  const [showCelebrate, setShowCelebrate] = useState(false);
+  const previousEarnedCountRef = useRef(0);
   
   const badges = useMemo(() => {
     const earnedBadges = [];
@@ -517,6 +520,17 @@ export const Gamification = ({ budgetData, allBudgets = [] }) => {
 
   const earnedCount = badges.filter(b => b.earned).length;
 
+  useEffect(() => {
+    if (earnedCount > previousEarnedCountRef.current) {
+      setShowCelebrate(true);
+      const timeout = setTimeout(() => setShowCelebrate(false), 2500);
+      previousEarnedCountRef.current = earnedCount;
+      return () => clearTimeout(timeout);
+    }
+    previousEarnedCountRef.current = earnedCount;
+    return undefined;
+  }, [earnedCount]);
+
   return (
     <div className="gamification">
       <div className="section-header-pro">
@@ -530,7 +544,19 @@ export const Gamification = ({ budgetData, allBudgets = [] }) => {
           <span className="streak-number">{streak}</span>
           <span className="streak-label">mois de suivi</span>
         </div>
+        <TigerMascot
+          level="saver"
+          emotion={streak >= 12 ? 'boss' : 'motivation'}
+          size="sm"
+        />
       </div>
+
+      {showCelebrate && (
+        <div className="health-advice">
+          <TigerMascot level="saver" emotion="celebrate" size="md" />
+          <p>Mission complétée : nouveau badge débloqué.</p>
+        </div>
+      )}
 
       <div className="badges-grid">
         {badges.map(badge => (
@@ -540,6 +566,7 @@ export const Gamification = ({ budgetData, allBudgets = [] }) => {
               <span className="badge-name">{badge.name}</span>
               <span className="badge-desc">{badge.desc}</span>
             </div>
+            <TigerMascot level="saver" size="sm" emotion={badge.earned ? 'celebrate' : 'proud'} />
           </div>
         ))}
       </div>

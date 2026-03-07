@@ -57,8 +57,8 @@ export const SubscriptionBanner = () => {
         <span>
           <strong>Période d'essai :</strong> Il vous reste {daysRemaining} jour{daysRemaining > 1 ? 's' : ''} d'essai gratuit.
         </span>
-        <Link to="/#pricing" className="banner-cta">
-          S'abonner maintenant
+        <Link to="/pricing" className="banner-cta">
+          Commencer l'essai Pro (7 jours)
         </Link>
       </div>
     );
@@ -72,7 +72,7 @@ export const SubscriptionBanner = () => {
         <span>
           <strong>Attention :</strong> Votre abonnement expire dans {daysRemaining} jour{daysRemaining > 1 ? 's' : ''}.
         </span>
-        <Link to="/#pricing" className="banner-cta">
+        <Link to="/pricing" className="banner-cta">
           Renouveler
         </Link>
       </div>
@@ -87,7 +87,7 @@ export const SubscriptionBanner = () => {
         <span>
           <strong>Abonnement expiré :</strong> Vous êtes revenu au plan gratuit.
         </span>
-        <Link to="/#pricing" className="banner-cta">
+        <Link to="/pricing" className="banner-cta">
           Réactiver mon abonnement
         </Link>
       </div>
@@ -102,7 +102,7 @@ export const SubscriptionBanner = () => {
         <span>
           <strong>Plan Gratuit</strong> — Passez au plan Pro pour des budgets illimités et des fonctionnalités avancées !
         </span>
-        <Link to="/#pricing" className="banner-cta">
+        <Link to="/pricing" className="banner-cta">
           <i className="fas fa-rocket"></i> Voir les offres
         </Link>
       </div>
@@ -184,9 +184,11 @@ export const SubscriptionCard = () => {
 
       <div className="subscription-card-actions">
         {canUpgrade && (
-          <Link to="/#pricing" className="btn-upgrade">
+          <Link to="/pricing" className="btn-upgrade">
             <i className="fas fa-arrow-up"></i>
-            Passer au plan {getPlanDisplayName(upgradePlan)}
+            {upgradePlan === 'pro'
+              ? "Commencer l'essai Pro (7 jours)"
+              : `Passer au plan ${getPlanDisplayName(upgradePlan)}`}
           </Link>
         )}
         {isPaid && (
@@ -213,9 +215,9 @@ export const UpgradeCard = ({ compact = false }) => {
 
   if (compact) {
     return (
-      <Link to="/#pricing" className="upgrade-card-compact">
+      <Link to="/pricing" className="upgrade-card-compact">
         <i className="fas fa-rocket"></i>
-        <span>Passer au plan {nextPlanName}</span>
+        <span>{upgradePlan === 'pro' ? "Commencer l'essai Pro (7 jours)" : `Passer au plan ${nextPlanName}`}</span>
         <i className="fas fa-chevron-right"></i>
       </Link>
     );
@@ -226,18 +228,20 @@ export const UpgradeCard = ({ compact = false }) => {
       <div className="upgrade-card-icon">
         <i className="fas fa-crown"></i>
       </div>
-      <h3>Passez au plan {nextPlanName}</h3>
+      <h3>{upgradePlan === 'pro' ? "Commencer l'essai Pro (7 jours)" : `Passez au plan ${nextPlanName}`}</h3>
       <p>
         Débloquez les budgets illimités, graphiques avancés, exports complets et plus encore !
       </p>
       <div className="upgrade-price">
         À partir de <strong>{nextPlan.monthly}€/mois</strong>
       </div>
-      <Link to="/#pricing" className="btn-upgrade-primary">
+      <Link to="/pricing" className="btn-upgrade-primary">
         <i className="fas fa-rocket"></i>
-        {nextPlan.trialDays 
-          ? `Essayer ${nextPlan.trialDays} jours gratuits`
-          : 'Passer au plan ' + nextPlanName}
+        {upgradePlan === 'pro'
+          ? "Commencer l'essai Pro (7 jours)"
+          : (nextPlan.trialDays
+            ? `Essayer ${nextPlan.trialDays} jours gratuits`
+            : 'Passer au plan ' + nextPlanName)}
       </Link>
     </div>
   );

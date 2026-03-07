@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import StaticHeader from '../components/StaticHeader';
+import SEOHead from '../components/SEOHead';
 import './StaticPages.css';
 import './ResourcePages.css';
 
@@ -151,6 +152,11 @@ const Guides = () => {
 
   return (
     <div className="static-page resource-page">
+      <SEOHead
+        title="Guides - BudgetPro | Tutoriels et formations"
+        description="Tutoriels pas à pas pour apprendre à utiliser BudgetPro et améliorer votre gestion de budget."
+        path="/guides"
+      />
       <StaticHeader />
 
       {/* Hero */}

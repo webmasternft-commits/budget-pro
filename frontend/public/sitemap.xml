@@ -142,6 +142,47 @@
   <!-- ==========================================
        SUPPORT & HELP PAGES
        ========================================== -->
+
+  <!-- Outils hub -->
+  <url>
+    <loc>https://budgetpro.fr/outils</loc>
+    <lastmod>2026-03-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://budgetpro.fr/outils"/>
+  </url>
+
+  <url>
+    <loc>https://budgetpro.fr/outils/simulateur-budget</loc>
+    <lastmod>2026-03-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://budgetpro.fr/outils/simulateur-budget"/>
+  </url>
+
+  <url>
+    <loc>https://budgetpro.fr/outils/simulateur-epargne</loc>
+    <lastmod>2026-03-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://budgetpro.fr/outils/simulateur-epargne"/>
+  </url>
+
+  <url>
+    <loc>https://budgetpro.fr/outils/simulateur-reste-a-vivre</loc>
+    <lastmod>2026-03-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://budgetpro.fr/outils/simulateur-reste-a-vivre"/>
+  </url>
+
+  <url>
+    <loc>https://budgetpro.fr/outils/test-sante-financiere</loc>
+    <lastmod>2026-03-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://budgetpro.fr/outils/test-sante-financiere"/>
+  </url>
   
   <!-- FAQ Page -->
   <url>

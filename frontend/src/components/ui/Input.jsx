@@ -7,11 +7,13 @@ const Input = forwardRef(({
   icon,
   error,
   success,
+  helper,
   hint,
   required = false,
   disabled = false,
   className = '',
   id: providedId,
+  'aria-describedby': externalAriaDescribedBy,
   ...props
 }, ref) => {
   const [showPassword, setShowPassword] = useState(false);
@@ -19,7 +21,9 @@ const Input = forwardRef(({
   const generatedId = useId();
   const inputId = providedId || generatedId;
   const errorId = `${inputId}-error`;
-  const hintId = `${inputId}-hint`;
+  const helperId = `${inputId}-helper`;
+  const successId = `${inputId}-success`;
+  const helperText = helper ?? hint;
   
   const isPassword = type === 'password';
   const inputType = isPassword && showPassword ? 'text' : type;
@@ -35,8 +39,10 @@ const Input = forwardRef(({
 
   // Determine aria-describedby based on messages
   const ariaDescribedBy = [
+    externalAriaDescribedBy,
     error && errorId,
-    !error && hint && hintId
+    !error && helperText && helperId,
+    !error && !helperText && success && successId
   ].filter(Boolean).join(' ') || undefined;
 
   return (
@@ -75,20 +81,20 @@ const Input = forwardRef(({
         )}
         <div className="ui-input__border" aria-hidden="true"></div>
       </div>
-      {(error || hint || success) && (
-        <div className="ui-input__message" role={error ? 'alert' : undefined}>
+      {(error || helperText || success) && (
+        <div className="ui-input__message" role={error ? 'alert' : undefined} aria-live={error ? 'assertive' : 'polite'}>
           {error && (
             <span id={errorId} className="ui-input__error-text">
               <i className="fas fa-exclamation-circle" aria-hidden="true"></i> {error}
             </span>
           )}
-          {success && (
-            <span className="ui-input__success-text">
+          {!error && success && (
+            <span id={successId} className="ui-input__success-text">
               <i className="fas fa-check-circle" aria-hidden="true"></i> {success}
             </span>
           )}
-          {hint && !error && !success && (
-            <span id={hintId} className="ui-input__hint">{hint}</span>
+          {helperText && !error && !success && (
+            <span id={helperId} className="ui-input__hint">{helperText}</span>
           )}
         </div>
       )}

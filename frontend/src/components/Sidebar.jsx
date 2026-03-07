@@ -10,7 +10,8 @@ const Sidebar = ({
   onSectionChange, 
   onExport,
   isMobileMenuOpen,
-  setIsMobileMenuOpen 
+  setIsMobileMenuOpen,
+  showUpgradeEntryPoint = false,
 }) => {
   const { user, logout } = useAuth();
   const { isDark, toggleTheme } = useTheme();
@@ -58,6 +59,34 @@ const Sidebar = ({
       icon: 'fa-crown',
       label: 'Fonctionnalités Pro',
       description: 'Outils avancés',
+      isPro: true,
+    },
+    {
+      id: 'coach-ai',
+      icon: 'fa-brain',
+      label: 'Coach IA personnalisé',
+      description: 'Plan d action sur 14 jours',
+      isPro: true,
+    },
+    {
+      id: 'missions-weekly',
+      icon: 'fa-bolt',
+      label: 'Missions hebdomadaires',
+      description: 'Micro-actions chaque semaine',
+      isPro: true,
+    },
+    {
+      id: 'badges-progression',
+      icon: 'fa-medal',
+      label: 'Badges & progression',
+      description: 'Suivre vos déblocages',
+      isPro: true,
+    },
+    {
+      id: 'streak-tracking',
+      icon: 'fa-fire',
+      label: 'Streak & suivi',
+      description: 'Régularité jour après jour',
       isPro: true,
     },
   ];
@@ -147,6 +176,7 @@ const Sidebar = ({
                 <i className={`fas ${getPlanIcon()}`}></i>
                 {planName}
               </span>
+              {hasPaidPlan && <span className="profile-pro-badge">Pro</span>}
             </div>
           )}
         </div>
@@ -222,6 +252,21 @@ const Sidebar = ({
           {/* Actions */}
           <div className="nav-section">
             {!isCollapsed && <span className="nav-section-title">Actions</span>}
+            {showUpgradeEntryPoint && (
+              <button
+                className="nav-item nav-item-upgrade"
+                onClick={() => navigate('/pricing')}
+                title={isCollapsed ? "Commencer l'essai Pro (7 jours)" : ''}
+              >
+                <i className="fas fa-rocket"></i>
+                {!isCollapsed && (
+                  <div className="nav-item-content">
+                    <span className="nav-item-label">Commencer l'essai Pro (7 jours)</span>
+                    <span className="nav-item-desc">Débloquer toutes les fonctionnalités</span>
+                  </div>
+                )}
+              </button>
+            )}
             <button
               className="nav-item"
               onClick={() => onExport && onExport()}

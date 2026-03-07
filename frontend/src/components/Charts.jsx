@@ -1,8 +1,14 @@
 import { useMemo } from 'react';
 import './Charts.css';
 
+const formatMoney = (value) => new Intl.NumberFormat('fr-FR', {
+  style: 'currency',
+  currency: 'EUR',
+  maximumFractionDigits: 0,
+}).format(Number(value || 0));
+
 // Graphique en anneau (Donut Chart)
-export const DonutChart = ({ data, size = 200, strokeWidth = 30 }) => {
+export const DonutChart = ({ data, size = 200, strokeWidth = 30, ariaLabel = 'Répartition des dépenses' }) => {
   const total = data.reduce((sum, item) => sum + item.value, 0);
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
@@ -24,7 +30,12 @@ export const DonutChart = ({ data, size = 200, strokeWidth = 30 }) => {
   });
 
   return (
-    <div className="donut-chart" style={{ width: size, height: size }}>
+    <div
+      className="donut-chart"
+      style={{ width: size, height: size }}
+      role="img"
+      aria-label={`${ariaLabel}. Total: ${formatMoney(total)}`}
+    >
       <svg viewBox={`0 0 ${size} ${size}`}>
         {/* Background circle */}
         <circle
@@ -92,14 +103,16 @@ export const BarChart = ({ data, height = 200 }) => {
                 <div 
                   className="bar prevu" 
                   style={{ height: `${prevuHeight}%`, '--delay': `${index * 0.05}s` }}
-                  title={`Prévu: ${(item.prevu || 0).toFixed(2)} €`}
+                  title={`Prévu: ${formatMoney(item.prevu || 0)}`}
+                  aria-label={`${item.label} prévu ${formatMoney(item.prevu || 0)}`}
                 >
                   <span className="bar-value">{(item.prevu || 0).toFixed(0)}</span>
                 </div>
                 <div 
                   className="bar reel" 
                   style={{ height: `${reelHeight}%`, '--delay': `${index * 0.05 + 0.025}s` }}
-                  title={`Réel: ${(item.reel || 0).toFixed(2)} €`}
+                  title={`Réel: ${formatMoney(item.reel || 0)}`}
+                  aria-label={`${item.label} réel ${formatMoney(item.reel || 0)}`}
                 >
                   <span className="bar-value">{(item.reel || 0).toFixed(0)}</span>
                 </div>
@@ -167,7 +180,7 @@ export const ProgressRing = ({ percentage, size = 80, strokeWidth = 8, color }) 
   };
 
   return (
-    <div className="progress-ring" style={{ width: size, height: size }}>
+    <div className="progress-ring" style={{ width: size, height: size }} role="img" aria-label={`Utilisation du budget ${percentage.toFixed(0)}%`}>
       <svg viewBox={`0 0 ${size} ${size}`}>
         <circle
           cx={size / 2}

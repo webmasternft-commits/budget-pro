@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import StaticHeader from '../components/StaticHeader';
+import SEOHead from '../components/SEOHead';
 import './StaticPages.css';
 import './LegalPages.css';
 
@@ -17,6 +18,13 @@ const Terms = () => {
 
   return (
     <div className="static-page legal-page">
+      <SEOHead
+        title={i18n.language === 'en' ? 'Terms of Service - BudgetPro' : "Conditions Générales d'Utilisation - BudgetPro"}
+        description={i18n.language === 'en'
+          ? 'Read BudgetPro terms of service and usage conditions.'
+          : "Consultez les conditions générales d'utilisation de BudgetPro."}
+        path="/terms"
+      />
       <StaticHeader />
 
       {/* Hero */}

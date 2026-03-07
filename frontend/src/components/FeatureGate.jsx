@@ -1,7 +1,16 @@
 import { useSubscription, useFeature, useLimit } from '../context/SubscriptionContext';
 import { getPlanDisplayName, getUpgradePlan, PRICING } from '../config/subscriptionConfig';
 import { Link } from 'react-router-dom';
+import { trackFeatureLockedClick } from '../lib/analytics';
 import './FeatureGate.css';
+
+const formatEuroPerMonth = (value) => {
+  const amount = Number(value || 0).toLocaleString('fr-FR', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+  return `${amount} € / mois`;
+};
 
 /**
  * Composant qui conditionne l'affichage d'une feature selon l'abonnement
@@ -122,9 +131,19 @@ const UpgradePrompt = ({ upgradePlan, feature }) => {
           Cette fonctionnalité est disponible avec le plan <strong>{planName}</strong>.
         </p>
         <div className="upgrade-prompt-price">
-          À partir de <strong>{pricing.monthly}€/mois</strong>
+          À partir de <strong>{formatEuroPerMonth(pricing.monthly)}</strong>
         </div>
-        <Link to="/#pricing" className="upgrade-prompt-btn">
+        <Link
+          to="/pricing"
+          className="upgrade-prompt-btn"
+          onClick={() =>
+            trackFeatureLockedClick({
+              feature,
+              source: 'feature_gate',
+              location: 'upgrade_prompt',
+            })
+          }
+        >
           <i className="fas fa-arrow-up"></i>
           Passer au plan {planName}
         </Link>
@@ -157,9 +176,19 @@ const LimitReachedPrompt = ({ upgradePlan, limit, limitKey }) => {
           Vous avez atteint la limite de <strong>{limit} {limitLabels[limitKey] || limitKey}</strong> de votre plan actuel.
         </p>
         <div className="upgrade-prompt-price">
-          Passez au plan <strong>{planName}</strong> à partir de <strong>{pricing.monthly}€/mois</strong>
+          Passez au plan <strong>{planName}</strong> à partir de <strong>{formatEuroPerMonth(pricing.monthly)}</strong>
         </div>
-        <Link to="/#pricing" className="upgrade-prompt-btn">
+        <Link
+          to="/pricing"
+          className="upgrade-prompt-btn"
+          onClick={() =>
+            trackFeatureLockedClick({
+              feature: `limit_${limitKey}`,
+              source: 'feature_gate',
+              location: 'limit_reached_prompt',
+            })
+          }
+        >
           <i className="fas fa-arrow-up"></i>
           Augmenter ma limite
         </Link>
@@ -207,7 +236,17 @@ export const LockedFeatureOverlay = ({ feature, children }) => {
           <i className="fas fa-lock"></i>
         </div>
         <p>Plan {getPlanDisplayName(upgradePlan)} requis</p>
-        <Link to="/#pricing" className="locked-feature-btn">
+        <Link
+          to="/pricing"
+          className="locked-feature-btn"
+          onClick={() =>
+            trackFeatureLockedClick({
+              feature,
+              source: 'feature_gate',
+              location: 'locked_feature_overlay',
+            })
+          }
+        >
           Débloquer
         </Link>
       </div>
@@ -238,9 +277,16 @@ export const FeatureButton = ({
 
   return (
     <Link 
-      to="/#pricing" 
+      to="/pricing"
       className={`${className} feature-btn-locked`}
       title={`Passez au plan ${getPlanDisplayName(upgradePlan)} pour débloquer`}
+      onClick={() =>
+        trackFeatureLockedClick({
+          feature,
+          source: 'feature_gate',
+          location: 'feature_button_locked',
+        })
+      }
     >
       <i className="fas fa-lock"></i>
       {disabledText}

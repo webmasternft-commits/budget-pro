@@ -3,6 +3,7 @@ import { Link, useSearchParams, useNavigate } from 'react-router-dom';
 import { useTheme } from '../context/ThemeContext';
 import { Button, Input, Card } from '../components/ui';
 import { authService } from '../services/authService';
+import SEOHead from '../components/SEOHead';
 import './Auth.css';
 
 const ResetPassword = () => {
@@ -51,6 +52,12 @@ const ResetPassword = () => {
   if (!token) {
     return (
       <div className="auth-page">
+        <SEOHead
+          title="Lien de réinitialisation invalide - BudgetPro"
+          description="Ce lien de réinitialisation est invalide ou incomplet. Demandez un nouveau lien."
+          path="/reset-password"
+          noindex
+        />
         <div className="auth-bg-elements">
           <div className="bg-circle bg-circle-1"></div>
           <div className="bg-circle bg-circle-2"></div>
@@ -81,6 +88,12 @@ const ResetPassword = () => {
 
   return (
     <div className="auth-page">
+      <SEOHead
+        title="Réinitialiser le mot de passe - BudgetPro"
+        description="Créez un nouveau mot de passe sécurisé pour votre compte BudgetPro."
+        path="/reset-password"
+        noindex
+      />
       <div className="auth-bg-elements">
         <div className="bg-circle bg-circle-1"></div>
         <div className="bg-circle bg-circle-2"></div>

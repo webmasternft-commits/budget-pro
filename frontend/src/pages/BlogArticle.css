@@ -11,7 +11,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  color: var(--primary-color);
+  color: var(--primary);
   text-decoration: none;
   font-size: 0.9375rem;
   font-weight: 500;
@@ -44,7 +44,7 @@
 }
 
 .article-category {
-  background: var(--primary-color);
+  background: var(--primary);
   color: white;
   padding: 0.375rem 0.875rem;
   border-radius: 50px;
@@ -89,7 +89,7 @@
   width: 56px;
   height: 56px;
   min-width: 56px;
-  background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -191,7 +191,7 @@
 }
 
 .article-body a {
-  color: var(--primary-color);
+  color: var(--primary);
   text-decoration: none;
   word-break: break-all;
 }
@@ -214,7 +214,7 @@
   margin: 2rem 0;
   padding: 1.5rem 2rem;
   background: rgba(102, 126, 234, 0.08);
-  border-left: 4px solid var(--primary-color);
+  border-left: 4px solid var(--primary);
   border-radius: 0 12px 12px 0;
   font-style: normal;
 }
@@ -264,7 +264,7 @@
   padding: 0.125rem 0.5rem;
   border-radius: 4px;
   font-size: 0.9375rem;
-  color: var(--primary-color);
+  color: var(--primary);
 }
 
 .article-body .checkmark,
@@ -431,7 +431,7 @@
 .related-category {
   display: inline-block;
   background: rgba(102, 126, 234, 0.1);
-  color: var(--primary-color);
+  color: var(--primary);
   padding: 0.25rem 0.625rem;
   border-radius: 4px;
   font-size: 0.6875rem;
@@ -472,7 +472,7 @@
 .cta-box {
   text-align: center;
   padding: 3rem;
-  background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
   border-radius: 20px;
   color: white;
 }
@@ -504,7 +504,7 @@
   width: 40px;
   height: 40px;
   border: 3px solid var(--border-color);
-  border-top-color: var(--primary-color);
+  border-top-color: var(--primary);
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
@@ -933,4 +933,36 @@
   .cta-box p {
     font-size: 0.9375rem;
   }
+}
+
+/* =========================================
+   TIGRE FINTECH REFRESH
+   ======================================== */
+
+.article-header {
+  background:
+    radial-gradient(circle at 12% 16%, rgba(13, 148, 136, 0.14), transparent 34%),
+    radial-gradient(circle at 88% 10%, rgba(245, 158, 11, 0.12), transparent 30%),
+    linear-gradient(180deg, color-mix(in srgb, var(--bg-primary) 86%, #fff 14%), var(--bg-secondary));
+}
+
+.article-header .container {
+  position: relative;
+}
+
+.article-header .container::after {
+  content: '';
+  position: absolute;
+  right: clamp(-2px, 2vw, 18px);
+  top: clamp(-12px, 2vw, 10px);
+  width: clamp(72px, 8vw, 100px);
+  height: clamp(72px, 8vw, 100px);
+  background: url('/mascots/tiger/emotions/tiger-emotion-coach.png') center/contain no-repeat;
+  filter: drop-shadow(0 10px 22px rgba(2, 6, 23, 0.22));
+}
+
+.article-category,
+.article-cta .cta-box,
+.author-bio-card {
+  border: 1px solid color-mix(in srgb, var(--border-color) 72%, #0d9488 28%);
 }

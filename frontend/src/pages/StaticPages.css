@@ -18,7 +18,7 @@
   position: sticky;
   top: 0;
   z-index: var(--z-fixed);
-  padding: 1rem 0;
+  padding: 0.55rem 0;
 }
 
 .static-header .header-content {
@@ -38,6 +38,12 @@
   font-weight: 800;
   color: var(--primary);
   text-decoration: none;
+}
+
+.static-header .logo .brand-logo {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
 }
 
 .static-header .nav-menu {
@@ -66,8 +72,8 @@
 /* Mobile Menu Toggle */
 .static-header .mobile-menu-toggle {
   display: none;
-  width: 42px;
-  height: 42px;
+  width: 38px;
+  height: 38px;
   background: var(--bg-secondary);
   border: 1px solid var(--border-color);
   border-radius: 10px;
@@ -75,7 +81,7 @@
   align-items: center;
   justify-content: center;
   color: var(--text-primary);
-  font-size: 18px;
+  font-size: 16px;
   transition: all 0.2s ease;
 }
 
@@ -1620,6 +1626,11 @@
     font-size: 1.25rem;
   }
 
+  .static-header .logo .brand-logo {
+    width: 28px;
+    height: 28px;
+  }
+
   .static-hero h1 {
     font-size: 1.75rem;
   }
@@ -1635,4 +1646,156 @@
   .tech-partners-grid {
     grid-template-columns: 1fr;
   }
+}
+
+/* ========================================
+   TIGRE FINTECH REFRESH (PAGES PUBLIQUES)
+   ======================================== */
+
+.static-header {
+  background: color-mix(in srgb, var(--bg-primary) 88%, #0d9488 12%);
+  border-bottom: 1px solid color-mix(in srgb, var(--border-color) 75%, #0d9488 25%);
+  box-shadow: 0 10px 30px rgba(2, 6, 23, 0.08);
+}
+
+.static-header .logo {
+  gap: 0.6rem;
+  color: #0d9488;
+}
+
+.static-header .logo .brand-logo {
+  width: 46px;
+  height: 46px;
+}
+
+.static-header .logo span {
+  font-family: var(--font-family-display);
+  letter-spacing: 0.02em;
+}
+
+.static-header .nav-menu a:hover,
+.static-header .nav-menu a.active {
+  color: #0d9488;
+}
+
+.static-hero,
+.resource-hero,
+.legal-hero {
+  background:
+    radial-gradient(circle at 12% 18%, rgba(13, 148, 136, 0.13), transparent 35%),
+    radial-gradient(circle at 85% 4%, rgba(245, 158, 11, 0.12), transparent 32%),
+    linear-gradient(180deg, color-mix(in srgb, var(--bg-secondary) 85%, #ffffff 15%), var(--bg-secondary));
+}
+
+.static-hero .container,
+.resource-hero .container,
+.legal-hero .container {
+  position: relative;
+}
+
+.static-hero .container::after,
+.resource-hero .container::after,
+.legal-hero .container::after {
+  content: '';
+  position: absolute;
+  right: clamp(0.25rem, 1.6vw, 1.5rem);
+  top: clamp(-0.8rem, 1.8vw, 0.6rem);
+  width: clamp(82px, 9vw, 122px);
+  height: clamp(82px, 9vw, 122px);
+  background: url('/mascots/tiger/emotions/tiger-emotion-happy.png') center/contain no-repeat;
+  opacity: 0.92;
+  pointer-events: none;
+  filter: drop-shadow(0 12px 26px rgba(2, 6, 23, 0.18));
+}
+
+.hero-badge,
+.section-badge {
+  border: 1px solid color-mix(in srgb, var(--border-color) 70%, #0d9488 30%);
+  box-shadow: 0 10px 24px rgba(2, 6, 23, 0.08);
+}
+
+.hero-badge i,
+.section-badge i {
+  color: #f59e0b;
+}
+
+.gradient-text {
+  background: linear-gradient(125deg, #0d9488 0%, #10b981 55%, #f59e0b 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.value-card,
+.team-card,
+.contact-method-card,
+.feature-card,
+.faq-item,
+.info-card,
+.support-category-card,
+.featured-guide-card {
+  border: 1px solid color-mix(in srgb, var(--border-color) 78%, #0d9488 22%);
+  box-shadow: 0 14px 30px rgba(2, 6, 23, 0.07);
+}
+
+.value-card:hover,
+.team-card:hover,
+.contact-method-card:hover,
+.support-category-card:hover,
+.featured-guide-card:hover {
+  border-color: color-mix(in srgb, #0d9488 70%, #10b981 30%);
+  box-shadow: 0 18px 36px rgba(13, 148, 136, 0.16);
+}
+
+.btn-primary,
+.btn-secondary,
+.btn-outline {
+  border-radius: 14px;
+}
+
+/* User request: remove gradients */
+.static-page .gradient-text {
+  background: none !important;
+  -webkit-text-fill-color: unset !important;
+  color: var(--primary) !important;
+}
+
+.static-hero,
+.resource-hero,
+.legal-hero,
+.stats-banner,
+.static-cta {
+  background: var(--bg-secondary) !important;
+}
+
+.static-page .btn-primary {
+  background: var(--primary) !important;
+}
+
+/* Header harmonization (logo palette) */
+.static-header {
+  background: var(--bg-primary) !important;
+  border-bottom: 1px solid var(--border-color) !important;
+}
+
+.static-header .nav-menu a:hover,
+.static-header .nav-menu a.active {
+  color: var(--primary) !important;
+}
+
+.static-header .header-actions .btn-primary,
+.static-mobile-nav-actions .btn-primary {
+  background: var(--primary) !important;
+}
+
+.static-header .header-actions .btn-primary:hover,
+.static-mobile-nav-actions .btn-primary:hover {
+  background: var(--primary-hover) !important;
+}
+
+.static-header .header-actions .btn-secondary:hover,
+.static-mobile-nav-actions .btn-secondary:hover {
+  background: var(--secondary) !important;
+  border-color: var(--secondary) !important;
+  color: #fff !important;
 }

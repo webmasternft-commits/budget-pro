@@ -13,9 +13,20 @@ import blogRoutes from './routes/blogRoutes.js';
 import socialRoutes from './routes/socialRoutes.js';
 import newsletterRoutes from './routes/newsletterRoutes.js';
 import commentRoutes from './routes/commentRoutes.js';
+import scoreRoutes from './routes/scoreRoutes.js';
+import demoRoutes from './routes/demoRoutes.js';
+import badgeRoutes from './routes/badgeRoutes.js';
+import missionRoutes from './routes/missionRoutes.js';
+import streakRoutes from './routes/streakRoutes.js';
+import coachRoutes from './routes/coachRoutes.js';
+import shareRoutes from './routes/shareRoutes.js';
 import { handleWebhook } from './controllers/stripeController.js';
+import { isFeatureEnabled } from './middleware/featureFlags.js';
 
 dotenv.config();
+if (process.env.NODE_ENV !== 'production') {
+  dotenv.config({ path: '.env.local', override: true });
+}
 
 // ========================================
 // STARTUP VALIDATION
@@ -27,6 +38,7 @@ if (!process.env.JWT_SECRET) {
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+const startedAt = new Date();
 
 // Trust first proxy (Vercel / reverse proxy) for correct client IP handling in rate limiters
 app.set('trust proxy', 1);
@@ -43,6 +55,11 @@ try {
 // ========================================
 // CORS
 // ========================================
+const envOrigins = String(process.env.CORS_ORIGIN || '')
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
 const allowedOrigins = [
   'http://localhost:5173',
   'http://localhost:3000',
@@ -50,16 +67,14 @@ const allowedOrigins = [
   'https://www.budgetpro.fr',
   'https://budgetpro.vercel.app',
   'https://budgetpro-webmasternft-8701s-projects.vercel.app',
-  process.env.CORS_ORIGIN
+  ...envOrigins,
 ].filter(Boolean);
 
 app.use(cors({
   origin: function(origin, callback) {
     if (!origin) return callback(null, true);
 
-    const isAllowed = allowedOrigins.includes(origin)
-      || origin.endsWith('.budgetpro.fr')
-      || origin.endsWith('.vercel.app') && origin.includes('budgetpro');
+    const isAllowed = allowedOrigins.includes(origin);
 
     if (isAllowed) {
       callback(null, true);
@@ -69,7 +84,7 @@ app.use(cors({
   },
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS', 'PATCH'],
-  allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'Accept'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'Accept', 'X-Timezone'],
   exposedHeaders: ['Content-Range', 'X-Content-Range']
 }));
 
@@ -222,11 +237,34 @@ app.get('/health', (req, res) => {
 });
 
 app.get('/api/health', async (req, res) => {
+  const flags = {
+    score_module: isFeatureEnabled('SCORE_MODULE_ENABLED'),
+    ai_coach: isFeatureEnabled('AI_COACH_ENABLED'),
+    share: isFeatureEnabled('SHARE_ENABLED'),
+    seo_tools: isFeatureEnabled('SEO_TOOLS_ENABLED'),
+  };
+  const version = process.env.VERCEL_GIT_COMMIT_SHA || process.env.GIT_SHA || 'dev';
   try {
     await prisma.$queryRaw`SELECT 1`;
-    res.json({ status: 'ok', message: 'BudgetPro API is running', db: 'connected' });
+    res.json({
+      status: 'ok',
+      version,
+      flags,
+      db: 'connected',
+      uptime_seconds: Math.floor(process.uptime()),
+      timestamp: new Date().toISOString(),
+      started_at: startedAt.toISOString(),
+    });
   } catch {
-    res.status(503).json({ status: 'degraded', message: 'BudgetPro API is running', db: 'disconnected' });
+    res.status(503).json({
+      status: 'degraded',
+      version,
+      flags,
+      db: 'disconnected',
+      uptime_seconds: Math.floor(process.uptime()),
+      timestamp: new Date().toISOString(),
+      started_at: startedAt.toISOString(),
+    });
   }
 });
 
@@ -248,19 +286,28 @@ const adminLimiter = rateLimit({
   message: { success: false, message: 'Trop de requêtes admin. Réessayez plus tard.' }
 });
 
+const isAdminAuthorized = (req) => {
+  const secret = req.headers['x-admin-secret'];
+  if (!secret || !process.env.ADMIN_SECRET) return false;
+  const secretBuffer = Buffer.from(secret);
+  const envSecretBuffer = Buffer.from(process.env.ADMIN_SECRET);
+  if (secretBuffer.length !== envSecretBuffer.length) return false;
+  return crypto.timingSafeEqual(secretBuffer, envSecretBuffer);
+};
+
+const currentIsoWeek = () => {
+  const now = new Date();
+  const utc = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+  const dayNum = utc.getUTCDay() || 7;
+  utc.setUTCDate(utc.getUTCDate() + 4 - dayNum);
+  const yearStart = new Date(Date.UTC(utc.getUTCFullYear(), 0, 1));
+  const weekNo = Math.ceil((((utc - yearStart) / 86400000) + 1) / 7);
+  return `${utc.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
+};
+
 app.get('/api/admin/users', adminLimiter, async (req, res) => {
   try {
-    // SECURITY: Only accept secret from headers, never from query params (URLs are logged)
-    const secret = req.headers['x-admin-secret'];
-
-    if (!secret || !process.env.ADMIN_SECRET) {
-      return res.status(401).json({ success: false, message: 'Unauthorized' });
-    }
-
-    // Constant-time comparison to prevent timing attacks
-    const secretBuffer = Buffer.from(secret);
-    const envSecretBuffer = Buffer.from(process.env.ADMIN_SECRET);
-    if (secretBuffer.length !== envSecretBuffer.length || !crypto.timingSafeEqual(secretBuffer, envSecretBuffer)) {
+    if (!isAdminAuthorized(req)) {
       return res.status(401).json({ success: false, message: 'Unauthorized' });
     }
 
@@ -302,6 +349,90 @@ app.get('/api/admin/users', adminLimiter, async (req, res) => {
   }
 });
 
+app.get('/api/admin/debug/flags', adminLimiter, async (req, res) => {
+  if (!isAdminAuthorized(req)) {
+    return res.status(401).json({ success: false, message: 'Unauthorized' });
+  }
+  return res.json({
+    SCORE_MODULE_ENABLED: isFeatureEnabled('SCORE_MODULE_ENABLED'),
+    AI_COACH_ENABLED: isFeatureEnabled('AI_COACH_ENABLED'),
+    SHARE_ENABLED: isFeatureEnabled('SHARE_ENABLED'),
+    SEO_TOOLS_ENABLED: isFeatureEnabled('SEO_TOOLS_ENABLED'),
+    environment: process.env.NODE_ENV || 'development',
+    version: process.env.VERCEL_GIT_COMMIT_SHA || process.env.GIT_SHA || 'dev',
+    deployed_at: startedAt.toISOString(),
+  });
+});
+
+app.get('/api/admin/debug/score', adminLimiter, async (req, res) => {
+  try {
+    if (!isAdminAuthorized(req)) {
+      return res.status(401).json({ success: false, message: 'Unauthorized' });
+    }
+    const userId = String(req.query.user_id || '').trim();
+    if (!userId) {
+      return res.status(400).json({ success: false, message: 'user_id requis' });
+    }
+
+    const latestScore = await prisma.financialScore.findFirst({
+      where: { userId },
+      orderBy: { period: 'desc' },
+      select: { period: true, scoreTotal: true, levelName: true },
+    });
+    const badgesCount = await prisma.userBadge.count({ where: { userId } });
+    const weeklyKey = currentIsoWeek();
+    const weeklyMissions = await prisma.userMission.findMany({
+      where: { userId, week: weeklyKey },
+      select: { status: true },
+    });
+    const streak = await prisma.userStreak.findUnique({
+      where: { userId },
+      select: { dailyCurrent: true, weeklyCurrent: true },
+    });
+    const latestCoach = await prisma.coachReport.findFirst({
+      where: { userId },
+      orderBy: { createdAt: 'desc' },
+      select: { source: true },
+    });
+    const coachCount = await prisma.coachReport.count({ where: { userId } });
+    const txCount = await prisma.budget.count({ where: { userId } });
+
+    const missionsStatus = weeklyMissions.reduce((acc, item) => {
+      const key = item.status || 'active';
+      acc[key] = (acc[key] || 0) + 1;
+      return acc;
+    }, { active: 0, completed: 0, expired: 0 });
+
+    return res.json({
+      user_id: userId,
+      has_transactions: txCount > 0,
+      transaction_count_current_month: txCount,
+      has_scores: Boolean(latestScore),
+      latest_score_period: latestScore?.period || null,
+      latest_score_total: latestScore?.scoreTotal || null,
+      latest_level_name: latestScore?.levelName || null,
+      has_badges: badgesCount > 0,
+      badges_earned_count: badgesCount,
+      has_missions: weeklyMissions.length > 0,
+      missions_current_week: weeklyKey,
+      missions_status: missionsStatus,
+      has_streak: Boolean(streak),
+      streak_daily: streak?.dailyCurrent || 0,
+      streak_weekly: streak?.weeklyCurrent || 0,
+      has_coach_reports: coachCount > 0,
+      coach_reports_count: coachCount,
+      coach_latest_source: latestCoach?.source || null,
+      flags: {
+        score_module: isFeatureEnabled('SCORE_MODULE_ENABLED'),
+        ai_coach: isFeatureEnabled('AI_COACH_ENABLED'),
+        share: isFeatureEnabled('SHARE_ENABLED'),
+      },
+    });
+  } catch {
+    return res.status(500).json({ success: false, message: 'Internal server error' });
+  }
+});
+
 app.use('/api/auth', authRoutes);
 app.use('/api/budgets', budgetRoutes);
 app.use('/api/stripe', stripeRoutes);
@@ -309,6 +440,13 @@ app.use('/api/blog', blogRoutes);
 app.use('/api/social', socialRoutes);
 app.use('/api/newsletter', newsletterRoutes);
 app.use('/api/comments', commentRoutes);
+app.use('/api/score', scoreRoutes);
+app.use('/api/demo', demoRoutes);
+app.use('/api/badges', badgeRoutes);
+app.use('/api/missions', missionRoutes);
+app.use('/api/streaks', streakRoutes);
+app.use('/api/coach', coachRoutes);
+app.use('/api/share', shareRoutes);
 
 // ========================================
 // ERROR HANDLER

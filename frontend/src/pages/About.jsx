@@ -69,9 +69,9 @@ const About = () => {
 
   const milestones = [
     { year: '2024', event: 'Création de BudgetPro', description: 'Lancement de la première version beta' },
-    { year: '2024', event: '10,000 utilisateurs', description: 'Cap franchi en seulement 3 mois' },
+    { year: '2024', event: 'Premiere communaute active', description: 'Adoption rapide des premiers utilisateurs' },
     { year: '2025', event: 'Levée de fonds Seed', description: '2M€ pour accélérer le développement' },
-    { year: '2025', event: '50,000 utilisateurs', description: 'Communauté grandissante et engagée' },
+    { year: '2025', event: 'Communaute en forte croissance', description: 'Base utilisateurs grandissante et engagee' },
     { year: '2026', event: 'Application mobile', description: 'Lancement sur iOS et Android' }
   ];
 
@@ -106,8 +106,8 @@ const About = () => {
               <p>{t('about.storyText')}</p>
               <p>
                 {i18n.language === 'en' 
-                  ? 'Today, more than <strong>50,000 users</strong> trust us to manage their finances daily. And this is just the beginning of the adventure.'
-                  : "Aujourd'hui, plus de <strong>50,000 utilisateurs</strong> nous font confiance pour gérer leurs finances au quotidien. Et ce n'est que le début de l'aventure."}
+                  ? 'Today, users trust us every day to manage their finances. And this is only the beginning.'
+                  : "Aujourd'hui, des utilisateurs nous font confiance chaque jour pour gerer leurs finances. Et ce n'est que le debut de l'aventure."}
               </p>
             </div>
             <div className="column-image">
@@ -195,20 +195,20 @@ const About = () => {
         <div className="container">
           <div className="stats-row">
             <div className="stat-item">
-              <div className="stat-number">50K+</div>
-              <div className="stat-label">Utilisateurs actifs</div>
+              <div className="stat-number">Confidentiel</div>
+              <div className="stat-label">Protection des donnees</div>
             </div>
             <div className="stat-item">
-              <div className="stat-number">€2.5M</div>
-              <div className="stat-label">Économies générées</div>
+              <div className="stat-number">Rapide</div>
+              <div className="stat-label">Mise en place en quelques minutes</div>
             </div>
             <div className="stat-item">
-              <div className="stat-number">4.9/5</div>
-              <div className="stat-label">Note moyenne</div>
+              <div className="stat-number">Souple</div>
+              <div className="stat-label">Resiliation a tout moment</div>
             </div>
             <div className="stat-item">
-              <div className="stat-number">15</div>
-              <div className="stat-label">Employés passionnés</div>
+              <div className="stat-number">FR + EN</div>
+              <div className="stat-label">Experience bilingue disponible</div>
             </div>
           </div>
         </div>

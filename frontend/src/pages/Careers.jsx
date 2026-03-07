@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import StaticHeader from '../components/StaticHeader';
+import SEOHead from '../components/SEOHead';
 import './StaticPages.css';
 
 const Careers = () => {
@@ -105,6 +106,13 @@ const Careers = () => {
 
   return (
     <div className="static-page">
+      <SEOHead
+        title={i18n.language === 'en' ? 'Careers - BudgetPro | Join our team' : 'Carrières - BudgetPro | Rejoignez notre équipe'}
+        description={i18n.language === 'en'
+          ? 'Join the BudgetPro team and help build a better personal finance experience.'
+          : "Rejoignez l'équipe BudgetPro et participez à créer une meilleure expérience de gestion financière."}
+        path="/careers"
+      />
       <StaticHeader />
 
       {/* Hero Section */}
