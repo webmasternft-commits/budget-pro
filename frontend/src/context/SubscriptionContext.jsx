@@ -167,9 +167,9 @@ export const SubscriptionProvider = ({ children }) => {
   }, []);
 
   // Créer une session de checkout pour un upgrade
-  const createCheckout = useCallback(async (priceId, plan) => {
+  const createCheckout = useCallback(async (plan, billingCycle = 'monthly') => {
     try {
-      const response = await stripeService.createCheckoutSession(priceId, plan);
+      const response = await stripeService.createCheckoutSession(plan, billingCycle);
       const url = response?.data?.url;
       if (url) {
         window.location.href = url;

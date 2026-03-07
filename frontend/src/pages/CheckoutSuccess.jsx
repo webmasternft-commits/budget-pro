@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import SEOHead from '../components/SEOHead';
 import { useAuth } from '../context/AuthContext';
@@ -21,13 +21,37 @@ const NEXT_STEPS = [
 
 const CheckoutSuccess = () => {
   const { isAuthenticated } = useAuth();
-  const { refreshSubscription } = useSubscription();
+  const { refreshSubscription, currentPlan, subscriptionStatus } = useSubscription();
   const [searchParams] = useSearchParams();
   const hasTracked = useRef(false);
   const plan = (searchParams.get('plan') || 'pro').toLowerCase();
+  const [syncState, setSyncState] = useState('pending');
+  const [syncError, setSyncError] = useState('');
+
+  const activePlan = useMemo(() => {
+    if (currentPlan && currentPlan !== 'free') return currentPlan;
+    return plan;
+  }, [currentPlan, plan]);
 
   useEffect(() => {
-    refreshSubscription();
+    let mounted = true;
+    const sync = async () => {
+      try {
+        setSyncState('pending');
+        setSyncError('');
+        await refreshSubscription();
+        if (!mounted) return;
+        setSyncState('active');
+      } catch (error) {
+        if (!mounted) return;
+        setSyncState('error');
+        setSyncError(error?.message || "Impossible de synchroniser l'abonnement pour le moment.");
+      }
+    };
+    sync();
+    return () => {
+      mounted = false;
+    };
   }, [refreshSubscription]);
 
   useEffect(() => {
@@ -51,10 +75,20 @@ const CheckoutSuccess = () => {
           <i className="fas fa-check-circle" aria-hidden="true"></i>
           Confirmation de paiement
         </p>
-        <h1 id="checkout-success-title">Bienvenue sur BudgetPro Pro</h1>
-        <p className="checkout-success-subtitle">
-          Votre abonnement est bien pris en compte. Voici les prochaines actions pour profiter du plan Pro sans perdre de temps.
-        </p>
+        <h1 id="checkout-success-title">Bienvenue sur BudgetPro {activePlan === 'enterprise' ? 'Entreprise' : 'Pro'}</h1>
+        {syncState === 'pending' ? (
+          <p className="checkout-success-subtitle">
+            Votre paiement est confirmé. Nous finalisons l&apos;activation de votre abonnement...
+          </p>
+        ) : syncState === 'error' ? (
+          <p className="checkout-success-subtitle">
+            Activation en cours. {syncError} Vous pouvez continuer vers le dashboard et réessayer la synchronisation.
+          </p>
+        ) : (
+          <p className="checkout-success-subtitle">
+            Votre abonnement {activePlan} est actif ({subscriptionStatus || 'active'}). Voici les prochaines actions pour démarrer rapidement.
+          </p>
+        )}
 
         <div className="checkout-success-grid">
           <article className="checkout-success-block" aria-label="Prochaines etapes">
@@ -86,8 +120,8 @@ const CheckoutSuccess = () => {
           <Link to={isAuthenticated ? '/dashboard' : '/login'} className="checkout-success-btn primary">
             Acceder au dashboard
           </Link>
-          <Link to="/pricing" className="checkout-success-btn secondary">
-            Voir les options d abonnement
+          <Link to="/dashboard?tab=onboarding" className="checkout-success-btn secondary">
+            Configurer mon plan d action
           </Link>
         </div>
       </section>

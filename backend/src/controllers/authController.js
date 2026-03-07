@@ -569,12 +569,13 @@ export const completeOnboarding = async (req, res) => {
       savingsGoalAnnual,
       savingsGoalType
     } = req.body;
+    const parsedMonthlyIncome = Number(monthlyIncome);
 
     // Validation des données obligatoires
-    if (!professionalStatus || !monthlyIncome) {
+    if (!professionalStatus || !Number.isFinite(parsedMonthlyIncome) || parsedMonthlyIncome < 0) {
       return res.status(400).json({
         success: false,
-        message: 'Situation professionnelle et revenu mensuel sont requis'
+        message: 'Situation professionnelle et revenu mensuel valide sont requis'
       });
     }
 
@@ -586,7 +587,7 @@ export const completeOnboarding = async (req, res) => {
         onboardingCompletedAt: new Date(),
         professionalStatus,
         activityType: professionalStatus === 'independant' ? activityType : null,
-        monthlyIncome: parseFloat(monthlyIncome) || 0,
+        monthlyIncome: parsedMonthlyIncome,
         savingsGoalMonthly: parseFloat(savingsGoalMonthly) || 0,
         savingsGoalType: savingsGoalType || null
       },
@@ -613,7 +614,7 @@ export const completeOnboarding = async (req, res) => {
 
     // Construire les données du budget pré-rempli
     const revenus = [
-      { type: 'Salaire', prevu: parseFloat(monthlyIncome) || 0, reel: 0 }
+      { type: 'Salaire', prevu: parsedMonthlyIncome, reel: 0 }
     ];
     if (otherIncome && parseFloat(otherIncome) > 0) {
       revenus.push({ type: 'Autres revenus', prevu: parseFloat(otherIncome), reel: 0 });

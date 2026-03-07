@@ -38,7 +38,6 @@ const Pricing = () => {
       PRICING_DISPLAY.map((plan) => ({
         ...plan,
         displayedPrice: isAnnual ? plan.annualPrice : plan.monthlyPrice,
-        priceId: isAnnual ? plan.stripePriceId?.annual : plan.stripePriceId?.monthly,
         periodLabel: plan.plan === 'free' ? 'gratuit' : isAnnual ? ' / an' : ' / mois',
         annualDiscountPercent: computeAnnualDiscountPercent(plan.monthlyPrice, plan.annualPrice),
       })),
@@ -53,7 +52,7 @@ const Pricing = () => {
   }, [isAnnual]);
 
   const handleCheckout = async (plan) => {
-    if (!plan?.priceId || loading || checkoutLoading) return;
+    if (!plan?.plan || loading || checkoutLoading) return;
     try {
       setCheckoutError('');
       setCheckoutLoading(plan.plan);
@@ -62,7 +61,7 @@ const Pricing = () => {
         billingCycle: isAnnual ? 'annual' : 'monthly',
         location: 'pricing_page_card',
       });
-      await createCheckout(plan.priceId, plan.plan);
+      await createCheckout(plan.plan, isAnnual ? 'annual' : 'monthly');
     } catch (err) {
       console.error('Checkout error:', err);
       const apiMessage = err?.response?.data?.message;
@@ -210,11 +209,11 @@ const Pricing = () => {
                     Forfait actuel
                   </button>
                 ) : plan.plan === 'free' ? (
-                  <Link to="/dashboard" className="btn-plan secondary">
+                  <Link to={isAuthenticated ? '/dashboard' : '/register?plan=free'} className="btn-plan secondary">
                     {ctaLabel}
                   </Link>
                 ) : !isAuthenticated ? (
-                  <Link to="/register" className="btn-plan">
+                  <Link to={`/register?plan=${plan.plan}&cycle=${isAnnual ? 'annual' : 'monthly'}&returnTo=checkout`} className="btn-plan">
                     {plan.plan === 'pro' ? "Créer un compte puis commencer l'essai Pro (7 jours)" : "Créer un compte puis s'abonner"}
                   </Link>
                 ) : (

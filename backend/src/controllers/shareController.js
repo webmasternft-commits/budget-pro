@@ -14,6 +14,12 @@ const demoShareSchema = z.object({
 const round10 = (value) => Math.round(Number(value || 0) / 10) * 10;
 
 const defaultEmotion = (score) => (Number(score || 0) > 75 ? 'boss' : 'proud');
+const escapeXml = (value) => String(value ?? '')
+  .replace(/&/g, '&amp;')
+  .replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;')
+  .replace(/'/g, '&#39;');
 
 const buildPayload = (input) => ({
   score_total: Number(input.score_total || 0),
@@ -81,8 +87,8 @@ export const resolveShare = (req, res) => {
 
 export const renderOgShare = (req, res) => {
   const score = Number(req.query.score || 0);
-  const level = String(req.query.level || 'Saver');
-  const emotion = String(req.query.emotion || 'proud');
+  const level = escapeXml(String(req.query.level || 'Saver').slice(0, 48));
+  const emotion = escapeXml(String(req.query.emotion || 'proud').slice(0, 48));
   const safeScore = Number.isFinite(score) ? Math.max(0, Math.min(100, score)) : 0;
   const svg = `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">

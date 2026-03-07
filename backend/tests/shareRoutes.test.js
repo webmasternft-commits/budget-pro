@@ -61,3 +61,15 @@ test('GET /api/share/og retourne image', async () => {
   assert.equal(response.status, 200);
   assert.match(response.headers['content-type'], /image\/svg\+xml/);
 });
+
+test('GET /api/share/og echappe le contenu injecte', async () => {
+  const app = express();
+  app.use('/api/share', createShareRouter({ auth: authOk, featureFlag: (_req, _res, next) => next() }));
+  const response = await request(app).get('/api/share/og?score=72&level=%3Cscript%3Eboom%3C%2Fscript%3E&emotion=%22onload%3Dalert(1)%22');
+  const svg = response.text || response.body?.toString?.('utf8') || '';
+  assert.equal(response.status, 200);
+  assert.match(response.headers['content-type'], /image\/svg\+xml/);
+  assert.equal(svg.includes('<script>boom</script>'), false);
+  assert.equal(svg.includes('"onload=alert(1)"'), false);
+  assert.equal(svg.includes('&lt;script&gt;boom&lt;/script&gt;'), true);
+});

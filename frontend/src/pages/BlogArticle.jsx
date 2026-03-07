@@ -1073,7 +1073,8 @@ const BlogArticle = () => {
             authorRole: post.authorRole || 'Équipe éditoriale',
             authorBio: post.authorBio || 'Cet article a été rédigé par l\'équipe BudgetPro pour vous aider à mieux gérer vos finances.',
             image: post.coverImage || post.image,
-            readTime: `${post.readTime || 5} min`
+            readTime: `${post.readTime || 5} min`,
+            tags: Array.isArray(post.tags) ? post.tags : []
           });
           document.title = `${post.metaTitle || post.title} - BudgetPro Blog`;
           
@@ -1102,7 +1103,10 @@ const BlogArticle = () => {
         // Fallback: chercher dans les articles statiques
         const foundArticle = blogArticles.find(a => a.slug === slug);
         if (foundArticle) {
-          setArticle(foundArticle);
+          setArticle({
+            ...foundArticle,
+            tags: Array.isArray(foundArticle.tags) ? foundArticle.tags : []
+          });
           document.title = `${foundArticle.title} - BudgetPro Blog`;
           
           // Articles liés statiques
@@ -1173,6 +1177,7 @@ const BlogArticle = () => {
     "articleSection": article.category,
     "keywords": article.tags?.join(', ')
   };
+  const safeTags = Array.isArray(article.tags) ? article.tags : [];
 
   return (
     <div className="static-page blog-article-page">
@@ -1234,7 +1239,7 @@ const BlogArticle = () => {
           
           {/* Tags */}
           <div className="article-tags">
-            {article.tags.map((tag, index) => (
+            {safeTags.map((tag, index) => (
               <span key={index} className="tag">#{tag}</span>
             ))}
           </div>

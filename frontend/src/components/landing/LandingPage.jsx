@@ -26,7 +26,7 @@ const TIGER_MEDIA = [
 const fallbackPosts = [
   {
     id: 'fallback-1',
-    slug: 'comment-epargner-500-euros-par-mois',
+    slug: 'economiser-500-euros-par-mois',
     title: 'Comment épargner 500€ par mois même avec un petit salaire',
     excerpt: "Des actions concrètes pour reprendre le contrôle de ton budget sans te priver.",
     category: 'budget',
@@ -35,7 +35,7 @@ const fallbackPosts = [
   },
   {
     id: 'fallback-2',
-    slug: 'budget-methode-50-30-20',
+    slug: 'regle-50-30-20-guide-complet',
     title: 'La méthode 50/30/20 pour structurer votre budget',
     excerpt: 'La règle la plus simple pour équilibrer dépenses fixes, plaisir et épargne.',
     category: 'guides',

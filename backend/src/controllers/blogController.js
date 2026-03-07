@@ -62,6 +62,32 @@ function cacheInvalidate(prefix) {
 // ============================================
 const INDEXNOW_KEY = process.env.INDEXNOW_KEY || '';
 const SITE_URL = process.env.SITE_URL || 'https://budgetpro.fr';
+const BLOG_CATEGORY_LABELS = Object.freeze({
+  epargne: 'Épargne',
+  budget: 'Budget',
+  astuces: 'Astuces',
+  investissement: 'Investissement',
+  dettes: 'Dettes & Crédits',
+  revenus: 'Revenus',
+  fiscalite: 'Fiscalité',
+  organisation: 'Organisation',
+  immobilier: 'Immobilier',
+  retraite: 'Retraite',
+  credit: 'Crédit',
+  assurance: 'Assurance',
+  actualites: 'Actualités',
+  conseils: 'Conseils'
+});
+const BLOG_CATEGORY_IDS = Object.freeze(Object.keys(BLOG_CATEGORY_LABELS));
+const BLOG_CATEGORY_SET = new Set(BLOG_CATEGORY_IDS);
+
+const isAllowedCategory = (category) => BLOG_CATEGORY_SET.has(category);
+const escapeHtml = (value) => String(value ?? '')
+  .replace(/&/g, '&amp;')
+  .replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;')
+  .replace(/'/g, '&#39;');
 
 const notifyIndexNow = async (slug) => {
   const articleUrl = `${SITE_URL}/blog/${slug}`;
@@ -671,8 +697,7 @@ export const getAllPosts = async (req, res) => {
     const offset = Math.max(parseInt(req.query.offset, 10) || 0, 0);
 
     // Validation de la catégorie (whitelist)
-    const validCategories = ['epargne', 'investissement', 'budget', 'fiscalite', 'immobilier', 'retraite', 'credit', 'assurance', 'actualites', 'conseils'];
-    const safeCategory = category && validCategories.includes(category) ? category : null;
+    const safeCategory = category && isAllowedCategory(category) ? category : null;
 
     const cacheKey = `posts:${safeCategory || 'all'}:${limit}:${offset}`;
     const cached = cacheGet(cacheKey);
@@ -770,8 +795,7 @@ export const getPostsByCategory = async (req, res) => {
     const offset = Math.max(parseInt(req.query.offset, 10) || 0, 0);
 
     // Validation de la catégorie (whitelist)
-    const validCategories = ['epargne', 'investissement', 'budget', 'fiscalite', 'immobilier', 'retraite', 'credit', 'assurance', 'actualites', 'conseils'];
-    if (!validCategories.includes(category)) {
+    if (!isAllowedCategory(category)) {
       return res.status(400).json({
         success: false,
         message: 'Catégorie invalide'
@@ -949,20 +973,9 @@ export const getCategories = async (req, res) => {
       where: { published: true }
     });
 
-    const categoryLabels = {
-      epargne: 'Épargne',
-      budget: 'Budget',
-      astuces: 'Astuces',
-      investissement: 'Investissement',
-      dettes: 'Dettes & Crédits',
-      revenus: 'Revenus',
-      fiscalite: 'Fiscalité',
-      organisation: 'Organisation'
-    };
-
     const result = categories.map(c => ({
       id: c.category,
-      name: categoryLabels[c.category] || c.category,
+      name: BLOG_CATEGORY_LABELS[c.category] || c.category,
       count: c._count.category
     }));
 
@@ -1193,8 +1206,17 @@ export const prerenderArticle = async (req, res) => {
       return res.status(404).send('<html><body><h1>Article non trouvé</h1></body></html>');
     }
 
-    // Convertir le contenu Markdown/HTML brut en HTML lisible
-    const contentHtml = post.content
+    const safeTitle = escapeHtml(post.title);
+    const safeMetaTitle = escapeHtml(post.metaTitle || post.title);
+    const safeDescription = escapeHtml(post.metaDescription || post.excerpt || '');
+    const safeExcerpt = escapeHtml(post.excerpt || '');
+    const safeCategory = escapeHtml(post.category || '');
+    const safeSlug = encodeURIComponent(slug);
+    const safeCoverImage = escapeHtml(post.coverImage || `${SITE_URL}/og-image.jpg`);
+    const safeTags = Array.isArray(post.tags) ? post.tags.map((tag) => escapeHtml(tag)) : [];
+
+    // Convertir le contenu Markdown brut en HTML lisible, en echappant les balises HTML
+    const contentHtml = escapeHtml(post.content || '')
       .replace(/^## (.*$)/gim, '<h2>$1</h2>')
       .replace(/^### (.*$)/gim, '<h3>$1</h3>')
       .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
@@ -1205,52 +1227,54 @@ export const prerenderArticle = async (req, res) => {
     const publishedDate = new Date(post.publishedAt).toLocaleDateString('fr-FR', {
       day: 'numeric', month: 'long', year: 'numeric'
     });
+    const safePublishedDate = escapeHtml(publishedDate);
+    const articleJsonLd = JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'Article',
+      headline: post.title || '',
+      description: post.metaDescription || post.excerpt || '',
+      image: post.coverImage || `${SITE_URL}/og-image.jpg`,
+      datePublished: post.publishedAt?.toISOString?.() || null,
+      dateModified: post.updatedAt?.toISOString?.() || null,
+      author: { '@type': 'Organization', name: 'BudgetPro' },
+      publisher: {
+        '@type': 'Organization',
+        name: 'BudgetPro',
+        logo: { '@type': 'ImageObject', url: `${SITE_URL}/logo.png` }
+      },
+      mainEntityOfPage: `${SITE_URL}/blog/${safeSlug}`
+    }).replace(/<\/script/gi, '<\\/script');
 
     const html = `<!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>${post.metaTitle || post.title} - BudgetPro Blog</title>
-  <meta name="description" content="${post.metaDescription || post.excerpt}">
+  <title>${safeMetaTitle} - BudgetPro Blog</title>
+  <meta name="description" content="${safeDescription}">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="googlebot" content="index, follow">
   <meta name="bingbot" content="index, follow, max-image-preview:large">
-  <link rel="canonical" href="${SITE_URL}/blog/${slug}">
+  <link rel="canonical" href="${SITE_URL}/blog/${safeSlug}">
   
   <meta property="og:type" content="article">
-  <meta property="og:url" content="${SITE_URL}/blog/${slug}">
-  <meta property="og:title" content="${post.metaTitle || post.title}">
-  <meta property="og:description" content="${post.metaDescription || post.excerpt}">
-  <meta property="og:image" content="${post.coverImage || SITE_URL + '/og-image.jpg'}">
+  <meta property="og:url" content="${SITE_URL}/blog/${safeSlug}">
+  <meta property="og:title" content="${safeMetaTitle}">
+  <meta property="og:description" content="${safeDescription}">
+  <meta property="og:image" content="${safeCoverImage}">
   <meta property="og:site_name" content="BudgetPro">
   <meta property="og:locale" content="fr_FR">
   <meta property="article:published_time" content="${post.publishedAt.toISOString()}">
-  <meta property="article:section" content="${post.category}">
-  ${post.tags.map(t => `<meta property="article:tag" content="${t}">`).join('\n  ')}
+  <meta property="article:section" content="${safeCategory}">
+  ${safeTags.map((tag) => `<meta property="article:tag" content="${tag}">`).join('\n  ')}
   
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="${post.metaTitle || post.title}">
-  <meta name="twitter:description" content="${post.metaDescription || post.excerpt}">
-  <meta name="twitter:image" content="${post.coverImage || SITE_URL + '/og-image.jpg'}">
+  <meta name="twitter:title" content="${safeMetaTitle}">
+  <meta name="twitter:description" content="${safeDescription}">
+  <meta name="twitter:image" content="${safeCoverImage}">
   
   <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "Article",
-    "headline": "${post.title.replace(/"/g, '\\"')}",
-    "description": "${(post.metaDescription || post.excerpt).replace(/"/g, '\\"')}",
-    "image": "${post.coverImage || SITE_URL + '/og-image.jpg'}",
-    "datePublished": "${post.publishedAt.toISOString()}",
-    "dateModified": "${post.updatedAt.toISOString()}",
-    "author": { "@type": "Organization", "name": "BudgetPro" },
-    "publisher": {
-      "@type": "Organization",
-      "name": "BudgetPro",
-      "logo": { "@type": "ImageObject", "url": "${SITE_URL}/logo.png" }
-    },
-    "mainEntityOfPage": "${SITE_URL}/blog/${slug}"
-  }
+  ${articleJsonLd}
   </script>
 </head>
 <body>
@@ -1258,17 +1282,17 @@ export const prerenderArticle = async (req, res) => {
     <nav>
       <a href="${SITE_URL}">BudgetPro</a> &gt;
       <a href="${SITE_URL}/blog">Blog</a> &gt;
-      <span>${post.title}</span>
+      <span>${safeTitle}</span>
     </nav>
   </header>
   <main>
     <article>
-      <h1>${post.title}</h1>
-      <p><strong>Catégorie:</strong> ${post.category} | <strong>Publié le:</strong> ${publishedDate} | <strong>Temps de lecture:</strong> ${post.readTime} min</p>
-      <p><em>${post.excerpt}</em></p>
-      ${post.coverImage ? `<img src="${post.coverImage}" alt="${post.title}" width="1200" height="600">` : ''}
+      <h1>${safeTitle}</h1>
+      <p><strong>Catégorie:</strong> ${safeCategory} | <strong>Publié le:</strong> ${safePublishedDate} | <strong>Temps de lecture:</strong> ${post.readTime} min</p>
+      <p><em>${safeExcerpt}</em></p>
+      ${post.coverImage ? `<img src="${safeCoverImage}" alt="${safeTitle}" width="1200" height="600">` : ''}
       <div>${contentHtml}</div>
-      <p><strong>Tags:</strong> ${post.tags.join(', ')}</p>
+      <p><strong>Tags:</strong> ${safeTags.join(', ')}</p>
     </article>
     <section>
       <h2>Gérez votre budget avec BudgetPro</h2>

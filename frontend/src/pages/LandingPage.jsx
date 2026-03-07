@@ -59,7 +59,7 @@ const useScrollAnimation = () => {
 const staticBlogPosts = [
   {
     id: 'static-1',
-    slug: 'comment-epargner-500-euros-par-mois',
+    slug: 'economiser-500-euros-par-mois',
     title: 'Comment épargner 500€ par mois même avec un petit salaire',
     excerpt: 'Découvrez des astuces concrètes pour économiser jusqu\'à 500€ chaque mois, même avec un budget serré.',
     category: 'epargne',
@@ -68,7 +68,7 @@ const staticBlogPosts = [
   },
   {
     id: 'static-2',
-    slug: '15-achats-quotidien-a-eviter',
+    slug: '10-erreurs-premier-salaire',
     title: '15 achats du quotidien à éviter pour économiser',
     excerpt: 'Ces petites dépenses qui semblent anodines mais qui plombent votre budget chaque mois.',
     category: 'astuces',
@@ -77,7 +77,7 @@ const staticBlogPosts = [
   },
   {
     id: 'static-3',
-    slug: 'budget-methode-50-30-20',
+    slug: 'regle-50-30-20-guide-complet',
     title: 'La règle 50/30/20 : gérer son budget simplement',
     excerpt: 'La méthode la plus simple et efficace pour organiser vos finances personnelles.',
     category: 'budget',

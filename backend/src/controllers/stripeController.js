@@ -7,6 +7,40 @@ const stripe = process.env.STRIPE_SECRET_KEY
   ? new Stripe(process.env.STRIPE_SECRET_KEY)
   : null;
 
+const CHECKOUT_REDIRECT_BASE_URL = (
+  process.env.FRONTEND_APP_URL
+  || process.env.PUBLIC_APP_URL
+  || String(process.env.CORS_ORIGIN || '').split(',')[0]
+  || 'https://budgetpro.fr'
+).trim().replace(/\/+$/, '');
+
+const STRIPE_PRICE_IDS = Object.freeze({
+  pro: Object.freeze({
+    monthly: process.env.STRIPE_PRICE_ID_PRO_MONTHLY || process.env.STRIPE_PRICE_ID_PRO || 'price_1SxW89EUgsgx33NQY7X5KRN7',
+    annual: process.env.STRIPE_PRICE_ID_PRO_ANNUAL || 'price_1SxW9hEUgsgx33NQS6wuR9JK',
+  }),
+  enterprise: Object.freeze({
+    monthly: process.env.STRIPE_PRICE_ID_ENTERPRISE_MONTHLY || process.env.STRIPE_PRICE_ID_BUSINESS || 'price_1SxZwwEUgsgx33NQfeFeqAZY',
+    annual: process.env.STRIPE_PRICE_ID_ENTERPRISE_ANNUAL || 'price_1SxZyGEUgsgx33NQijxjo8oY',
+  }),
+});
+
+const PLAN_BY_PRICE_ID = Object.freeze(
+  Object.entries(STRIPE_PRICE_IDS).reduce((acc, [plan, cycles]) => {
+    Object.values(cycles).forEach((priceId) => {
+      if (priceId) acc[priceId] = plan;
+    });
+    return acc;
+  }, {})
+);
+
+export const resolveCheckoutPriceId = (plan, billingCycle) => {
+  if (!plan || plan === 'free') return null;
+  return STRIPE_PRICE_IDS[plan]?.[billingCycle] || null;
+};
+
+export const resolvePlanFromPriceId = (priceId) => PLAN_BY_PRICE_ID[priceId] || null;
+
 // Database-backed webhook idempotency (works with serverless/multiple instances)
 async function isEventProcessed(eventId) {
   const existing = await prisma.webhookEvent.findUnique({
@@ -44,8 +78,25 @@ export const createCheckoutSession = async (req, res) => {
       });
     }
 
-    const { priceId, plan } = req.body;
+    const { plan, billingCycle } = req.body;
     const userId = req.userId;
+    const safePlan = String(plan || '').toLowerCase();
+    const safeBillingCycle = String(billingCycle || '').toLowerCase();
+
+    if (safePlan === 'free') {
+      return res.status(400).json({
+        success: false,
+        message: 'Le plan gratuit ne nécessite pas de checkout Stripe'
+      });
+    }
+
+    const resolvedPriceId = resolveCheckoutPriceId(safePlan, safeBillingCycle);
+    if (!resolvedPriceId) {
+      return res.status(400).json({
+        success: false,
+        message: 'Combinaison plan/cycle de facturation invalide'
+      });
+    }
 
     // Get user
     const user = await prisma.user.findUnique({
@@ -79,28 +130,29 @@ export const createCheckoutSession = async (req, res) => {
     }
 
     // Create Checkout Session
-    const checkoutPlan = plan || 'pro';
     const session = await stripe.checkout.sessions.create({
       customer: customerId,
       payment_method_types: ['card'],
       line_items: [
         {
-          price: priceId,
+          price: resolvedPriceId,
           quantity: 1,
         },
       ],
       mode: 'subscription',
-      success_url: `${process.env.CORS_ORIGIN}/checkout/success?session_id={CHECKOUT_SESSION_ID}&plan=${checkoutPlan}`,
-      cancel_url: `${process.env.CORS_ORIGIN}/pricing?canceled=true&plan=${checkoutPlan}`,
+      success_url: `${CHECKOUT_REDIRECT_BASE_URL}/checkout/success?session_id={CHECKOUT_SESSION_ID}&plan=${safePlan}&cycle=${safeBillingCycle}`,
+      cancel_url: `${CHECKOUT_REDIRECT_BASE_URL}/pricing?canceled=true&plan=${safePlan}&cycle=${safeBillingCycle}`,
       metadata: {
         userId: user.id,
-          plan: checkoutPlan
+        plan: safePlan,
+        billingCycle: safeBillingCycle
       },
       subscription_data: {
-        trial_period_days: (checkoutPlan === 'pro' || checkoutPlan === 'enterprise') ? 7 : 0,
+        trial_period_days: 7,
         metadata: {
           userId: user.id,
-          plan: checkoutPlan
+          plan: safePlan,
+          billingCycle: safeBillingCycle
         }
       }
     });
@@ -147,7 +199,7 @@ export const createPortalSession = async (req, res) => {
 
     const session = await stripe.billingPortal.sessions.create({
       customer: user.stripeCustomerId,
-      return_url: `${process.env.CORS_ORIGIN}/dashboard`,
+      return_url: `${CHECKOUT_REDIRECT_BASE_URL}/dashboard`,
     });
 
     res.json({
@@ -295,24 +347,36 @@ async function handleCheckoutCompleted(session) {
 }
 
 async function handleSubscriptionUpdate(subscription) {
-  const userId = subscription.metadata?.userId;
-  const plan = subscription.metadata?.plan;
-
-  if (!userId) {
-    // Throw error to trigger webhook retry - this is a critical issue
-    throw new Error('Subscription update but no userId in metadata - subscription: ' + subscription.id);
-  }
-
-  // Vérifier que subscription.items.data existe et contient des éléments
   const subscriptionItem = subscription.items?.data?.[0];
   if (!subscriptionItem) {
     throw new Error('Subscription has no items - subscription: ' + subscription.id);
   }
 
+  let userId = subscription.metadata?.userId;
+  if (!userId && subscription.customer) {
+    const linkedUser = await prisma.user.findFirst({
+      where: { stripeCustomerId: String(subscription.customer) },
+      select: { id: true }
+    });
+    userId = linkedUser?.id || null;
+  }
+
+  if (!userId) {
+    // Throw error to trigger webhook retry - this is a critical issue
+    throw new Error('Subscription update but no userId metadata/customer mapping - subscription: ' + subscription.id);
+  }
+
+  const priceId = subscriptionItem.price.id;
+  const inferredPlan = resolvePlanFromPriceId(priceId);
+  const plan = subscription.metadata?.plan || inferredPlan;
+  if (!plan) {
+    throw new Error('Unable to infer plan from metadata or price id - subscription: ' + subscription.id);
+  }
+
   const subscriptionData = {
     userId,
     stripeSubscriptionId: subscription.id,
-    stripePriceId: subscriptionItem.price.id,
+    stripePriceId: priceId,
     stripeProductId: subscriptionItem.price.product,
     status: subscription.status,
     plan: plan || 'pro',

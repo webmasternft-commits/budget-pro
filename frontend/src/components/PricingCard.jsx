@@ -42,8 +42,8 @@ const PricingCard = ({ plan, isAnnual }) => {
     trackCheckoutStarted(plan.planName, plan.price);
     try {
       const response = await stripeService.createCheckoutSession(
-        plan.priceId,
-        plan.planName
+        plan.planName,
+        isAnnual ? 'annual' : 'monthly'
       );
       const checkoutUrl = response?.data?.url;
 

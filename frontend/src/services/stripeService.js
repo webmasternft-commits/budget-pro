@@ -11,10 +11,10 @@ const normalizeServiceResponse = (response) => {
 };
 
 export const stripeService = {
-  async createCheckoutSession(priceId, plan) {
+  async createCheckoutSession(plan, billingCycle = 'monthly') {
     const response = await api.post('/stripe/create-checkout-session', {
-      priceId,
-      plan
+      plan,
+      billingCycle
     });
     return normalizeServiceResponse(response);
   },
