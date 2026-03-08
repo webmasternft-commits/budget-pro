@@ -5,6 +5,7 @@ import { Button, Input, Card } from '../components/ui';
 import api from '../services/api';
 import SEOHead from '../components/SEOHead';
 import './Auth.css';
+import './Auth-aurora.css';
 
 const ForgotPassword = () => {
   const [email, setEmail] = useState('');

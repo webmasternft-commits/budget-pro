@@ -9,6 +9,7 @@ import { budgetService } from '../services/budgetService';
 import { unwrapApiPayload } from '../services/api';
 import { DonutChart, BarChart } from '../components/Charts';
 import './Statistics.css';
+import './Statistics-aurora.css';
 
 const MONTHS = [
   'Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin',

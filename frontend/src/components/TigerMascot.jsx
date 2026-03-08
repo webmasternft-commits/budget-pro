@@ -3,6 +3,7 @@ import FEATURE_FLAGS from '../config/featureFlags';
 import { resolveTigerEmotion } from '../lib/mascot/emotionResolver';
 import { getMascotAsset, TIGER_DEFAULT } from '../lib/mascot/registry';
 import './TigerMascot.css';
+import './TigerMascot-aurora.css';
 
 const SIZE_TO_DIM = {
   sm: 48,

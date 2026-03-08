@@ -9,6 +9,7 @@ import { trackSignup, trackSignupStepCompleted, trackTrialStarted } from '../lib
 import { runDemoOnboarding } from '../services/demoOnboardingService';
 import SEOHead from '../components/SEOHead';
 import './Auth.css';
+import './Auth-aurora.css';
 
 const Register = () => {
   const { t, i18n } = useTranslation();
@@ -38,6 +39,7 @@ const Register = () => {
   const billingCycleIntent = (searchParams.get('cycle') || 'monthly').toLowerCase();
   const returnIntent = (searchParams.get('returnTo') || '').toLowerCase();
   const hasCheckoutIntent = returnIntent === 'checkout' && ['pro', 'enterprise'].includes(planIntent);
+  const CHECKOUT_INTENT_STORAGE_KEY = 'pendingCheckoutIntent';
   const resolvePostSignupRedirect = () => {
     switch (demoAction) {
       case 'coach':
@@ -241,6 +243,14 @@ const Register = () => {
       trackTrialStarted();
       
       if (result?.requiresVerification) {
+        if (hasCheckoutIntent) {
+          localStorage.setItem(CHECKOUT_INTENT_STORAGE_KEY, JSON.stringify({
+            plan: planIntent,
+            cycle: billingCycleIntent,
+            returnTo: 'checkout',
+            createdAt: Date.now(),
+          }));
+        }
         trackSignupStepCompleted({
           step: 2,
           source: 'register',
@@ -248,6 +258,7 @@ const Register = () => {
         });
         setRegistrationComplete(true);
       } else {
+        localStorage.removeItem(CHECKOUT_INTENT_STORAGE_KEY);
         trackSignupStepCompleted({
           step: 2,
           source: 'register',

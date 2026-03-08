@@ -1,0 +1,405 @@
+/* ========================================
+   AUTH PAGES - AURORA PREMIUM ENHANCEMENTS
+   Applied on top of base Auth.css
+   ======================================== */
+
+/* ========================================
+   PAGE BACKGROUND
+   ======================================== */
+
+.auth-page {
+  background: var(--aurora-bg-dark);
+}
+
+/* ========================================
+   BACKGROUND ELEMENTS - Aurora Circles
+   ======================================== */
+
+.bg-circle-1 {
+  background: radial-gradient(circle, rgba(0, 128, 255, 0.4) 0%, rgba(139, 92, 246, 0.2) 50%, transparent 70%);
+}
+
+.bg-circle-2 {
+  background: radial-gradient(circle, rgba(255, 20, 147, 0.35) 0%, rgba(139, 92, 246, 0.15) 50%, transparent 70%);
+}
+
+.bg-circle-3 {
+  background: radial-gradient(circle, rgba(0, 255, 255, 0.25) 0%, rgba(0, 128, 255, 0.1) 50%, transparent 70%);
+}
+
+/* ========================================
+   TOP ACTIONS
+   ======================================== */
+
+.auth-theme-toggle {
+  background: var(--aurora-bg-surface) !important;
+  border-color: var(--aurora-border-subtle) !important;
+  color: var(--aurora-text-secondary) !important;
+}
+
+.auth-theme-toggle:hover {
+  background: var(--aurora-gradient-cta) !important;
+  border-color: transparent !important;
+  color: white !important;
+  box-shadow: var(--aurora-glow-purple);
+}
+
+/* ========================================
+   AUTH CONTAINER
+   ======================================== */
+
+.auth-container {
+  background: rgba(30, 41, 59, 0.5);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--aurora-border-subtle) !important;
+  box-shadow:
+    0 20px 60px rgba(0, 0, 0, 0.4),
+    var(--aurora-glow-combined);
+}
+
+/* ========================================
+   LEFT SIDE - BRANDING (Aurora Gradient)
+   ======================================== */
+
+.auth-branding {
+  background: var(--aurora-gradient-primary) !important;
+  position: relative;
+}
+
+.auth-branding::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 80% at 20% 20%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+    radial-gradient(ellipse 60% 60% at 80% 80%, rgba(255, 20, 147, 0.15) 0%, transparent 50%);
+  pointer-events: none;
+}
+
+.auth-logo i {
+  filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.3));
+}
+
+/* Feature Icons - Glass effect */
+.auth-feature-icon {
+  background: rgba(255, 255, 255, 0.15) !important;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+/* Avatars with Aurora gradient */
+.auth-avatar {
+  background: var(--aurora-gradient-cta) !important;
+  border: 3px solid rgba(255, 255, 255, 0.3) !important;
+  box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3);
+}
+
+/* ========================================
+   RIGHT SIDE - FORM
+   ======================================== */
+
+.auth-form-container {
+  background: rgba(30, 41, 59, 0.95) !important;
+}
+
+/* Auth Card - Glass effect */
+.auth-card {
+  background: rgba(30, 41, 59, 0.8) !important;
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+  border: 1px solid var(--aurora-border-subtle) !important;
+}
+
+.auth-card-header h2 {
+  color: var(--aurora-text-primary);
+}
+
+.auth-card-header p {
+  color: var(--aurora-text-secondary);
+}
+
+/* Intent Banner */
+.auth-intent-banner {
+  background: rgba(0, 128, 255, 0.1) !important;
+  border: 1px solid rgba(0, 128, 255, 0.25) !important;
+  color: var(--aurora-text-primary) !important;
+}
+
+/* Progress Bar - Aurora Gradient */
+.auth-progress {
+  background: var(--aurora-bg-surface);
+}
+
+.auth-progress-bar {
+  background: var(--aurora-gradient-primary) !important;
+}
+
+/* ========================================
+   FORM ELEMENTS
+   ======================================== */
+
+/* Alerts */
+.auth-alert-error {
+  background: rgba(239, 68, 68, 0.1);
+  color: var(--aurora-danger);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.auth-alert-success {
+  background: rgba(16, 185, 129, 0.1);
+  color: var(--aurora-success);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+/* Options */
+.auth-remember {
+  color: var(--aurora-text-secondary);
+}
+
+.auth-remember input {
+  accent-color: var(--aurora-electric-blue);
+}
+
+.auth-forgot {
+  color: var(--aurora-electric-blue);
+}
+
+.auth-forgot:hover {
+  color: var(--aurora-purple-light);
+}
+
+/* Terms */
+.auth-terms {
+  color: var(--aurora-text-secondary);
+}
+
+.auth-terms input {
+  accent-color: var(--aurora-electric-blue);
+}
+
+.auth-terms a {
+  color: var(--aurora-electric-blue);
+}
+
+.auth-terms a:hover {
+  color: var(--aurora-purple-light);
+}
+
+/* ========================================
+   DIVIDER
+   ======================================== */
+
+.auth-divider {
+  color: var(--aurora-text-muted);
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  background: var(--aurora-border-subtle);
+}
+
+/* ========================================
+   SOCIAL BUTTONS
+   ======================================== */
+
+.auth-social-btn {
+  background: var(--aurora-bg-surface) !important;
+  border: 1px solid var(--aurora-border-subtle) !important;
+  color: var(--aurora-text-primary) !important;
+}
+
+.auth-social-btn:hover {
+  border-color: var(--aurora-electric-blue) !important;
+  box-shadow: var(--aurora-glow-blue);
+}
+
+/* ========================================
+   FOOTER LINKS
+   ======================================== */
+
+.auth-footer {
+  color: var(--aurora-text-secondary);
+}
+
+.auth-footer a {
+  color: var(--aurora-electric-blue);
+}
+
+.auth-footer a:hover {
+  color: var(--aurora-purple-light);
+}
+
+/* ========================================
+   RESEND VERIFICATION
+   ======================================== */
+
+.auth-resend-link {
+  color: var(--aurora-electric-blue) !important;
+}
+
+.auth-resend-link:hover {
+  color: var(--aurora-purple-light) !important;
+}
+
+/* ========================================
+   PASSWORD STRENGTH
+   ======================================== */
+
+.password-strength {
+  background: var(--aurora-bg-surface);
+}
+
+.password-strength-bar {
+  background: var(--aurora-border-subtle);
+}
+
+.password-strength-bar.weak .password-strength-fill {
+  background: var(--aurora-danger);
+}
+
+.password-strength-bar.medium .password-strength-fill {
+  background: var(--aurora-amber);
+}
+
+.password-strength-bar.strong .password-strength-fill {
+  background: var(--aurora-success);
+}
+
+.password-strength-text {
+  color: var(--aurora-text-muted);
+}
+
+/* ========================================
+   ONBOARDING QUESTION
+   ======================================== */
+
+.auth-onboarding-question label {
+  color: var(--aurora-text-secondary);
+}
+
+.auth-onboarding-options {
+  gap: 8px;
+}
+
+.auth-onboarding-option {
+  background: var(--aurora-bg-surface);
+  border: 1px solid var(--aurora-border-subtle);
+  color: var(--aurora-text-secondary);
+  transition: all 0.2s var(--aurora-ease-out);
+}
+
+.auth-onboarding-option:hover {
+  border-color: var(--aurora-electric-blue);
+  background: rgba(0, 128, 255, 0.1);
+}
+
+.auth-onboarding-option.selected {
+  background: rgba(0, 128, 255, 0.15);
+  border-color: var(--aurora-electric-blue);
+  color: var(--aurora-text-primary);
+  box-shadow: var(--aurora-glow-focus);
+}
+
+/* ========================================
+   VERIFICATION PAGE
+   ======================================== */
+
+.verify-success-icon {
+  background: rgba(16, 185, 129, 0.15);
+  color: var(--aurora-success);
+  box-shadow: 0 0 30px rgba(16, 185, 129, 0.2);
+}
+
+.verify-error-icon {
+  background: rgba(239, 68, 68, 0.15);
+  color: var(--aurora-danger);
+  box-shadow: 0 0 30px rgba(239, 68, 68, 0.2);
+}
+
+.verify-pending-icon {
+  background: rgba(0, 128, 255, 0.15);
+  color: var(--aurora-electric-blue);
+  box-shadow: 0 0 30px rgba(0, 128, 255, 0.2);
+}
+
+/* ========================================
+   TESTIMONIAL
+   ======================================== */
+
+.auth-testimonial {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* ========================================
+   BACK TO HOME
+   ======================================== */
+
+.auth-back-home {
+  color: var(--aurora-text-secondary);
+}
+
+.auth-back-home:hover {
+  color: var(--aurora-electric-blue);
+}
+
+/* ========================================
+   FOCUS STATES
+   ======================================== */
+
+.auth-page a:focus-visible,
+.auth-page button:focus-visible,
+.auth-page input:focus-visible {
+  outline: 2px solid var(--aurora-electric-blue);
+  outline-offset: 2px;
+  box-shadow: var(--aurora-glow-focus);
+}
+
+/* ========================================
+   REDUCED MOTION
+   ======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .bg-circle {
+    animation: none;
+  }
+
+  .auth-alert {
+    animation: none;
+  }
+}
+
+/* ========================================
+   RESPONSIVE - MOBILE
+   ======================================== */
+
+@media (max-width: 900px) {
+  .auth-branding {
+    display: none;
+  }
+
+  .auth-form-container {
+    background: transparent !important;
+  }
+
+  .auth-card {
+    background: rgba(30, 41, 59, 0.9) !important;
+    box-shadow:
+      0 20px 60px rgba(0, 0, 0, 0.4),
+      var(--aurora-glow-card);
+  }
+}
+
+@media (max-width: 480px) {
+  .auth-container {
+    background: transparent;
+    backdrop-filter: none;
+    border: none !important;
+    box-shadow: none;
+  }
+
+  .auth-card {
+    border-radius: var(--aurora-radius-xl) !important;
+  }
+}

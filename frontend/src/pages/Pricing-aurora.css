@@ -1,0 +1,334 @@
+/* ========================================
+   PRICING PAGE - AURORA PREMIUM ENHANCEMENTS
+   Applied on top of base Pricing.css
+   ======================================== */
+
+/* ========================================
+   PAGE BACKGROUND
+   ======================================== */
+
+.pricing-page {
+  background: transparent !important;
+}
+
+/* ========================================
+   PAGE HEADER
+   ======================================== */
+
+.pricing-page-header {
+  background: rgba(30, 41, 59, 0.8) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--aurora-border-subtle) !important;
+  box-shadow: var(--aurora-glow-card);
+}
+
+.pricing-back-link {
+  color: var(--aurora-electric-blue);
+}
+
+.pricing-back-link:hover {
+  color: var(--aurora-purple-light);
+}
+
+.pricing-page-header h1 {
+  color: var(--aurora-text-primary);
+}
+
+.pricing-page-header p {
+  color: var(--aurora-text-secondary);
+}
+
+/* Hero Badge */
+.pricing-hero-badge {
+  background: rgba(0, 128, 255, 0.15) !important;
+  border: 1px solid rgba(0, 128, 255, 0.3) !important;
+  color: var(--aurora-electric-blue) !important;
+}
+
+/* Tiger Cards in Header */
+.pricing-tiger-card {
+  background: rgba(30, 41, 59, 0.6);
+  border: 1px solid var(--aurora-border-subtle);
+}
+
+.pricing-tiger-card span {
+  color: var(--aurora-text-primary);
+}
+
+/* ========================================
+   BILLING TOGGLE
+   ======================================== */
+
+.pricing-billing-toggle {
+  background: rgba(30, 41, 59, 0.7) !important;
+  border: 1px solid var(--aurora-border-subtle) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.pricing-billing-toggle button {
+  color: var(--aurora-text-secondary);
+}
+
+.pricing-billing-toggle button.annual-option small {
+  color: var(--aurora-success);
+}
+
+.pricing-billing-toggle button.active {
+  background: var(--aurora-gradient-cta) !important;
+  color: white;
+}
+
+/* ========================================
+   CHECKOUT FEEDBACK
+   ======================================== */
+
+.pricing-checkout-feedback {
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.pricing-checkout-feedback.info {
+  background: rgba(0, 128, 255, 0.1);
+  border: 1px solid rgba(0, 128, 255, 0.3);
+  color: var(--aurora-text-secondary);
+}
+
+.pricing-checkout-feedback.error {
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  color: var(--aurora-danger);
+}
+
+/* ========================================
+   PRICING CARDS
+   ======================================== */
+
+.pricing-page-card {
+  background: rgba(30, 41, 59, 0.7) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--aurora-border-subtle) !important;
+  transition: all 0.3s var(--aurora-ease-out);
+}
+
+.pricing-page-card:hover {
+  transform: translateY(-6px);
+  border-color: var(--aurora-border-default) !important;
+  box-shadow: var(--aurora-glow-card);
+}
+
+/* Popular Plan */
+.pricing-page-card.popular {
+  border-color: var(--aurora-electric-blue) !important;
+  box-shadow:
+    0 10px 30px rgba(0, 0, 0, 0.3),
+    var(--aurora-glow-blue);
+}
+
+/* Enterprise Plan */
+.pricing-page-card.enterprise {
+  border-color: var(--aurora-amber) !important;
+  box-shadow:
+    0 10px 24px rgba(0, 0, 0, 0.3),
+    0 0 20px rgba(245, 158, 11, 0.2);
+}
+
+.pricing-page-card.enterprise .badge {
+  background: var(--aurora-gradient-tiger) !important;
+}
+
+.pricing-page-card.enterprise .price-line strong {
+  color: var(--aurora-amber);
+}
+
+.pricing-page-card.enterprise .btn-plan {
+  background: var(--aurora-gradient-tiger);
+}
+
+/* Badge */
+.pricing-page-card .badge {
+  background: var(--aurora-gradient-cta);
+}
+
+/* Plan Title */
+.pricing-page-card h2 {
+  color: var(--aurora-text-primary);
+}
+
+.plan-description {
+  color: var(--aurora-text-secondary);
+}
+
+/* Price Line */
+.price-line {
+  color: var(--aurora-text-primary);
+}
+
+.price-line strong {
+  background: var(--aurora-gradient-text);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.price-line .billing-note {
+  color: var(--aurora-text-muted);
+}
+
+/* Discount Badge */
+.annual-discount-badge {
+  background: rgba(16, 185, 129, 0.15);
+  color: var(--aurora-success);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+/* ========================================
+   FEATURES LIST
+   ======================================== */
+
+.pricing-page-card .feature-list li {
+  color: var(--aurora-text-secondary);
+}
+
+.pricing-page-card .feature-list li i.fa-check {
+  color: var(--aurora-success);
+}
+
+.pricing-page-card .feature-list li i.fa-times {
+  color: var(--aurora-text-muted);
+}
+
+.pricing-page-card .feature-list li.highlight {
+  color: var(--aurora-text-primary);
+  background: rgba(0, 128, 255, 0.1);
+}
+
+/* ========================================
+   CTA BUTTONS
+   ======================================== */
+
+.btn-plan {
+  background: var(--aurora-gradient-cta) !important;
+  box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3);
+}
+
+.btn-plan:hover {
+  box-shadow: var(--aurora-glow-btn-hover);
+}
+
+.btn-plan.secondary {
+  background: rgba(30, 41, 59, 0.6) !important;
+  border: 2px solid var(--aurora-border-default);
+  color: var(--aurora-text-primary);
+}
+
+.btn-plan.secondary:hover {
+  background: var(--aurora-electric-blue) !important;
+  border-color: var(--aurora-electric-blue);
+  color: white;
+}
+
+/* Current Plan Badge */
+.current-plan-badge {
+  background: rgba(16, 185, 129, 0.15);
+  color: var(--aurora-success);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+/* ========================================
+   TRIAL BADGE
+   ======================================== */
+
+.trial-badge {
+  background: rgba(0, 128, 255, 0.15);
+  color: var(--aurora-electric-blue);
+  border: 1px solid rgba(0, 128, 255, 0.3);
+}
+
+/* ========================================
+   EXPAND/COLLAPSE
+   ======================================== */
+
+.btn-expand-features {
+  color: var(--aurora-electric-blue);
+}
+
+.btn-expand-features:hover {
+  color: var(--aurora-purple-light);
+}
+
+/* ========================================
+   CTA SUBTEXT
+   ======================================== */
+
+.cta-subtext {
+  color: var(--aurora-text-muted);
+}
+
+/* ========================================
+   REASSURANCE
+   ======================================== */
+
+.pricing-reassurance {
+  color: var(--aurora-text-muted);
+}
+
+.pricing-reassurance i {
+  color: var(--aurora-electric-blue);
+}
+
+/* ========================================
+   FAQ SECTION
+   ======================================== */
+
+.pricing-faq {
+  background: rgba(30, 41, 59, 0.5);
+  border: 1px solid var(--aurora-border-subtle);
+}
+
+.pricing-faq h2 {
+  color: var(--aurora-text-primary);
+}
+
+.pricing-faq-item {
+  background: rgba(30, 41, 59, 0.6);
+  border: 1px solid var(--aurora-border-subtle);
+}
+
+.pricing-faq-item[open] {
+  border-color: var(--aurora-electric-blue);
+}
+
+.pricing-faq-item summary {
+  color: var(--aurora-text-primary);
+}
+
+.pricing-faq-item summary:hover {
+  background: rgba(0, 128, 255, 0.05);
+}
+
+.pricing-faq-item p {
+  color: var(--aurora-text-secondary);
+}
+
+/* ========================================
+   REDUCED MOTION
+   ======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .pricing-page-card:hover {
+    transform: none;
+  }
+}
+
+/* ========================================
+   RESPONSIVE
+   ======================================== */
+
+@media (max-width: 900px) {
+  .pricing-cards-grid {
+    grid-template-columns: 1fr;
+  }
+}

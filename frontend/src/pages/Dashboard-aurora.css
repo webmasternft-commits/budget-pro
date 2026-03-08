@@ -1,0 +1,504 @@
+/* ========================================
+   DASHBOARD - AURORA PREMIUM ENHANCEMENTS
+   Applied on top of base Dashboard.css
+   ======================================== */
+
+/* Main Layout - Transparent to show Aurora background */
+.dashboard-layout {
+  background: transparent;
+}
+
+.dashboard-main {
+  background: transparent;
+}
+
+/* Mobile Header - Glass effect */
+.mobile-header {
+  background: rgba(30, 41, 59, 0.8) !important;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--aurora-border-subtle) !important;
+}
+
+/* Topbar - Glass effect */
+.dashboard-topbar {
+  background: rgba(30, 41, 59, 0.8) !important;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--aurora-border-subtle) !important;
+}
+
+.topbar-left .page-title {
+  background: var(--aurora-gradient-text);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Paid Plan Badge - Aurora glow */
+.paid-plan-badge {
+  background: rgba(139, 92, 246, 0.15);
+  border-color: rgba(139, 92, 246, 0.4);
+  color: var(--aurora-purple-light);
+}
+
+/* Stat Cards - Glass with glow */
+.stat-card {
+  background: rgba(30, 41, 59, 0.7) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--aurora-border-subtle) !important;
+  box-shadow: var(--aurora-glow-card) !important;
+  transition: all 0.3s var(--aurora-ease-out);
+}
+
+.stat-card::before {
+  background: var(--aurora-gradient-primary) !important;
+}
+
+.stat-card:hover {
+  transform: translateY(-4px);
+  box-shadow:
+    0 12px 40px rgba(0, 0, 0, 0.4),
+    var(--aurora-glow-combined) !important;
+  border-color: var(--aurora-border-default) !important;
+}
+
+.stat-value {
+  color: var(--aurora-text-primary) !important;
+}
+
+.stat-label {
+  color: var(--aurora-text-secondary) !important;
+}
+
+/* Stat Icons - Aurora colors */
+.revenus .stat-icon {
+  background: rgba(16, 185, 129, 0.15);
+  color: var(--aurora-success);
+  box-shadow: 0 0 20px rgba(16, 185, 129, 0.2);
+}
+
+.depenses .stat-icon {
+  background: rgba(239, 68, 68, 0.15);
+  color: var(--aurora-danger);
+  box-shadow: 0 0 20px rgba(239, 68, 68, 0.2);
+}
+
+.epargne .stat-icon {
+  background: rgba(0, 128, 255, 0.15);
+  color: var(--aurora-electric-blue);
+  box-shadow: 0 0 20px rgba(0, 128, 255, 0.2);
+}
+
+.reste .stat-icon {
+  background: rgba(245, 158, 11, 0.15);
+  color: var(--aurora-amber);
+  box-shadow: 0 0 20px rgba(245, 158, 11, 0.2);
+}
+
+/* Sections - Glass effect */
+.section {
+  background: rgba(30, 41, 59, 0.7) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--aurora-border-subtle) !important;
+  box-shadow: var(--aurora-glow-card);
+}
+
+.section:hover {
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.3),
+    0 0 0 1px rgba(148, 163, 184, 0.1);
+}
+
+.section-icon {
+  background: var(--aurora-gradient-primary) !important;
+  box-shadow: 0 4px 15px rgba(0, 128, 255, 0.3);
+}
+
+/* Chart Cards - Glass effect */
+.chart-card {
+  background: rgba(30, 41, 59, 0.7) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--aurora-border-subtle) !important;
+  box-shadow: var(--aurora-glow-card);
+}
+
+/* Tabs - Aurora styling */
+.tab {
+  background: rgba(30, 41, 59, 0.6);
+  border: 1px solid var(--aurora-border-subtle);
+  color: var(--aurora-text-secondary);
+  transition: all 0.2s var(--aurora-ease-out);
+}
+
+.tab:hover {
+  background: rgba(139, 92, 246, 0.1);
+  border-color: var(--aurora-purple);
+  color: var(--aurora-text-primary);
+}
+
+.tab.active {
+  background: var(--aurora-gradient-cta) !important;
+  border-color: transparent !important;
+  color: white !important;
+  box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3);
+}
+
+/* Budget Progress - Glass */
+.budget-progress {
+  background: rgba(30, 41, 59, 0.7) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--aurora-border-subtle) !important;
+  box-shadow: var(--aurora-glow-card);
+}
+
+.progress-bar-fill {
+  background: var(--aurora-gradient-primary) !important;
+  box-shadow: 0 0 20px rgba(0, 128, 255, 0.3);
+}
+
+/* Recap Cards - Enhanced */
+.recap-card {
+  background: rgba(30, 41, 59, 0.6);
+  border-left: 4px solid var(--aurora-electric-blue);
+  border-radius: var(--aurora-radius-lg);
+}
+
+.recap-amount.prevu .recap-amount-value {
+  color: var(--aurora-amber);
+}
+
+.recap-amount.reel .recap-amount-value {
+  color: var(--aurora-electric-blue);
+}
+
+/* Tables - Aurora styling */
+thead tr {
+  background: rgba(30, 41, 59, 0.8);
+}
+
+th {
+  color: var(--aurora-text-primary);
+}
+
+td {
+  border-color: var(--aurora-border-subtle);
+  color: var(--aurora-text-secondary);
+}
+
+td input {
+  background: var(--aurora-bg-surface);
+  border-color: var(--aurora-border-default);
+  color: var(--aurora-text-primary);
+}
+
+td input:focus {
+  border-color: var(--aurora-electric-blue);
+  box-shadow: var(--aurora-glow-focus);
+}
+
+.total-row {
+  background: rgba(0, 128, 255, 0.1);
+}
+
+.total-row td {
+  color: var(--aurora-text-primary);
+}
+
+/* Buttons - Aurora style */
+.btn-add {
+  background: var(--aurora-gradient-cta) !important;
+  box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3);
+}
+
+.btn-add:hover {
+  box-shadow: var(--aurora-glow-btn-hover);
+}
+
+.btn-copy-budget {
+  background: rgba(30, 41, 59, 0.6);
+  border-color: var(--aurora-electric-blue);
+  color: var(--aurora-electric-blue);
+}
+
+.btn-copy-budget:hover {
+  background: var(--aurora-electric-blue);
+  color: white;
+  box-shadow: var(--aurora-glow-blue);
+}
+
+.btn-reset-budget {
+  background: rgba(30, 41, 59, 0.6);
+}
+
+.btn-icon {
+  background: rgba(30, 41, 59, 0.6);
+  border-color: var(--aurora-border-default);
+  color: var(--aurora-electric-blue);
+}
+
+.btn-icon:hover {
+  background: var(--aurora-electric-blue);
+  border-color: var(--aurora-electric-blue);
+  box-shadow: var(--aurora-glow-blue);
+}
+
+/* Upgrade Button - Pulsing aurora */
+.btn-upgrade-header {
+  background: var(--aurora-gradient-cta) !important;
+  animation: aurora-btn-pulse 3s ease-in-out infinite;
+}
+
+@keyframes aurora-btn-pulse {
+  0%, 100% {
+    box-shadow: 0 4px 20px rgba(139, 92, 246, 0.4);
+  }
+  50% {
+    box-shadow:
+      0 4px 30px rgba(139, 92, 246, 0.6),
+      0 0 40px rgba(255, 20, 147, 0.3);
+  }
+}
+
+.btn-upgrade-header:hover {
+  animation: none;
+  box-shadow: var(--aurora-glow-btn-hover);
+}
+
+/* Export Menu - Glass */
+.export-menu {
+  background: rgba(30, 41, 59, 0.95) !important;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--aurora-border-subtle) !important;
+  box-shadow:
+    0 20px 60px rgba(0, 0, 0, 0.5),
+    var(--aurora-glow-combined);
+}
+
+.export-menu-header {
+  background: rgba(30, 41, 59, 0.8);
+  border-color: var(--aurora-border-subtle);
+}
+
+.export-menu-item:hover {
+  background: rgba(139, 92, 246, 0.1);
+}
+
+/* Pro Features Section - Aurora gradient */
+.pro-features-section {
+  background: rgba(245, 158, 11, 0.05);
+  border: 2px solid rgba(245, 158, 11, 0.3);
+}
+
+.pro-features-header {
+  background: var(--aurora-gradient-tiger) !important;
+}
+
+/* Enterprise Features Section */
+.enterprise-features-section {
+  background: rgba(139, 92, 246, 0.05);
+  border: 1px solid rgba(139, 92, 246, 0.3);
+}
+
+.enterprise-features-header {
+  background: var(--aurora-gradient-primary) !important;
+}
+
+/* Feature Discovery Hub - Glass */
+.feature-discovery-hub {
+  background: rgba(30, 41, 59, 0.7);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--aurora-border-subtle);
+}
+
+.feature-discovery-card {
+  background: rgba(30, 41, 59, 0.6);
+  border: 1px solid var(--aurora-border-subtle);
+}
+
+.feature-discovery-card:hover {
+  border-color: var(--aurora-electric-blue);
+  box-shadow: var(--aurora-glow-blue);
+}
+
+.feature-discovery-icon {
+  background: rgba(0, 128, 255, 0.15);
+  color: var(--aurora-electric-blue);
+}
+
+.feature-discovery-upgrade {
+  background: var(--aurora-gradient-cta);
+}
+
+/* Save Indicator - Aurora colors */
+.save-indicator.saving {
+  background: var(--aurora-gradient-primary);
+}
+
+.save-indicator.saved {
+  background: linear-gradient(135deg, var(--aurora-success) 0%, #059669 100%);
+}
+
+.save-indicator.error {
+  background: linear-gradient(135deg, var(--aurora-danger) 0%, #DC2626 100%);
+}
+
+/* Onboarding Cards - Glass */
+.onboarding-checklist-card,
+.trial-status-card,
+.pro-unlock-card,
+.activation-card {
+  background: rgba(30, 41, 59, 0.7);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--aurora-border-subtle);
+}
+
+.trial-status-pill {
+  background: rgba(0, 128, 255, 0.15);
+  border-color: rgba(0, 128, 255, 0.3);
+  color: var(--aurora-electric-blue);
+}
+
+/* User Avatar - Aurora gradient */
+.user-avatar {
+  background: var(--aurora-gradient-cta) !important;
+  box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3);
+}
+
+/* Portfolio Selector */
+.portfolio-quick-selector {
+  background: rgba(30, 41, 59, 0.6);
+  border-color: var(--aurora-border-subtle);
+}
+
+.portfolio-selector-card {
+  background: var(--aurora-gradient-primary) !important;
+}
+
+.portfolio-option {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.portfolio-option:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.portfolio-option.active {
+  background: rgba(255, 255, 255, 0.95);
+  color: var(--aurora-electric-blue) !important;
+}
+
+/* Bottom Nav - Glass */
+@media (max-width: 768px) {
+  .bottom-nav {
+    background: rgba(30, 41, 59, 0.95) !important;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-top: 1px solid var(--aurora-border-subtle) !important;
+    box-shadow: 0 -4px 30px rgba(0, 0, 0, 0.3);
+  }
+
+  .bottom-nav-item {
+    color: var(--aurora-text-muted);
+  }
+
+  .bottom-nav-item:hover,
+  .bottom-nav-item.active {
+    color: var(--aurora-electric-blue);
+    background: rgba(0, 128, 255, 0.1);
+  }
+}
+
+/* Chart Loader - Aurora spinner */
+.chart-loader-spinner {
+  border-color: var(--aurora-border-default);
+  border-top-color: var(--aurora-purple);
+  border-right-color: var(--aurora-magenta);
+}
+
+/* Upgrade Modal - Glass */
+.upgrade-feature-modal-backdrop {
+  background: rgba(15, 23, 42, 0.8);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.upgrade-feature-modal {
+  background: rgba(30, 41, 59, 0.95);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--aurora-border-subtle);
+  box-shadow:
+    0 20px 60px rgba(0, 0, 0, 0.5),
+    var(--aurora-glow-combined);
+}
+
+.upgrade-feature-modal-icon {
+  background: rgba(0, 128, 255, 0.15);
+  color: var(--aurora-electric-blue);
+}
+
+.upgrade-feature-modal-btn.primary {
+  background: var(--aurora-gradient-cta);
+  border-color: transparent;
+}
+
+.upgrade-feature-modal-btn.secondary {
+  background: rgba(30, 41, 59, 0.6);
+  border-color: var(--aurora-border-default);
+}
+
+/* Pro Focus Pages */
+.pro-focus-intro {
+  background: rgba(30, 41, 59, 0.7);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--aurora-border-subtle);
+}
+
+.pro-focus-tags span {
+  background: rgba(0, 128, 255, 0.15);
+  border-color: var(--aurora-border-subtle);
+  color: var(--aurora-text-primary);
+}
+
+/* Dashboard Empty State */
+.dashboard-empty-state {
+  background: rgba(30, 41, 59, 0.5);
+  border: 1px dashed var(--aurora-border-default);
+}
+
+/* Reassurance text */
+.dashboard-reassurance {
+  color: var(--aurora-text-muted);
+}
+
+.dashboard-reassurance i {
+  color: var(--aurora-success);
+}
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  .btn-upgrade-header {
+    animation: none;
+  }
+
+  .stat-card,
+  .section,
+  .chart-card {
+    transition: none;
+  }
+
+  .stat-card:hover,
+  .section:hover {
+    transform: none;
+  }
+}

@@ -5,6 +5,7 @@ import { Button, Input, Card } from '../components/ui';
 import { authService } from '../services/authService';
 import SEOHead from '../components/SEOHead';
 import './Auth.css';
+import './Auth-aurora.css';
 
 const ResetPassword = () => {
   const [searchParams] = useSearchParams();

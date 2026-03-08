@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import StaticHeader from '../components/StaticHeader';
 import SEOHead from '../components/SEOHead';
 import './StaticPages.css';
+import './StaticPages-aurora.css';
 
 const Partners = () => {
   const [selectedPartnerType, setSelectedPartnerType] = useState(null);

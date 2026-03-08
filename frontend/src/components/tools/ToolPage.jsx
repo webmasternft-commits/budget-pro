@@ -5,6 +5,7 @@ import TigerMascot from '../TigerMascot';
 import FEATURE_FLAGS from '../../config/featureFlags';
 import { trackToolEvent } from '../../lib/analytics';
 import './ToolPage.css';
+import './ToolPage-aurora.css';
 
 const siteUrl = 'https://budgetpro.fr';
 

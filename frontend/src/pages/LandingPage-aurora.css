@@ -1,0 +1,947 @@
+/* ========================================
+   LANDING PAGE - AURORA PREMIUM ENHANCEMENTS
+   Applied on top of base LandingPage.css
+   ======================================== */
+
+/* ========================================
+   MAIN LAYOUT - Aurora Mesh Background
+   ======================================== */
+
+.landing-page {
+  background:
+    radial-gradient(ellipse 100% 80% at 50% -30%, rgba(0, 128, 255, 0.12) 0%, transparent 50%),
+    radial-gradient(ellipse 80% 50% at 100% 20%, rgba(139, 92, 246, 0.1) 0%, transparent 50%),
+    radial-gradient(ellipse 60% 40% at 0% 80%, rgba(255, 20, 147, 0.08) 0%, transparent 50%),
+    radial-gradient(ellipse 50% 50% at 80% 60%, rgba(0, 255, 255, 0.06) 0%, transparent 50%),
+    var(--aurora-bg-dark);
+}
+
+/* ========================================
+   HEADER / NAVIGATION
+   ======================================== */
+
+.landing-header {
+  background: rgba(30, 41, 59, 0.85) !important;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--aurora-border-subtle) !important;
+}
+
+.nav-menu a {
+  color: var(--aurora-text-secondary);
+}
+
+.nav-menu a::after {
+  background: var(--aurora-gradient-primary);
+}
+
+.nav-menu a:hover {
+  color: var(--aurora-electric-blue);
+}
+
+.nav-menu a.active {
+  color: var(--aurora-electric-blue);
+}
+
+.header-login-link {
+  color: var(--aurora-text-secondary);
+}
+
+.header-login-link:hover {
+  color: var(--aurora-electric-blue);
+}
+
+.header-demo-link {
+  color: var(--aurora-purple-light);
+}
+
+.header-demo-link:hover {
+  color: var(--aurora-purple);
+  border-color: var(--aurora-purple);
+}
+
+/* Theme Toggle Button - Aurora */
+.btn-icon-landing {
+  background: var(--aurora-bg-surface);
+  border: 1px solid var(--aurora-border-subtle);
+  color: var(--aurora-text-secondary);
+}
+
+.btn-icon-landing:hover {
+  background: var(--aurora-gradient-cta);
+  border-color: transparent;
+  color: white;
+  box-shadow: var(--aurora-glow-purple);
+}
+
+/* ========================================
+   BUTTONS - Aurora Gradients
+   ======================================== */
+
+.landing-page .btn-primary {
+  background: var(--aurora-gradient-cta) !important;
+  color: white;
+  box-shadow: 0 4px 20px rgba(139, 92, 246, 0.4);
+}
+
+.landing-page .btn-primary:hover {
+  box-shadow: var(--aurora-glow-btn-hover);
+}
+
+.landing-page .btn-secondary {
+  background: rgba(30, 41, 59, 0.6);
+  color: var(--aurora-text-primary);
+  border: 2px solid var(--aurora-border-default);
+}
+
+.landing-page .btn-secondary:hover {
+  background: var(--aurora-electric-blue);
+  border-color: var(--aurora-electric-blue);
+  color: white;
+  box-shadow: var(--aurora-glow-blue);
+}
+
+/* Focus States */
+.landing-page a:focus-visible,
+.landing-page button:focus-visible,
+.landing-page input:focus-visible {
+  outline: 2px solid var(--aurora-electric-blue);
+  outline-offset: 2px;
+  box-shadow: var(--aurora-glow-focus);
+}
+
+/* ========================================
+   HERO SECTION - Aurora Enhancement
+   ======================================== */
+
+.hero-section {
+  background: transparent !important;
+  position: relative;
+}
+
+.hero-section::before {
+  background: radial-gradient(circle, rgba(0, 128, 255, 0.15) 0%, transparent 70%);
+}
+
+.hero-section::after {
+  background: radial-gradient(circle, rgba(139, 92, 246, 0.12) 0%, transparent 70%);
+}
+
+.hero-text h1 {
+  color: var(--aurora-text-primary);
+}
+
+.hero-text h1 .gradient-text,
+.gradient-text {
+  background: var(--aurora-gradient-text);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.hero-description {
+  color: var(--aurora-text-secondary);
+}
+
+.badge {
+  background: rgba(30, 41, 59, 0.8);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--aurora-border-subtle);
+  color: var(--aurora-text-primary);
+}
+
+.hero-trust .trust-item {
+  background: rgba(30, 41, 59, 0.6);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--aurora-border-subtle);
+  color: var(--aurora-text-secondary);
+}
+
+.trust-item i {
+  color: var(--aurora-success);
+}
+
+.cta-note {
+  color: var(--aurora-text-muted);
+}
+
+/* CTA Trust Block */
+.cta-trust-block {
+  background: rgba(30, 41, 59, 0.5);
+  border: 1px solid var(--aurora-border-subtle);
+}
+
+.cta-trust-block-icon {
+  background: rgba(0, 128, 255, 0.15);
+  color: var(--aurora-electric-blue);
+}
+
+.cta-trust-block-item h3 {
+  color: var(--aurora-text-primary);
+}
+
+.cta-trust-block-item p {
+  color: var(--aurora-text-secondary);
+}
+
+/* Hero Image Glow */
+.hero-image {
+  position: relative;
+}
+
+.hero-tiger-image {
+  filter: drop-shadow(0 0 30px rgba(245, 158, 11, 0.3));
+}
+
+/* ========================================
+   SECTION BADGES - Aurora Style
+   ======================================== */
+
+.section-badge {
+  background: rgba(0, 128, 255, 0.15) !important;
+  border: 1px solid rgba(0, 128, 255, 0.3) !important;
+  color: var(--aurora-electric-blue) !important;
+}
+
+.section-badge i {
+  color: var(--aurora-electric-blue);
+}
+
+.section-header h2 {
+  color: var(--aurora-text-primary);
+}
+
+.section-header p {
+  color: var(--aurora-text-secondary);
+}
+
+/* ========================================
+   DEMO SPOTLIGHT SECTION
+   ======================================== */
+
+.demo-spotlight-section {
+  background: transparent;
+}
+
+.demo-spotlight-head h2 {
+  color: var(--aurora-text-primary);
+}
+
+.demo-spotlight-head p {
+  color: var(--aurora-text-secondary);
+}
+
+/* ========================================
+   SOCIAL PROOF BANNER
+   ======================================== */
+
+.social-proof-banner {
+  background: rgba(30, 41, 59, 0.8) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-top: 1px solid var(--aurora-border-subtle);
+  border-bottom: 1px solid var(--aurora-border-subtle);
+}
+
+.proof-item {
+  color: var(--aurora-text-secondary);
+}
+
+.proof-item i {
+  color: var(--aurora-electric-blue);
+}
+
+.proof-item strong {
+  color: var(--aurora-text-primary);
+}
+
+.proof-divider {
+  background: var(--aurora-border-subtle);
+}
+
+/* ========================================
+   HOW IT WORKS - STEPS SECTION
+   ======================================== */
+
+.how-it-works-section {
+  background: transparent;
+}
+
+.step-card {
+  background: rgba(30, 41, 59, 0.7) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--aurora-border-subtle) !important;
+  transition: all 0.3s var(--aurora-ease-out);
+}
+
+.step-card:hover {
+  border-color: var(--aurora-electric-blue) !important;
+  box-shadow: var(--aurora-glow-card);
+  transform: translateY(-4px);
+}
+
+.step-number {
+  background: var(--aurora-gradient-primary) !important;
+  color: white;
+  box-shadow: 0 4px 15px rgba(0, 128, 255, 0.3);
+}
+
+.step-icon {
+  background: rgba(0, 128, 255, 0.15);
+  color: var(--aurora-electric-blue);
+}
+
+.step-card h3 {
+  color: var(--aurora-text-primary);
+}
+
+.step-card p {
+  color: var(--aurora-text-secondary);
+}
+
+.step-arrow {
+  color: var(--aurora-text-muted);
+}
+
+/* ========================================
+   STATS SECTION
+   ======================================== */
+
+.stats-section {
+  background: transparent;
+}
+
+.stats-section .stat-card {
+  background: rgba(30, 41, 59, 0.7) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--aurora-border-subtle) !important;
+}
+
+.stats-section .stat-card:hover {
+  border-color: var(--aurora-purple) !important;
+  box-shadow: var(--aurora-glow-purple);
+}
+
+.stat-number {
+  background: var(--aurora-gradient-text);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.stat-label {
+  color: var(--aurora-text-secondary);
+}
+
+/* ========================================
+   NO SCAN / PRIVACY SECTION
+   ======================================== */
+
+.no-scan-section {
+  background: transparent;
+}
+
+.no-scan-card {
+  background: rgba(30, 41, 59, 0.7) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--aurora-border-subtle) !important;
+}
+
+.no-scan-card:hover {
+  border-color: var(--aurora-success) !important;
+  box-shadow: 0 0 30px rgba(16, 185, 129, 0.2);
+}
+
+.no-scan-icon {
+  background: rgba(16, 185, 129, 0.15);
+  color: var(--aurora-success);
+}
+
+.no-scan-card h3 {
+  color: var(--aurora-text-primary);
+}
+
+.no-scan-card p {
+  color: var(--aurora-text-secondary);
+}
+
+.no-scan-tagline {
+  color: var(--aurora-text-muted);
+}
+
+/* ========================================
+   FEATURES SECTION
+   ======================================== */
+
+.features-section {
+  background: transparent;
+}
+
+.feature-card {
+  background: rgba(30, 41, 59, 0.7) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--aurora-border-subtle) !important;
+  transition: all 0.3s var(--aurora-ease-out);
+}
+
+.feature-card:hover {
+  border-color: var(--aurora-electric-blue) !important;
+  box-shadow: var(--aurora-glow-blue);
+  transform: translateY(-6px);
+}
+
+.feature-icon {
+  background: var(--aurora-gradient-primary) !important;
+  box-shadow: 0 4px 15px rgba(0, 128, 255, 0.3);
+}
+
+.feature-card h3 {
+  color: var(--aurora-text-primary);
+}
+
+.feature-card p {
+  color: var(--aurora-text-secondary);
+}
+
+/* ========================================
+   PRICING SECTION
+   ======================================== */
+
+.pricing-section {
+  background: transparent;
+}
+
+.pricing-toggle {
+  background: rgba(30, 41, 59, 0.6);
+  border: 1px solid var(--aurora-border-subtle);
+}
+
+.pricing-toggle span {
+  color: var(--aurora-text-secondary);
+}
+
+.pricing-toggle span.active {
+  color: var(--aurora-text-primary);
+}
+
+.toggle-switch {
+  background: var(--aurora-bg-surface);
+  border: 1px solid var(--aurora-border-subtle);
+}
+
+.toggle-switch.annual {
+  background: var(--aurora-gradient-cta);
+  border-color: transparent;
+}
+
+.toggle-slider {
+  background: white;
+}
+
+.savings-badge {
+  background: rgba(16, 185, 129, 0.15);
+  color: var(--aurora-success);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.annual-discount-note {
+  color: var(--aurora-success);
+}
+
+/* Pricing Cards handled by PricingCard component */
+
+.pricing-reassurance {
+  color: var(--aurora-text-muted);
+}
+
+.pricing-reassurance i {
+  color: var(--aurora-electric-blue);
+}
+
+/* Comparison Table */
+.pricing-comparison {
+  background: rgba(30, 41, 59, 0.7);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--aurora-border-subtle);
+}
+
+.pricing-comparison h3 {
+  color: var(--aurora-text-primary);
+}
+
+.comparison-table thead tr {
+  background: rgba(30, 41, 59, 0.9);
+}
+
+.comparison-table th {
+  color: var(--aurora-text-primary);
+  border-color: var(--aurora-border-subtle);
+}
+
+.comparison-table th.highlighted {
+  background: rgba(139, 92, 246, 0.15);
+  color: var(--aurora-purple-light);
+}
+
+.comparison-table td {
+  color: var(--aurora-text-secondary);
+  border-color: var(--aurora-border-subtle);
+}
+
+.comparison-table td.highlighted {
+  background: rgba(139, 92, 246, 0.08);
+}
+
+.comparison-table .fa-check {
+  color: var(--aurora-success);
+}
+
+.comparison-table .fa-times {
+  color: var(--aurora-text-muted);
+}
+
+.pricing-footer {
+  color: var(--aurora-text-muted);
+}
+
+/* ========================================
+   GAMIFICATION TEASER SECTION
+   ======================================== */
+
+.gamification-teaser-section {
+  background: transparent;
+}
+
+.gamification-card {
+  background: rgba(30, 41, 59, 0.7) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--aurora-border-subtle) !important;
+}
+
+.gamification-card:hover {
+  border-color: var(--aurora-purple) !important;
+  box-shadow: var(--aurora-glow-purple);
+}
+
+.gamification-card-icon {
+  background: var(--aurora-gradient-cta) !important;
+  box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3);
+}
+
+.gamification-card h3 {
+  color: var(--aurora-text-primary);
+}
+
+.gamification-card p {
+  color: var(--aurora-text-secondary);
+}
+
+.mission-item {
+  background: rgba(30, 41, 59, 0.6);
+  border: 1px solid var(--aurora-border-subtle);
+  color: var(--aurora-text-secondary);
+}
+
+.mission-item.locked {
+  color: var(--aurora-text-muted);
+}
+
+.badge-item {
+  background: rgba(245, 158, 11, 0.15);
+}
+
+.badge-item.locked {
+  background: rgba(30, 41, 59, 0.6);
+  color: var(--aurora-text-muted);
+}
+
+.gamification-card-streak {
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.streak-count {
+  color: var(--aurora-danger);
+}
+
+/* Gamification Evolutions */
+.gamification-evolutions {
+  background: rgba(30, 41, 59, 0.5);
+  border: 1px solid var(--aurora-border-subtle);
+}
+
+.gamification-evolutions-head h3 {
+  color: var(--aurora-text-primary);
+}
+
+.gamification-evolutions-head p {
+  color: var(--aurora-text-secondary);
+}
+
+.gamification-evolution-card {
+  background: rgba(30, 41, 59, 0.6);
+  border: 1px solid var(--aurora-border-subtle);
+}
+
+.gamification-evolution-card:hover {
+  border-color: var(--aurora-amber);
+  box-shadow: 0 0 20px rgba(245, 158, 11, 0.2);
+}
+
+.gamification-evolution-card img {
+  filter: drop-shadow(0 0 10px rgba(245, 158, 11, 0.3));
+}
+
+.gamification-evolution-card span {
+  color: var(--aurora-text-secondary);
+}
+
+/* ========================================
+   TESTIMONIALS / WHY US SECTION
+   ======================================== */
+
+.testimonials-section {
+  background: transparent;
+}
+
+.testimonial-card {
+  background: rgba(30, 41, 59, 0.7) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--aurora-border-subtle) !important;
+}
+
+.testimonial-card:hover {
+  border-color: var(--aurora-electric-blue) !important;
+}
+
+.testimonial-text {
+  color: var(--aurora-text-primary);
+}
+
+/* ========================================
+   BLOG SECTION
+   ======================================== */
+
+.blog-section {
+  background: transparent;
+}
+
+.blog-card {
+  background: rgba(30, 41, 59, 0.7) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--aurora-border-subtle) !important;
+  overflow: hidden;
+}
+
+.blog-card:hover {
+  border-color: var(--aurora-electric-blue) !important;
+  box-shadow: var(--aurora-glow-card);
+  transform: translateY(-4px);
+}
+
+.blog-card-category {
+  background: var(--aurora-gradient-cta);
+  color: white;
+}
+
+.blog-card-content h3 {
+  color: var(--aurora-text-primary);
+}
+
+.blog-card-content p {
+  color: var(--aurora-text-secondary);
+}
+
+.blog-card-meta {
+  color: var(--aurora-text-muted);
+}
+
+.blog-card-link {
+  color: var(--aurora-electric-blue);
+}
+
+/* ========================================
+   FAQ SECTION
+   ======================================== */
+
+.faq-section {
+  background: transparent;
+}
+
+.faq-item {
+  background: rgba(30, 41, 59, 0.7) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--aurora-border-subtle) !important;
+}
+
+.faq-item:hover {
+  border-color: var(--aurora-border-default) !important;
+}
+
+.faq-item.open {
+  border-color: var(--aurora-electric-blue) !important;
+}
+
+.faq-question h3 {
+  color: var(--aurora-text-primary);
+}
+
+.faq-question i {
+  color: var(--aurora-electric-blue);
+}
+
+.faq-answer p {
+  color: var(--aurora-text-secondary);
+}
+
+.btn-show-more {
+  background: rgba(30, 41, 59, 0.6);
+  border: 1px solid var(--aurora-border-subtle);
+  color: var(--aurora-text-primary);
+}
+
+.btn-show-more:hover {
+  background: var(--aurora-electric-blue);
+  border-color: var(--aurora-electric-blue);
+  color: white;
+}
+
+/* ========================================
+   CTA SECTION
+   ======================================== */
+
+.cta-section {
+  background: rgba(30, 41, 59, 0.8) !important;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-top: 1px solid var(--aurora-border-subtle);
+  border-bottom: 1px solid var(--aurora-border-subtle);
+  position: relative;
+  overflow: hidden;
+}
+
+.cta-section::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background:
+    radial-gradient(ellipse 60% 60% at 30% 20%, rgba(0, 128, 255, 0.1) 0%, transparent 50%),
+    radial-gradient(ellipse 50% 50% at 70% 80%, rgba(139, 92, 246, 0.1) 0%, transparent 50%);
+  pointer-events: none;
+}
+
+.cta-content {
+  position: relative;
+  z-index: 1;
+}
+
+.cta-content h2 {
+  color: var(--aurora-text-primary);
+}
+
+.cta-content p {
+  color: var(--aurora-text-secondary);
+}
+
+/* ========================================
+   FLOATING CTA - MOBILE
+   ======================================== */
+
+.floating-cta-mobile {
+  background: rgba(30, 41, 59, 0.95) !important;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-top: 1px solid var(--aurora-border-subtle) !important;
+  box-shadow: 0 -4px 30px rgba(0, 0, 0, 0.3);
+}
+
+.floating-cta-btn {
+  background: var(--aurora-gradient-cta) !important;
+  box-shadow: 0 4px 20px rgba(139, 92, 246, 0.4);
+  animation: aurora-pulse 3s ease-in-out infinite;
+}
+
+@keyframes aurora-pulse {
+  0%, 100% {
+    box-shadow: 0 4px 20px rgba(139, 92, 246, 0.4);
+  }
+  50% {
+    box-shadow:
+      0 4px 30px rgba(139, 92, 246, 0.6),
+      0 0 40px rgba(255, 20, 147, 0.3);
+  }
+}
+
+/* ========================================
+   FOOTER
+   ======================================== */
+
+.landing-footer {
+  background: rgba(15, 23, 42, 0.95) !important;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-top: 1px solid var(--aurora-border-subtle);
+}
+
+.footer-col p {
+  color: var(--aurora-text-secondary);
+}
+
+.footer-col h3 {
+  color: var(--aurora-text-primary);
+}
+
+.footer-col ul li a {
+  color: var(--aurora-text-secondary);
+}
+
+.footer-col ul li a:hover {
+  color: var(--aurora-electric-blue);
+}
+
+.social-links a {
+  background: var(--aurora-bg-surface);
+  border: 1px solid var(--aurora-border-subtle);
+  color: var(--aurora-text-secondary);
+}
+
+.social-links a:hover {
+  background: var(--aurora-gradient-cta);
+  border-color: transparent;
+  color: white;
+  box-shadow: var(--aurora-glow-purple);
+}
+
+.footer-bottom {
+  border-top-color: var(--aurora-border-subtle);
+  color: var(--aurora-text-muted);
+}
+
+/* ========================================
+   MOBILE NAVIGATION
+   ======================================== */
+
+.mobile-nav {
+  background: rgba(15, 23, 42, 0.95) !important;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.mobile-nav-content {
+  background: rgba(30, 41, 59, 0.98);
+  border-left: 1px solid var(--aurora-border-subtle);
+}
+
+.mobile-nav-header {
+  border-bottom-color: var(--aurora-border-subtle);
+}
+
+.mobile-nav-close {
+  background: var(--aurora-bg-surface);
+  border: 1px solid var(--aurora-border-subtle);
+  color: var(--aurora-text-secondary);
+}
+
+.mobile-nav-close:hover {
+  background: var(--aurora-danger);
+  border-color: var(--aurora-danger);
+  color: white;
+}
+
+.mobile-nav-links a {
+  color: var(--aurora-text-secondary);
+  border-bottom-color: var(--aurora-border-subtle);
+}
+
+.mobile-nav-links a:hover,
+.mobile-nav-links a.active {
+  color: var(--aurora-electric-blue);
+  background: rgba(0, 128, 255, 0.1);
+}
+
+.mobile-nav-actions {
+  border-top-color: var(--aurora-border-subtle);
+}
+
+/* ========================================
+   MOBILE MENU TOGGLE
+   ======================================== */
+
+.mobile-menu-toggle {
+  background: var(--aurora-bg-surface);
+  border: 1px solid var(--aurora-border-subtle);
+  color: var(--aurora-text-secondary);
+}
+
+.mobile-menu-toggle:hover {
+  background: var(--aurora-gradient-cta);
+  border-color: transparent;
+  color: white;
+}
+
+/* ========================================
+   SCROLL ANIMATIONS - Aurora Fade
+   ======================================== */
+
+.animate-on-scroll {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.6s var(--aurora-ease-out), transform 0.6s var(--aurora-ease-out);
+}
+
+.animate-on-scroll.animate-in {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ========================================
+   REDUCED MOTION
+   ======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .floating-cta-btn {
+    animation: none;
+  }
+
+  .animate-on-scroll {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .hero-section::before,
+  .hero-section::after {
+    animation: none;
+  }
+
+  .step-card:hover,
+  .feature-card:hover,
+  .blog-card:hover {
+    transform: none;
+  }
+}
+
+/* ========================================
+   RESPONSIVE ADJUSTMENTS
+   ======================================== */
+
+@media (max-width: 768px) {
+  .landing-page {
+    background:
+      radial-gradient(ellipse 150% 100% at 50% 0%, rgba(0, 128, 255, 0.1) 0%, transparent 50%),
+      radial-gradient(ellipse 100% 80% at 100% 50%, rgba(139, 92, 246, 0.08) 0%, transparent 50%),
+      var(--aurora-bg-dark);
+  }
+}

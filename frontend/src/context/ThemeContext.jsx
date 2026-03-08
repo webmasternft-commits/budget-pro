@@ -11,19 +11,28 @@ export const useTheme = () => {
 };
 
 export const ThemeProvider = ({ children }) => {
+  // Aurora Premium: Default to dark mode for the best visual experience
   const [isDark, setIsDark] = useState(() => {
-    // Vérifier le localStorage d'abord
     const saved = localStorage.getItem('theme');
     if (saved) {
       return saved === 'dark';
     }
-    // Sinon, vérifier la préférence système
-    return window.matchMedia('(prefers-color-scheme: dark)').matches;
+    // Aurora theme defaults to dark mode, but respect system preference if set to light
+    const prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
+    return !prefersLight; // Default to dark (Aurora mode)
+  });
+
+  // Detect reduced motion preference
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(() => {
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   });
 
   // Appliquer le thème au document
   useEffect(() => {
     const root = document.documentElement;
+    // Aurora Premium: Always apply aurora class for the premium theme
+    root.classList.add('aurora-premium');
+
     if (isDark) {
       root.classList.add('dark');
       root.setAttribute('data-theme', 'dark');
@@ -43,10 +52,26 @@ export const ThemeProvider = ({ children }) => {
         setIsDark(e.matches);
       }
     };
-    
+
     mediaQuery.addEventListener('change', handleChange);
     return () => mediaQuery.removeEventListener('change', handleChange);
   }, []);
+
+  // Listen to reduced motion preference changes
+  useEffect(() => {
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const handleMotionChange = (e) => {
+      setPrefersReducedMotion(e.matches);
+      // Update document attribute for CSS targeting
+      document.documentElement.setAttribute('data-reduced-motion', e.matches ? 'true' : 'false');
+    };
+
+    // Set initial attribute
+    document.documentElement.setAttribute('data-reduced-motion', prefersReducedMotion ? 'true' : 'false');
+
+    motionQuery.addEventListener('change', handleMotionChange);
+    return () => motionQuery.removeEventListener('change', handleMotionChange);
+  }, [prefersReducedMotion]);
 
   const toggleTheme = useCallback(() => {
     setIsDark(prev => !prev);
@@ -60,7 +85,8 @@ export const ThemeProvider = ({ children }) => {
     isDark,
     theme: isDark ? 'dark' : 'light',
     toggleTheme,
-    setTheme
+    setTheme,
+    prefersReducedMotion
   };
 
   return (

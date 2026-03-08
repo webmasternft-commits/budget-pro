@@ -34,6 +34,7 @@ import { TrialExpiredModal } from '../components/TrialBanner';
 import jsPDF from 'jspdf';
 import 'jspdf-autotable';
 import './Dashboard.css';
+import './Dashboard-aurora.css';
 import './Statistics.css';
 import '../components/Sidebar.css';
 import '../components/ProFeatures.css';

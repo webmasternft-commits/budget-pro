@@ -1,0 +1,493 @@
+/* ========================================
+   STATIC PAGES - AURORA PREMIUM ENHANCEMENTS
+   Applied on top of base StaticPages.css
+   (About, Careers, Contact, Partners, Legal pages)
+   ======================================== */
+
+/* ========================================
+   PAGE BACKGROUND
+   ======================================== */
+
+.static-page {
+  background: transparent;
+  color: var(--aurora-text-primary);
+}
+
+/* ========================================
+   HEADER
+   ======================================== */
+
+.static-header {
+  background: rgba(30, 41, 59, 0.85) !important;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--aurora-border-subtle) !important;
+}
+
+.static-header .logo {
+  color: var(--aurora-electric-blue);
+}
+
+.static-header .nav-menu a {
+  color: var(--aurora-text-secondary);
+}
+
+.static-header .nav-menu a:hover,
+.static-header .nav-menu a.active {
+  color: var(--aurora-electric-blue);
+}
+
+/* Mobile Menu Toggle */
+.static-header .mobile-menu-toggle {
+  background: var(--aurora-bg-surface);
+  border: 1px solid var(--aurora-border-subtle);
+  color: var(--aurora-text-secondary);
+}
+
+.static-header .mobile-menu-toggle:hover {
+  background: var(--aurora-gradient-cta);
+  border-color: transparent;
+  color: white;
+}
+
+/* ========================================
+   MOBILE NAVIGATION
+   ======================================== */
+
+.static-mobile-nav {
+  background: rgba(15, 23, 42, 0.8);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.static-mobile-nav-content {
+  background: rgba(30, 41, 59, 0.98);
+  border-left: 1px solid var(--aurora-border-subtle);
+}
+
+.static-mobile-nav-header {
+  border-bottom-color: var(--aurora-border-subtle);
+}
+
+.static-mobile-nav-close {
+  background: var(--aurora-bg-surface);
+  color: var(--aurora-text-secondary);
+}
+
+.static-mobile-nav-close:hover {
+  background: rgba(239, 68, 68, 0.1);
+  color: var(--aurora-danger);
+}
+
+.static-mobile-nav-links a {
+  color: var(--aurora-text-primary);
+}
+
+.static-mobile-nav-links a:hover,
+.static-mobile-nav-links a.active {
+  background: rgba(0, 128, 255, 0.1);
+  color: var(--aurora-electric-blue);
+}
+
+/* ========================================
+   HERO SECTION
+   ======================================== */
+
+.static-hero {
+  background: transparent !important;
+  position: relative;
+}
+
+.static-hero::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background:
+    radial-gradient(ellipse 80% 60% at 30% 20%, rgba(0, 128, 255, 0.1) 0%, transparent 50%),
+    radial-gradient(ellipse 60% 50% at 70% 80%, rgba(139, 92, 246, 0.1) 0%, transparent 50%);
+  pointer-events: none;
+}
+
+.static-hero h1 {
+  color: var(--aurora-text-primary);
+}
+
+.static-hero p {
+  color: var(--aurora-text-secondary);
+}
+
+.hero-badge {
+  background: rgba(0, 128, 255, 0.15);
+  border: 1px solid rgba(0, 128, 255, 0.3);
+  color: var(--aurora-electric-blue);
+}
+
+/* ========================================
+   CONTENT SECTIONS
+   ======================================== */
+
+.static-section {
+  background: transparent;
+}
+
+.static-section h2 {
+  color: var(--aurora-text-primary);
+}
+
+.static-section p {
+  color: var(--aurora-text-secondary);
+}
+
+.section-badge {
+  background: rgba(0, 128, 255, 0.15) !important;
+  border: 1px solid rgba(0, 128, 255, 0.3) !important;
+  color: var(--aurora-electric-blue) !important;
+}
+
+/* ========================================
+   CARDS (Team, Values, Features)
+   ======================================== */
+
+.static-card,
+.team-card,
+.value-card,
+.feature-card,
+.career-card,
+.partner-card {
+  background: rgba(30, 41, 59, 0.7) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--aurora-border-subtle) !important;
+  transition: all 0.3s var(--aurora-ease-out);
+}
+
+.static-card:hover,
+.team-card:hover,
+.value-card:hover,
+.feature-card:hover,
+.career-card:hover,
+.partner-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--aurora-border-default) !important;
+  box-shadow: var(--aurora-glow-card);
+}
+
+/* Card Icons */
+.card-icon,
+.value-icon,
+.feature-icon {
+  background: var(--aurora-gradient-primary) !important;
+  box-shadow: 0 4px 15px rgba(0, 128, 255, 0.3);
+}
+
+/* Card Titles */
+.static-card h3,
+.team-card h3,
+.value-card h3,
+.feature-card h3,
+.career-card h3 {
+  color: var(--aurora-text-primary);
+}
+
+/* Card Descriptions */
+.static-card p,
+.team-card p,
+.value-card p,
+.feature-card p,
+.career-card p {
+  color: var(--aurora-text-secondary);
+}
+
+/* ========================================
+   TEAM MEMBERS
+   ======================================== */
+
+.team-avatar {
+  background: var(--aurora-gradient-cta) !important;
+  box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3);
+}
+
+.team-role {
+  color: var(--aurora-electric-blue);
+}
+
+.team-bio {
+  color: var(--aurora-text-secondary);
+}
+
+.team-social a {
+  background: var(--aurora-bg-surface);
+  border: 1px solid var(--aurora-border-subtle);
+  color: var(--aurora-text-secondary);
+}
+
+.team-social a:hover {
+  background: var(--aurora-electric-blue);
+  border-color: var(--aurora-electric-blue);
+  color: white;
+}
+
+/* ========================================
+   CONTACT FORM
+   ======================================== */
+
+.contact-form-card {
+  background: rgba(30, 41, 59, 0.7) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--aurora-border-subtle) !important;
+}
+
+.contact-form label {
+  color: var(--aurora-text-secondary);
+}
+
+.contact-form input,
+.contact-form select,
+.contact-form textarea {
+  background: var(--aurora-bg-surface);
+  border: 1px solid var(--aurora-border-subtle);
+  color: var(--aurora-text-primary);
+}
+
+.contact-form input:focus,
+.contact-form select:focus,
+.contact-form textarea:focus {
+  border-color: var(--aurora-electric-blue);
+  box-shadow: var(--aurora-glow-focus);
+}
+
+.contact-form input::placeholder,
+.contact-form textarea::placeholder {
+  color: var(--aurora-text-muted);
+}
+
+/* Contact Info Cards */
+.contact-info-card {
+  background: rgba(30, 41, 59, 0.6);
+  border: 1px solid var(--aurora-border-subtle);
+}
+
+.contact-info-card:hover {
+  border-color: var(--aurora-electric-blue);
+}
+
+.contact-info-icon {
+  background: rgba(0, 128, 255, 0.15);
+  color: var(--aurora-electric-blue);
+}
+
+.contact-info-card h3 {
+  color: var(--aurora-text-primary);
+}
+
+.contact-info-card p {
+  color: var(--aurora-text-secondary);
+}
+
+/* ========================================
+   SUCCESS/ERROR MESSAGES
+   ======================================== */
+
+.form-success {
+  background: rgba(16, 185, 129, 0.1);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  color: var(--aurora-success);
+}
+
+.form-error {
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  color: var(--aurora-danger);
+}
+
+/* ========================================
+   STATS SECTION
+   ======================================== */
+
+.stats-card {
+  background: rgba(30, 41, 59, 0.6);
+  border: 1px solid var(--aurora-border-subtle);
+}
+
+.stats-number {
+  background: var(--aurora-gradient-text);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.stats-label {
+  color: var(--aurora-text-secondary);
+}
+
+/* ========================================
+   TIMELINE
+   ======================================== */
+
+.timeline-item {
+  border-left-color: var(--aurora-border-subtle);
+}
+
+.timeline-dot {
+  background: var(--aurora-gradient-primary);
+  box-shadow: 0 0 15px rgba(0, 128, 255, 0.3);
+}
+
+.timeline-content {
+  background: rgba(30, 41, 59, 0.6);
+  border: 1px solid var(--aurora-border-subtle);
+}
+
+.timeline-year {
+  color: var(--aurora-electric-blue);
+}
+
+.timeline-title {
+  color: var(--aurora-text-primary);
+}
+
+.timeline-description {
+  color: var(--aurora-text-secondary);
+}
+
+/* ========================================
+   CAREERS / JOBS
+   ======================================== */
+
+.job-tag {
+  background: rgba(0, 128, 255, 0.15);
+  color: var(--aurora-electric-blue);
+}
+
+.job-location {
+  color: var(--aurora-text-muted);
+}
+
+/* ========================================
+   PARTNERS
+   ======================================== */
+
+.partner-logo {
+  filter: grayscale(100%);
+  opacity: 0.7;
+  transition: all 0.3s var(--aurora-ease-out);
+}
+
+.partner-card:hover .partner-logo {
+  filter: grayscale(0%);
+  opacity: 1;
+}
+
+/* ========================================
+   LEGAL PAGES
+   ======================================== */
+
+.legal-content {
+  color: var(--aurora-text-secondary);
+}
+
+.legal-content h2,
+.legal-content h3 {
+  color: var(--aurora-text-primary);
+}
+
+.legal-content a {
+  color: var(--aurora-electric-blue);
+}
+
+.legal-content a:hover {
+  color: var(--aurora-purple-light);
+}
+
+.legal-toc {
+  background: rgba(30, 41, 59, 0.6);
+  border: 1px solid var(--aurora-border-subtle);
+}
+
+.legal-toc a {
+  color: var(--aurora-text-secondary);
+}
+
+.legal-toc a:hover {
+  color: var(--aurora-electric-blue);
+}
+
+/* ========================================
+   CTA SECTION
+   ======================================== */
+
+.static-cta {
+  background: rgba(30, 41, 59, 0.8) !important;
+  backdrop-filter: blur(16px);
+  border-top: 1px solid var(--aurora-border-subtle);
+  border-bottom: 1px solid var(--aurora-border-subtle);
+}
+
+.static-cta h2 {
+  color: var(--aurora-text-primary);
+}
+
+.static-cta p {
+  color: var(--aurora-text-secondary);
+}
+
+/* ========================================
+   FOOTER
+   ======================================== */
+
+.static-footer {
+  background: rgba(15, 23, 42, 0.95) !important;
+  border-top: 1px solid var(--aurora-border-subtle);
+}
+
+.static-footer h3 {
+  color: var(--aurora-text-primary);
+}
+
+.static-footer p {
+  color: var(--aurora-text-secondary);
+}
+
+.static-footer a {
+  color: var(--aurora-text-secondary);
+}
+
+.static-footer a:hover {
+  color: var(--aurora-electric-blue);
+}
+
+.footer-social a {
+  background: var(--aurora-bg-surface);
+  border: 1px solid var(--aurora-border-subtle);
+  color: var(--aurora-text-secondary);
+}
+
+.footer-social a:hover {
+  background: var(--aurora-gradient-cta);
+  border-color: transparent;
+  color: white;
+}
+
+.footer-bottom {
+  border-top-color: var(--aurora-border-subtle);
+  color: var(--aurora-text-muted);
+}
+
+/* ========================================
+   REDUCED MOTION
+   ======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .static-card:hover,
+  .team-card:hover,
+  .value-card:hover,
+  .feature-card:hover,
+  .career-card:hover,
+  .partner-card:hover {
+    transform: none;
+  }
+}

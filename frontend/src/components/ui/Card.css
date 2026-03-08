@@ -1,14 +1,17 @@
 /* ========================================
-   UI CARD COMPONENT
+   UI CARD COMPONENT - AURORA PREMIUM
    ======================================== */
 
 .ui-card {
-  background: var(--ds-card-bg);
-  border-radius: var(--ds-card-radius);
-  box-shadow: var(--ds-card-shadow);
-  transition: all var(--ds-transition-normal);
+  background: var(--aurora-bg-glass);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-radius: var(--aurora-radius-xl);
+  box-shadow: var(--aurora-glow-card);
+  transition: all var(--aurora-transition-normal) var(--aurora-ease-out);
   overflow: hidden;
-  border: var(--ds-card-border);
+  border: 1px solid var(--aurora-border-subtle);
+  position: relative;
 }
 
 /* ========================================
@@ -19,38 +22,52 @@
 }
 
 .ui-card--padding-small {
-  padding: var(--ds-space-4);
+  padding: var(--aurora-space-4);
 }
 
 .ui-card--padding-medium {
-  padding: var(--ds-space-6);
+  padding: var(--aurora-space-6);
 }
 
 .ui-card--padding-large {
-  padding: var(--ds-space-8);
+  padding: var(--aurora-space-8);
 }
 
 /* ========================================
    STYLE VARIANTS
    ======================================== */
+
+/* Default - Glass style */
 .ui-card--default {
-  /* Default styles already applied */
+  /* Default glass styles already applied above */
 }
 
+/* Elevated - More prominent glass with stronger glow */
 .ui-card--elevated {
-  box-shadow: var(--shadow-xl);
-  border: none;
+  background: rgba(30, 41, 59, 0.8);
+  border: 1px solid var(--aurora-border-default);
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.4),
+    0 0 0 1px rgba(148, 163, 184, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
 
+/* Outlined - Subtle border, no glass */
 .ui-card--outlined {
+  background: var(--aurora-bg-surface);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   box-shadow: none;
-  border: 2px solid var(--ds-color-border);
+  border: 1px solid var(--aurora-border-default);
 }
 
+/* Gradient - Aurora gradient background */
 .ui-card--gradient {
-  background: var(--gradient-primary);
-  color: var(--text-on-primary);
+  background: var(--aurora-gradient-primary);
+  color: var(--aurora-text-primary);
   border: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
 .ui-card--gradient .ui-card__header,
@@ -58,25 +75,65 @@
   border-color: rgba(255, 255, 255, 0.2);
 }
 
+/* Glass - Explicit glassmorphism */
 .ui-card--glass {
-  background: rgba(255, 255, 255, 0.8);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(30, 41, 59, 0.7);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(148, 163, 184, 0.2);
 }
 
-:root.dark .ui-card--glass,
-[data-theme="dark"] .ui-card--glass {
-  background: rgba(30, 41, 59, 0.8);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+/* Bordered - Aurora gradient border */
+.ui-card--bordered {
+  background: var(--aurora-bg-surface);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: none;
+  position: relative;
+}
+
+.ui-card--bordered::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg,
+    var(--aurora-electric-blue) 0%,
+    var(--aurora-purple) 50%,
+    var(--aurora-magenta) 100%);
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* Solid - No transparency */
+.ui-card--solid {
+  background: var(--aurora-bg-surface);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* Glow - Prominent glow effect */
+.ui-card--glow {
+  box-shadow: var(--aurora-glow-combined);
 }
 
 /* ========================================
    MODIFIERS
    ======================================== */
 .ui-card--hover:hover {
-  transform: translateY(-5px);
-  box-shadow: var(--shadow-xl);
+  transform: translateY(-4px);
+  box-shadow:
+    0 12px 40px rgba(0, 0, 0, 0.4),
+    var(--aurora-glow-combined);
+  border-color: var(--aurora-border-default);
 }
 
 .ui-card--clickable {
@@ -90,24 +147,135 @@
 .ui-card--clickable:focus-visible,
 .ui-card:focus-visible {
   outline: none;
-  box-shadow: var(--ds-focus-ring);
+  box-shadow: var(--aurora-glow-focus),
+              0 8px 32px rgba(0, 0, 0, 0.3);
 }
 
 /* ========================================
    CARD SECTIONS
    ======================================== */
 .ui-card__header {
-  padding-bottom: var(--ds-space-4);
-  border-bottom: 1px solid var(--ds-color-border);
-  margin-bottom: var(--ds-space-4);
+  padding-bottom: var(--aurora-space-4);
+  border-bottom: 1px solid var(--aurora-border-subtle);
+  margin-bottom: var(--aurora-space-4);
+}
+
+.ui-card__header h1,
+.ui-card__header h2,
+.ui-card__header h3,
+.ui-card__header h4,
+.ui-card__header h5,
+.ui-card__header h6 {
+  margin-bottom: 0;
+  color: var(--aurora-text-primary);
 }
 
 .ui-card__body {
   flex: 1;
+  color: var(--aurora-text-secondary);
 }
 
 .ui-card__footer {
-  padding-top: var(--ds-space-4);
-  border-top: 1px solid var(--ds-color-border);
-  margin-top: var(--ds-space-4);
+  padding-top: var(--aurora-space-4);
+  border-top: 1px solid var(--aurora-border-subtle);
+  margin-top: var(--aurora-space-4);
+}
+
+/* ========================================
+   ACCENT CARDS
+   ======================================== */
+
+/* Primary accent glow */
+.ui-card--accent-primary {
+  border-color: rgba(0, 128, 255, 0.3);
+}
+
+.ui-card--accent-primary:hover {
+  box-shadow: var(--aurora-glow-blue);
+}
+
+/* Purple accent glow */
+.ui-card--accent-purple {
+  border-color: rgba(139, 92, 246, 0.3);
+}
+
+.ui-card--accent-purple:hover {
+  box-shadow: var(--aurora-glow-purple);
+}
+
+/* Magenta accent glow */
+.ui-card--accent-magenta {
+  border-color: rgba(255, 20, 147, 0.3);
+}
+
+.ui-card--accent-magenta:hover {
+  box-shadow: var(--aurora-glow-magenta);
+}
+
+/* Cyan accent glow */
+.ui-card--accent-cyan {
+  border-color: rgba(0, 255, 255, 0.3);
+}
+
+.ui-card--accent-cyan:hover {
+  box-shadow: var(--aurora-glow-cyan);
+}
+
+/* Amber/Tiger accent glow */
+.ui-card--accent-amber {
+  border-color: rgba(245, 158, 11, 0.3);
+}
+
+.ui-card--accent-amber:hover {
+  box-shadow: var(--aurora-glow-amber);
+}
+
+/* Success accent */
+.ui-card--accent-success {
+  border-color: rgba(16, 185, 129, 0.3);
+}
+
+.ui-card--accent-success:hover {
+  box-shadow: 0 0 20px rgba(16, 185, 129, 0.4),
+              0 0 40px rgba(16, 185, 129, 0.2);
+}
+
+/* Danger accent */
+.ui-card--accent-danger {
+  border-color: rgba(239, 68, 68, 0.3);
+}
+
+.ui-card--accent-danger:hover {
+  box-shadow: 0 0 20px rgba(239, 68, 68, 0.4),
+              0 0 40px rgba(239, 68, 68, 0.2);
+}
+
+/* ========================================
+   REDUCED MOTION
+   ======================================== */
+@media (prefers-reduced-motion: reduce) {
+  .ui-card {
+    transition: none;
+  }
+
+  .ui-card--hover:hover {
+    transform: none;
+  }
+
+  .ui-card--clickable:active {
+    transform: none;
+  }
+}
+
+/* ========================================
+   RESPONSIVE
+   ======================================== */
+@media (max-width: 480px) {
+  .ui-card--padding-medium {
+    padding: var(--aurora-space-4);
+  }
+
+  .ui-card--padding-large {
+    padding: var(--aurora-space-6);
+  }
 }

@@ -12,6 +12,7 @@ import { PRICING_DISPLAY, PRICING } from '../config/subscriptionConfig';
 import { trackLandingCtaClick } from '../lib/analytics';
 import blogService from '../services/blogService';
 import './LandingPage.css';
+import './LandingPage-aurora.css';
 
 const BRAND_LOGO = '/mascots/tiger/logo/logobudgetpro.png';
 const HERO_TIGER = '/mascots/tiger/emotions/tiger-emotion-proud.webp';

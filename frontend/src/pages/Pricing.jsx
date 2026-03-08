@@ -7,6 +7,7 @@ import { PRICING_DISPLAY } from '../config/subscriptionConfig';
 import TigerMascot from '../components/TigerMascot';
 import { trackCheckoutClick, trackPricingView } from '../lib/analytics';
 import './Pricing.css';
+import './Pricing-aurora.css';
 
 const formatPrice = (price) =>
   Number(price || 0).toLocaleString('fr-FR', {

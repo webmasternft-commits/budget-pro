@@ -1,22 +1,42 @@
 /* ========================================
-   UI BUTTON COMPONENT
+   UI BUTTON COMPONENT - AURORA PREMIUM
    ======================================== */
 
 .ui-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--ds-button-gap);
-  font-family: inherit;
-  font-weight: var(--ds-button-font-weight);
+  gap: var(--aurora-space-2);
+  font-family: var(--aurora-font-body);
+  font-weight: var(--aurora-font-semibold);
   border: none;
-  border-radius: var(--ds-button-radius);
+  border-radius: var(--aurora-radius-lg);
   cursor: pointer;
-  transition: all var(--ds-transition-normal);
+  transition: all var(--aurora-transition-normal) var(--aurora-ease-out);
   position: relative;
   overflow: hidden;
   text-decoration: none;
   min-height: 44px;
+  letter-spacing: var(--aurora-tracking-wide);
+}
+
+/* Shimmer effect overlay */
+.ui-button::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.15) 0%,
+    transparent 50%,
+    rgba(255, 255, 255, 0.05) 100%
+  );
+  opacity: 0;
+  transition: opacity var(--aurora-transition-normal);
+}
+
+.ui-button:hover::before {
+  opacity: 1;
 }
 
 .ui-button:active {
@@ -24,84 +44,159 @@
 }
 
 /* ========================================
-   VARIANTS
+   VARIANTS - AURORA STYLE
    ======================================== */
 
-/* Primary */
+/* Primary - Aurora Gradient with Glow */
 .ui-button--primary {
-  background: var(--ds-button-primary-bg);
-  color: var(--ds-button-primary-color);
-  box-shadow: var(--shadow-primary);
+  background: var(--aurora-gradient-cta);
+  color: var(--aurora-text-primary);
+  box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3),
+              0 0 0 1px rgba(139, 92, 246, 0.1);
 }
 
 .ui-button--primary:hover {
-  background: var(--ds-button-primary-bg-hover);
   transform: translateY(-2px);
-  box-shadow: var(--ds-shadow-lg);
+  box-shadow: var(--aurora-glow-btn-hover);
 }
 
-/* Secondary */
+.ui-button--primary:active {
+  transform: translateY(0) scale(0.98);
+}
+
+/* CTA variant - More vibrant pulse */
+.ui-button--cta {
+  background: var(--aurora-gradient-primary);
+  color: var(--aurora-text-primary);
+  box-shadow: 0 4px 20px rgba(0, 128, 255, 0.3),
+              0 0 0 1px rgba(0, 128, 255, 0.1);
+  animation: aurora-pulse 3s ease-in-out infinite;
+}
+
+.ui-button--cta:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px rgba(0, 128, 255, 0.4),
+              0 0 40px rgba(139, 92, 246, 0.3),
+              0 0 60px rgba(255, 20, 147, 0.2);
+  animation: none;
+}
+
+/* Secondary - Outline with glow */
 .ui-button--secondary {
   background: transparent;
-  color: var(--ds-color-primary);
-  border: 2px solid var(--ds-color-primary);
+  color: var(--aurora-text-primary);
+  border: 1px solid var(--aurora-border-default);
 }
 
 .ui-button--secondary:hover {
-  background: var(--ds-color-primary);
-  color: var(--ds-color-on-primary);
+  background: rgba(139, 92, 246, 0.1);
+  border-color: var(--aurora-purple);
+  box-shadow: var(--aurora-glow-purple);
 }
 
-/* Ghost */
+/* Ghost - Minimal */
 .ui-button--ghost {
   background: transparent;
-  color: var(--ds-color-text);
+  color: var(--aurora-text-secondary);
 }
 
 .ui-button--ghost:hover {
-  background: var(--ds-color-bg-subtle);
+  background: rgba(148, 163, 184, 0.1);
+  color: var(--aurora-text-primary);
 }
 
-/* Danger */
+/* Glass - Glassmorphism style */
+.ui-button--glass {
+  background: rgba(30, 41, 59, 0.6);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--aurora-text-primary);
+  border: 1px solid var(--aurora-border-subtle);
+}
+
+.ui-button--glass:hover {
+  background: rgba(30, 41, 59, 0.8);
+  border-color: var(--aurora-border-default);
+  box-shadow: var(--aurora-glow-combined);
+}
+
+/* Danger - Red with glow */
 .ui-button--danger {
-  background: var(--gradient-danger);
-  color: var(--ds-color-on-primary);
+  background: linear-gradient(135deg, var(--aurora-danger) 0%, #DC2626 100%);
+  color: var(--aurora-text-primary);
   box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
 }
 
 .ui-button--danger:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 25px rgba(239, 68, 68, 0.4);
+  box-shadow: 0 8px 25px rgba(239, 68, 68, 0.4),
+              0 0 30px rgba(239, 68, 68, 0.2);
 }
 
-/* Success */
+/* Success - Green with glow */
 .ui-button--success {
-  background: var(--gradient-success);
-  color: var(--ds-color-on-primary);
-  box-shadow: 0 4px 15px rgba(34, 197, 94, 0.3);
+  background: linear-gradient(135deg, var(--aurora-success) 0%, #059669 100%);
+  color: var(--aurora-text-primary);
+  box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
 }
 
 .ui-button--success:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 25px rgba(34, 197, 94, 0.4);
+  box-shadow: 0 8px 25px rgba(16, 185, 129, 0.4),
+              0 0 30px rgba(16, 185, 129, 0.2);
+}
+
+/* Warning - Amber/Tiger accent */
+.ui-button--warning {
+  background: linear-gradient(135deg, var(--aurora-amber) 0%, #D97706 100%);
+  color: var(--aurora-text-inverse);
+  box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);
+}
+
+.ui-button--warning:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(245, 158, 11, 0.4),
+              0 0 30px rgba(245, 158, 11, 0.2);
+}
+
+/* Link style */
+.ui-button--link {
+  background: transparent;
+  color: var(--aurora-electric-blue);
+  padding: 0;
+  min-height: auto;
+}
+
+.ui-button--link:hover {
+  color: var(--aurora-electric-blue-light);
+  text-decoration: underline;
 }
 
 /* ========================================
    SIZES
    ======================================== */
 .ui-button--small {
-  padding: var(--ds-button-padding-sm);
-  font-size: var(--ds-font-size-sm);
+  padding: var(--aurora-space-2) var(--aurora-space-4);
+  font-size: var(--aurora-text-sm);
+  min-height: 36px;
 }
 
 .ui-button--medium {
-  padding: var(--ds-button-padding-md);
-  font-size: var(--ds-font-size-md);
+  padding: var(--aurora-space-3) var(--aurora-space-6);
+  font-size: var(--aurora-text-sm);
+  min-height: 44px;
 }
 
 .ui-button--large {
-  padding: var(--ds-button-padding-lg);
-  font-size: var(--ds-font-size-lg);
+  padding: var(--aurora-space-4) var(--aurora-space-8);
+  font-size: var(--aurora-text-base);
+  min-height: 52px;
+}
+
+.ui-button--xlarge {
+  padding: var(--aurora-space-5) var(--aurora-space-10);
+  font-size: var(--aurora-text-lg);
+  min-height: 60px;
 }
 
 /* ========================================
@@ -119,17 +214,27 @@
 .ui-button__spinner {
   display: flex;
   align-items: center;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
 }
 
 .ui-button--disabled {
   opacity: 0.5;
   cursor: not-allowed;
   pointer-events: none;
+  box-shadow: none !important;
+}
+
+.ui-button--disabled:hover {
+  transform: none;
 }
 
 .ui-button:focus-visible {
   outline: none;
-  box-shadow: var(--ds-focus-ring);
+  box-shadow: var(--aurora-glow-focus), var(--aurora-shadow-md);
 }
 
 .ui-button__icon {
@@ -141,4 +246,51 @@
 .ui-button--icon-only {
   padding: 0;
   width: 44px;
+  min-height: 44px;
+}
+
+.ui-button--icon-only.ui-button--small {
+  width: 36px;
+  min-height: 36px;
+}
+
+.ui-button--icon-only.ui-button--large {
+  width: 52px;
+  min-height: 52px;
+}
+
+/* ========================================
+   AURORA PULSE ANIMATION
+   ======================================== */
+@keyframes aurora-pulse {
+  0%, 100% {
+    box-shadow: 0 4px 20px rgba(139, 92, 246, 0.3),
+                0 0 0 1px rgba(139, 92, 246, 0.1);
+  }
+  50% {
+    box-shadow: 0 4px 25px rgba(139, 92, 246, 0.5),
+                0 0 40px rgba(255, 20, 147, 0.2),
+                0 0 0 1px rgba(139, 92, 246, 0.2);
+  }
+}
+
+/* ========================================
+   REDUCED MOTION
+   ======================================== */
+@media (prefers-reduced-motion: reduce) {
+  .ui-button {
+    transition: none;
+  }
+
+  .ui-button:hover {
+    transform: none;
+  }
+
+  .ui-button--cta {
+    animation: none;
+  }
+
+  .ui-button__spinner {
+    animation: none;
+  }
 }

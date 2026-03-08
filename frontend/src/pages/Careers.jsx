@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import StaticHeader from '../components/StaticHeader';
 import SEOHead from '../components/SEOHead';
 import './StaticPages.css';
+import './StaticPages-aurora.css';
 
 const Careers = () => {
   const { t, i18n } = useTranslation();

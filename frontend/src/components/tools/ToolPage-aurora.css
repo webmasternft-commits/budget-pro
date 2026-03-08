@@ -1,0 +1,237 @@
+/* ========================================
+   TOOL PAGE - AURORA PREMIUM ENHANCEMENTS
+   Applied on top of base ToolPage.css
+   ======================================== */
+
+/* ========================================
+   MAIN CONTAINER
+   ======================================== */
+
+.tool-main {
+  color: var(--aurora-text-primary);
+}
+
+/* ========================================
+   BREADCRUMB
+   ======================================== */
+
+.tool-breadcrumb {
+  color: var(--aurora-text-muted);
+}
+
+.tool-breadcrumb a {
+  color: var(--aurora-electric-blue);
+}
+
+.tool-breadcrumb a:hover {
+  color: var(--aurora-purple-light);
+}
+
+/* ========================================
+   HERO
+   ======================================== */
+
+.tool-hero h1 {
+  color: var(--aurora-text-primary);
+  background: var(--aurora-gradient-text);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.tool-hero p {
+  color: var(--aurora-text-secondary);
+}
+
+/* ========================================
+   EDITORIAL CONTENT
+   ======================================== */
+
+.tool-editorial {
+  color: var(--aurora-text-secondary);
+}
+
+.tool-editorial h2,
+.tool-editorial h3 {
+  color: var(--aurora-text-primary);
+}
+
+.tool-editorial p {
+  color: var(--aurora-text-secondary);
+}
+
+.tool-editorial a {
+  color: var(--aurora-electric-blue);
+}
+
+.tool-editorial a:hover {
+  color: var(--aurora-purple-light);
+}
+
+.tool-editorial ul li,
+.tool-editorial ol li {
+  color: var(--aurora-text-secondary);
+}
+
+/* ========================================
+   WIDGET BLOCK
+   ======================================== */
+
+.tool-widget-block {
+  background: rgba(30, 41, 59, 0.7) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--aurora-border-subtle) !important;
+  border-radius: var(--aurora-radius-xl);
+  box-shadow: var(--aurora-glow-card);
+}
+
+.tool-widget-disabled {
+  background: rgba(30, 41, 59, 0.5);
+  border: 1px dashed var(--aurora-border-default) !important;
+  color: var(--aurora-text-muted);
+}
+
+/* ========================================
+   RELATED TOOLS GRID
+   ======================================== */
+
+.tool-related-grid {
+  gap: 20px;
+}
+
+.tool-related-card {
+  background: rgba(30, 41, 59, 0.7);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--aurora-border-subtle) !important;
+  border-radius: var(--aurora-radius-lg);
+  padding: 20px;
+  transition: all 0.3s var(--aurora-ease-out);
+}
+
+.tool-related-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--aurora-electric-blue) !important;
+  box-shadow: var(--aurora-glow-blue);
+}
+
+.tool-related-card h3 {
+  color: var(--aurora-text-primary);
+  margin-bottom: 8px;
+}
+
+.tool-related-card p {
+  color: var(--aurora-text-secondary);
+  margin: 0;
+  font-size: 14px;
+}
+
+/* ========================================
+   FAQ SECTION
+   ======================================== */
+
+.tool-faq h2 {
+  color: var(--aurora-text-primary);
+}
+
+.tool-faq details {
+  background: rgba(30, 41, 59, 0.6);
+  border: 1px solid var(--aurora-border-subtle) !important;
+  border-radius: var(--aurora-radius-lg);
+  overflow: hidden;
+  transition: border-color 0.2s var(--aurora-ease-out);
+}
+
+.tool-faq details:hover {
+  border-color: var(--aurora-border-default) !important;
+}
+
+.tool-faq details[open] {
+  border-color: var(--aurora-electric-blue) !important;
+}
+
+.tool-faq summary {
+  padding: 16px 20px;
+  cursor: pointer;
+  color: var(--aurora-text-primary);
+  font-weight: 600;
+  transition: background 0.2s var(--aurora-ease-out);
+}
+
+.tool-faq summary:hover {
+  background: rgba(0, 128, 255, 0.05);
+}
+
+.tool-faq details[open] summary {
+  border-bottom: 1px solid var(--aurora-border-subtle);
+}
+
+.tool-faq details p {
+  padding: 16px 20px;
+  margin: 0;
+  color: var(--aurora-text-secondary);
+  line-height: 1.6;
+}
+
+/* ========================================
+   CTA SECTION
+   ======================================== */
+
+.tool-cta {
+  padding: 32px;
+  background: rgba(30, 41, 59, 0.5);
+  border: 1px solid var(--aurora-border-subtle);
+  border-radius: var(--aurora-radius-xl);
+  text-align: center;
+}
+
+.tool-cta h3 {
+  color: var(--aurora-text-primary);
+}
+
+.tool-cta p {
+  color: var(--aurora-text-secondary);
+}
+
+.tool-cta .btn-primary {
+  background: var(--aurora-gradient-cta);
+  box-shadow: 0 4px 20px rgba(139, 92, 246, 0.4);
+}
+
+.tool-cta .btn-primary:hover {
+  box-shadow: var(--aurora-glow-btn-hover);
+}
+
+/* ========================================
+   TIGER MASCOT IN TOOLS
+   ======================================== */
+
+.tool-main .tiger-mascot {
+  filter: drop-shadow(0 0 20px rgba(245, 158, 11, 0.3));
+}
+
+/* ========================================
+   REDUCED MOTION
+   ======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .tool-related-card:hover {
+    transform: none;
+  }
+}
+
+/* ========================================
+   RESPONSIVE
+   ======================================== */
+
+@media (max-width: 768px) {
+  .tool-related-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .tool-cta {
+    padding: 24px 16px;
+  }
+}

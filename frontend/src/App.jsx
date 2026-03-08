@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from './context/AuthContext';
 import FEATURE_FLAGS from './config/featureFlags';
+import AuroraMeshBackground from './components/AuroraMeshBackground';
 
 // Lazy loading des pages pour améliorer les performances
 const LandingPage = lazy(() => import('./pages/LandingPage'));
@@ -149,6 +150,8 @@ const DeferredUxWidgets = () => {
 function App() {
   return (
     <BrowserRouter>
+      {/* Aurora Premium animated mesh background */}
+      <AuroraMeshBackground variant="default" intensity="medium" fixed={true} />
       <KeyboardShortcuts />
       <Suspense fallback={<PageLoader />}>
         <Routes>

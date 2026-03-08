@@ -8,6 +8,7 @@ import LanguageSelector from '../components/LanguageSelector';
 import { trackLogin } from '../lib/analytics';
 import SEOHead from '../components/SEOHead';
 import './Auth.css';
+import './Auth-aurora.css';
 
 const Login = () => {
   const { t } = useTranslation();

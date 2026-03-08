@@ -7,6 +7,7 @@ import api from '../services/api';
 import LanguageSelector from '../components/LanguageSelector';
 import SEOHead from '../components/SEOHead';
 import './Auth.css';
+import './Auth-aurora.css';
 
 const VerifyEmail = () => {
   const { t, i18n } = useTranslation();
@@ -20,6 +21,27 @@ const VerifyEmail = () => {
   const [email, setEmail] = useState('');
   const [resendLoading, setResendLoading] = useState(false);
   const [resendSuccess, setResendSuccess] = useState(false);
+  const [successRedirectPath, setSuccessRedirectPath] = useState('/dashboard');
+  const CHECKOUT_INTENT_STORAGE_KEY = 'pendingCheckoutIntent';
+
+  const consumeStoredCheckoutIntent = () => {
+    try {
+      const raw = localStorage.getItem(CHECKOUT_INTENT_STORAGE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      localStorage.removeItem(CHECKOUT_INTENT_STORAGE_KEY);
+      if (!parsed || parsed.returnTo !== 'checkout') return null;
+      if (!parsed.plan || !parsed.cycle) return null;
+      // Eviter de garder une intention stale plusieurs jours.
+      if (parsed.createdAt && Date.now() - Number(parsed.createdAt) > 24 * 60 * 60 * 1000) {
+        return null;
+      }
+      return parsed;
+    } catch {
+      localStorage.removeItem(CHECKOUT_INTENT_STORAGE_KEY);
+      return null;
+    }
+  };
 
   useEffect(() => {
     document.title = i18n.language === 'en' ? 'Email Verification - BudgetPro' : 'Vérification Email - BudgetPro';
@@ -45,18 +67,33 @@ const VerifyEmail = () => {
       const response = await api.get(`/auth/verify-email?token=${token}`);
       
       if (response.data.success) {
+        const queryPlan = (searchParams.get('plan') || '').toLowerCase();
+        const queryCycle = (searchParams.get('cycle') || '').toLowerCase();
+        const queryReturnTo = (searchParams.get('returnTo') || '').toLowerCase();
+        const hasQueryCheckoutIntent = queryReturnTo === 'checkout'
+          && ['pro', 'enterprise'].includes(queryPlan)
+          && ['monthly', 'annual'].includes(queryCycle);
+        const storedIntent = consumeStoredCheckoutIntent();
+        const finalIntent = hasQueryCheckoutIntent
+          ? { plan: queryPlan, cycle: queryCycle, returnTo: 'checkout' }
+          : storedIntent;
+        const redirectPath = finalIntent
+          ? `/pricing?plan=${finalIntent.plan}&cycle=${finalIntent.cycle}&from=verify-email`
+          : '/dashboard';
+
+        setSuccessRedirectPath(redirectPath);
         setStatus('success');
         setMessage(i18n.language === 'en'
-          ? 'Your email has been verified successfully! You will be redirected to your dashboard.'
-          : 'Votre email a été vérifié avec succès ! Vous allez être redirigé vers votre tableau de bord.');
+          ? 'Your email has been verified successfully! You will be redirected in a moment.'
+          : 'Votre email a été vérifié avec succès ! Vous allez être redirigé dans un instant.');
         
         // Si un token est retourné, connecter l'utilisateur automatiquement
         if (response.data.data?.token) {
           setAuthSession(response.data.data.token, response.data.data.user);
           
-          // Rediriger vers le dashboard après 2 secondes
+          // Rediriger vers la prochaine étape pertinente après 2 secondes.
           setTimeout(() => {
-            navigate('/dashboard');
+            navigate(redirectPath);
           }, 2000);
         }
       }
@@ -162,9 +199,9 @@ const VerifyEmail = () => {
           {/* Actions based on status */}
           {status === 'success' && (
             <div className="verify-actions">
-              <Link to="/dashboard" className="btn-primary">
+              <Link to={successRedirectPath} className="btn-primary">
                 <i className="fas fa-arrow-right"></i>
-                {i18n.language === 'en' ? 'Go to Dashboard' : 'Accéder au Dashboard'}
+                {i18n.language === 'en' ? 'Continue' : 'Continuer'}
               </Link>
             </div>
           )}
