@@ -153,7 +153,35 @@ app.post('/api/stripe/webhook', express.raw({ type: 'application/json' }), handl
 // ========================================
 // BODY PARSER
 // ========================================
-app.use(express.json());
+app.use(express.json({ limit: '100kb' }));
+
+// ========================================
+// CONTENT-TYPE VALIDATION
+// ========================================
+app.use('/api/', (req, res, next) => {
+  // Skip for GET, HEAD, OPTIONS requests and webhook (uses raw body)
+  if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) {
+    return next();
+  }
+
+  // Skip for Stripe webhook (handled separately with raw body)
+  if (req.path === '/stripe/webhook') {
+    return next();
+  }
+
+  // Require Content-Type for requests with body
+  const contentType = req.headers['content-type'];
+  if (req.body && Object.keys(req.body).length > 0) {
+    if (!contentType || !contentType.includes('application/json')) {
+      return res.status(415).json({
+        success: false,
+        message: 'Content-Type must be application/json'
+      });
+    }
+  }
+
+  next();
+});
 
 // ========================================
 // REQUEST LOGGING

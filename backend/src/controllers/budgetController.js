@@ -3,6 +3,81 @@ import { createStreakService } from '../lib/gamification/streakService.js';
 
 const streakService = createStreakService(prisma);
 
+// ========================================
+// BUDGET DATA VALIDATION
+// ========================================
+const MAX_ITEMS_PER_CATEGORY = 50;
+const MAX_STRING_LENGTH = 200;
+const MAX_AMOUNT = 999999999; // ~1 billion
+
+const sanitizeString = (str) => {
+  if (typeof str !== 'string') return '';
+  return str.trim().slice(0, MAX_STRING_LENGTH);
+};
+
+const validateAmount = (amount) => {
+  const num = Number(amount);
+  if (!Number.isFinite(num) || num < 0 || num > MAX_AMOUNT) {
+    return 0;
+  }
+  return Math.round(num * 100) / 100; // Max 2 decimal places
+};
+
+const validateBudgetItem = (item, keyName) => {
+  if (!item || typeof item !== 'object') return null;
+
+  const sanitized = {};
+
+  // Handle different item structures (revenus, depensesFixes, depensesVariables, epargne)
+  if (item.type !== undefined) sanitized.type = sanitizeString(item.type);
+  if (item.facture !== undefined) sanitized.facture = sanitizeString(item.facture);
+  if (item.achat !== undefined) sanitized.achat = sanitizeString(item.achat);
+
+  // Validate amounts
+  if (item.prevu !== undefined) sanitized.prevu = validateAmount(item.prevu);
+  if (item.reel !== undefined) sanitized.reel = validateAmount(item.reel);
+
+  // Must have at least one identifier and one amount
+  const hasIdentifier = sanitized.type || sanitized.facture || sanitized.achat;
+  const hasAmount = sanitized.prevu !== undefined || sanitized.reel !== undefined;
+
+  return (hasIdentifier && hasAmount) ? sanitized : null;
+};
+
+const validateBudgetData = (data) => {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) {
+    return { valid: false, error: 'Budget data must be an object' };
+  }
+
+  const sanitizedData = {};
+  const allowedKeys = ['revenus', 'depensesFixes', 'depensesVariables', 'epargne'];
+
+  for (const key of allowedKeys) {
+    if (data[key] !== undefined) {
+      if (!Array.isArray(data[key])) {
+        return { valid: false, error: `${key} must be an array` };
+      }
+
+      // Limit items per category and validate each
+      const items = data[key].slice(0, MAX_ITEMS_PER_CATEGORY);
+      const validItems = items
+        .map((item) => validateBudgetItem(item, key))
+        .filter(Boolean);
+
+      sanitizedData[key] = validItems;
+    }
+  }
+
+  // Check for unexpected keys (potential injection attempt)
+  const unexpectedKeys = Object.keys(data).filter((k) => !allowedKeys.includes(k));
+  if (unexpectedKeys.length > 0) {
+    console.warn('[BUDGET] Unexpected keys in budget data:', unexpectedKeys);
+    // Don't fail, just ignore unexpected keys
+  }
+
+  return { valid: true, data: sanitizedData };
+};
+
 // Ordre des mois pour le tri chronologique
 const MONTHS_ORDER = {
   'Janvier': 1, 'Février': 2, 'Mars': 3, 'Avril': 4,
@@ -131,6 +206,15 @@ export const saveBudget = async (req, res) => {
       });
     }
 
+    // Validate and sanitize budget data
+    const validation = validateBudgetData(data);
+    if (!validation.valid) {
+      return res.status(400).json({
+        success: false,
+        message: validation.error
+      });
+    }
+
     const budget = await prisma.budget.upsert({
       where: {
         userId_portfolioId_month_year: {
@@ -141,14 +225,14 @@ export const saveBudget = async (req, res) => {
         }
       },
       update: {
-        data
+        data: validation.data
       },
       create: {
         userId,
         portfolioId,
         month,
         year,
-        data
+        data: validation.data
       }
     });
 
