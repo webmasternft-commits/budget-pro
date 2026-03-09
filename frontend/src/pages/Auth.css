@@ -179,6 +179,13 @@
   color: rgba(255, 255, 255, 0.9);
 }
 
+.auth-branding-focus {
+  margin-top: -20px;
+  margin-bottom: 24px;
+  font-size: 15px;
+  color: rgba(255, 255, 255, 0.95);
+}
+
 /* Features List */
 .auth-features-list {
   display: flex;
@@ -605,6 +612,13 @@
 
 .auth-switch a:hover {
   text-decoration: underline;
+}
+
+.auth-legal-note {
+  margin-top: 10px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-secondary);
 }
 
 /* Auth Card Icon */

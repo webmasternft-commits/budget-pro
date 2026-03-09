@@ -1,6 +1,7 @@
 /**
  * Configuration centralisée des abonnements et features
- * 3 plans : Gratuit, Pro, Entreprise
+ * Plans commerciaux affichés : Pro et Business (payants uniquement)
+ * Le plan "free" est conservé uniquement pour compatibilité technique.
  */
 
 // ============================================
@@ -214,7 +215,7 @@ export const PRICING = {
     monthly: 9.90,
     annual: 99,
     savings: '2 mois offerts',
-    trialDays: 7,
+    trialDays: 0,
     stripePriceId: {
       monthly: 'price_1SxW89EUgsgx33NQY7X5KRN7',
       annual: 'price_1SxW9hEUgsgx33NQS6wuR9JK',
@@ -224,7 +225,7 @@ export const PRICING = {
     monthly: 19.90,
     annual: 199,
     savings: '2 mois offerts',
-    trialDays: 7,
+    trialDays: 0,
     stripePriceId: {
       monthly: 'price_1SxZwwEUgsgx33NQfeFeqAZY',
       annual: 'price_1SxZyGEUgsgx33NQijxjo8oY',
@@ -238,40 +239,20 @@ export const PRICING = {
 
 export const PRICING_DISPLAY = [
   {
-    name: 'Gratuit',
-    plan: PLANS.FREE,
-    description: 'Idéal pour découvrir la gestion de budget et faire vos premiers pas',
-    monthlyPrice: PRICING[PLANS.FREE].monthly,
-    annualPrice: PRICING[PLANS.FREE].annual,
-    features: [
-      { text: '1 budget mensuel complet', included: true },
-      { text: 'Suivi des revenus et dépenses', included: true },
-      { text: 'Sauvegarde cloud sécurisée', included: true },
-      { text: 'Graphiques de visualisation', included: true },
-    ],
-    notIncluded: [
-      'Conseils IA personnalisés',
-      'Import bancaire CSV',
-    ],
-    trialDays: 0,
-    cta: 'Commencer gratuitement',
-    ctaIcon: 'fa-rocket',
-    popular: false,
-    hideTrialBadge: true,
-  },
-  {
     name: 'Pro',
     plan: PLANS.PRO,
-    description: 'Pour ceux qui veulent vraiment reprendre le contrôle de leurs finances',
+    description: 'Pour indépendants qui veulent sécuriser revenu, charges et trésorerie',
     monthlyPrice: PRICING[PLANS.PRO].monthly,
     annualPrice: PRICING[PLANS.PRO].annual,
-    annualMonthlyEquivalent: 8.22,
-    annualTotalPrice: 98.64,
+    annualMonthlyEquivalent: 8.25,
+    annualTotalPrice: 99,
     savings: '2 mois offerts',
-    trialDays: 7,
+    trialDays: 0,
     stripePriceId: PRICING[PLANS.PRO].stripePriceId,
     features: [
       { text: 'Budgets illimités', included: true, highlight: true },
+      { text: 'Prévision charges et cotisations', included: true, highlight: true },
+      { text: 'Vue trésorerie 30 jours', included: true },
       { text: 'Score de santé financière', included: true },
       { text: 'Objectifs d\'épargne avec suivi', included: true },
       { text: 'Alertes et rappels', included: true },
@@ -284,36 +265,36 @@ export const PRICING_DISPLAY = [
       'Gestion multi-portefeuilles',
       'Calcul charges URSSAF',
     ],
-    cta: 'Essayer 7 jours gratuits',
-    ctaSubtext: 'Sans carte bancaire • Annulation libre',
+    cta: 'Activer Pro',
+    ctaSubtext: 'Paiement sécurisé • Annulation à tout moment',
     ctaIcon: 'fa-crown',
-    badge: 'Le plus populaire',
+    badge: 'Le plus choisi par les indépendants',
     popular: true,
   },
   {
     name: 'Business',
     plan: PLANS.ENTERPRISE,
-    description: 'Pour les freelances et indépendants qui veulent séparer perso et pro',
+    description: 'Pour freelances établis et professions libérales avec pilotage avancé',
     monthlyPrice: PRICING[PLANS.ENTERPRISE].monthly,
     annualPrice: PRICING[PLANS.ENTERPRISE].annual,
     annualMonthlyEquivalent: 16.58,
     annualTotalPrice: 199,
     savings: '2 mois offerts',
-    trialDays: 7,
+    trialDays: 0,
     stripePriceId: PRICING[PLANS.ENTERPRISE].stripePriceId,
-    badge: 'Freelances',
+    badge: 'Professions libérales',
     features: [
       { text: 'Budgets Perso et Pro séparés', included: true, highlight: true },
       { text: 'Suivi du chiffre d\'affaires', included: true },
       { text: 'Calcul automatique URSSAF', included: true, highlight: true },
       { text: 'Rappels des échéances', included: true },
-      { text: 'Export comptable', included: true },
+      { text: 'Export comptable avancé', included: true },
       { text: 'Support téléphonique', included: true },
       { text: 'Toutes les fonctionnalités Pro', included: true },
     ],
-    cta: 'Essayer 7 jours gratuits',
+    cta: 'Activer Business',
     ctaSecondary: null,
-    ctaSubtext: 'Sans carte bancaire • Annulation libre',
+    ctaSubtext: 'Paiement sécurisé • Annulation à tout moment',
     ctaIcon: 'fa-briefcase',
     popular: false,
     enterprise: true,
@@ -423,7 +404,7 @@ export const getPlanDisplayName = (plan) => {
     [PLANS.PRO]: 'Pro',
     [PLANS.ENTERPRISE]: 'Business (Freelance)',
   };
-  return names[plan] || 'Gratuit';
+  return names[plan] || 'Pro';
 };
 
 /**

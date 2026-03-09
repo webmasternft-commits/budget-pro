@@ -6,6 +6,7 @@
 /* Import Aurora Design Tokens and Effects */
 @import './styles/tokens-aurora.css';
 @import './styles/aurora-effects.css';
+@import './styles/public-unified-aurora.css';
 
 /* Premium Typography - DM Sans (Headings) + Inter (Body)
    Load in index.html:
@@ -347,23 +348,6 @@ textarea:focus-visible,
 [role='button']:focus-visible,
 [tabindex]:focus-visible {
   box-shadow: var(--shadow-focus);
-}
-
-/* ========================================
-   LOGO BRAND REPLACEMENT
-   ======================================== */
-.logo .fa-chart-line,
-.footer-logo .fa-chart-line,
-.auth-logo .fa-chart-line,
-.sidebar-logo .fa-chart-line,
-.logo-icon .fa-chart-line {
-  display: inline-block;
-  width: 34px;
-  height: 34px;
-  font-size: 0 !important;
-  line-height: 0;
-  color: transparent !important;
-  background: url('/mascots/tiger/logo/logobudgetpro.png') center/contain no-repeat;
 }
 
 /* Skip link */

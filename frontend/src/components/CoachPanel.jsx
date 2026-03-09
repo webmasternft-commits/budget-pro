@@ -4,6 +4,7 @@ import { coachService } from '../services/coachService';
 import { unwrapApiPayload } from '../services/api';
 import TigerMascot from './TigerMascot';
 import { scoreLevelToTigerLevel } from '../lib/mascot/registry';
+import AICoach from './AICoach';
 
 const sourceLabel = (meta) => {
   if (!meta) return '';
@@ -89,6 +90,7 @@ const CoachPanel = ({ levelName = 'Saver' }) => {
           <p style={{ opacity: 0.7 }}>{sourceLabel(meta)}</p>
         </div>
       )}
+      <AICoach />
     </div>
   );
 };

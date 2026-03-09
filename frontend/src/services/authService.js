@@ -53,6 +53,11 @@ export const authService = {
     return response;
   },
 
+  async saveFreelanceProfile(data) {
+    const response = await api.post('/auth/freelance-profile', data);
+    return response;
+  },
+
   // Skip onboarding
   async skipOnboarding() {
     const response = await api.post('/auth/onboarding/skip');

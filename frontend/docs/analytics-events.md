@@ -24,7 +24,7 @@ Ce document liste les evenements frontend ajoutes pour le suivi produit minimal,
 
 ## Mapping implementation
 
-- Landing CTA: `src/pages/LandingPage.jsx`
+- Landing CTA: desactive temporairement (landing en reconstruction)
 - Test start/completion:
   - `src/components/LandingDemoWidget.jsx`
   - `src/components/tools/FinancialHealthQuiz.jsx`

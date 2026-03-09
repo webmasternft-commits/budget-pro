@@ -35,7 +35,7 @@ const ForgotPassword = () => {
         title="Mot de passe oublie - BudgetPro"
         description="Recevez un lien securise pour reinitialiser votre mot de passe BudgetPro."
         path="/forgot-password"
-        image="https://budgetpro.fr/og/landing.png"
+        image="https://budgetpro.fr/og-image.jpg"
         noindex
       />
       {/* Background Elements */}

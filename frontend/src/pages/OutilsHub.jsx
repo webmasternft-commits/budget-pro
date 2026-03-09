@@ -4,6 +4,11 @@ import TigerMascot from '../components/TigerMascot';
 
 const tools = [
   {
+    href: '/outils/simulateur-revenu-net',
+    title: 'Simulateur de revenu net freelance',
+    description: 'Comparez votre revenu net entre micro-entreprise, EURL, SASU et portage salarial.',
+  },
+  {
     href: '/outils/simulateur-budget',
     title: 'Simulateur de budget mensuel',
     description: "Calculez votre score de santé financière et identifiez vos marges d'économie.",

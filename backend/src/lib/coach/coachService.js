@@ -4,10 +4,11 @@ import { createStreakService } from '../gamification/streakService.js';
 import { createBudgetMetricsService } from '../score/metricsService.js';
 import { isFeatureEnabled } from '../../middleware/featureFlags.js';
 import { buildCoachInput, hashCoachInput } from './sanitizer.js';
-import { callCoachLLM } from './llmClient.js';
+import { callCoachLLM, callCoachChatLLM } from './llmClient.js';
 import { parseAndValidateCoachOutput } from './parser.js';
 import { generateFallbackReport } from './fallback.js';
 import { validateCoachOutput } from './policy.js';
+import { FREELANCE_AI_COACH_SYSTEM_PROMPT } from './freelancePrompt.js';
 
 const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -59,6 +60,32 @@ const nextMeta = ({ source, model, cached, rateLimited, remaining }) => ({
   rate_limited: Boolean(rateLimited),
   remaining_generations: remaining,
 });
+
+const MONTH_INDEX = {
+  Janvier: 0,
+  Février: 1,
+  Mars: 2,
+  Avril: 3,
+  Mai: 4,
+  Juin: 5,
+  Juillet: 6,
+  Août: 7,
+  Septembre: 8,
+  Octobre: 9,
+  Novembre: 10,
+  Décembre: 11,
+};
+
+const getWeeklyDateRange = () => {
+  const now = new Date();
+  const day = now.getUTCDay() || 7;
+  const monday = new Date(now);
+  monday.setUTCDate(now.getUTCDate() - day + 1);
+  monday.setUTCHours(0, 0, 0, 0);
+  const prevMonday = new Date(monday);
+  prevMonday.setUTCDate(monday.getUTCDate() - 7);
+  return { from: prevMonday, to: monday };
+};
 
 export const createCoachService = (prisma = prismaClient, deps = {}) => {
   const streakService = createStreakService(prisma);
@@ -175,7 +202,113 @@ export const createCoachService = (prisma = prismaClient, deps = {}) => {
   };
 
   const llmCaller = deps.callCoachLLM || callCoachLLM;
+  const chatLlmCaller = deps.callCoachChatLLM || callCoachChatLLM;
   const fallbackGenerator = deps.generateFallbackReport || generateFallbackReport;
+
+  const buildFreelanceContext = async (userId) => {
+    const [latestScore, profile, clients, invoices, chargeRows, budgets] = await Promise.all([
+      prisma.financialScore.findFirst({ where: { userId }, orderBy: { period: 'desc' } }),
+      prisma.freelanceProfile.findUnique({ where: { userId } }),
+      prisma.client.findMany({ where: { userId }, select: { id: true, name: true } }),
+      prisma.invoice.findMany({
+        where: { userId },
+        select: { amount: true, status: true, dueAt: true, issuedAt: true, paidAt: true, clientId: true },
+        orderBy: { issuedAt: 'desc' },
+        take: 100,
+      }),
+      prisma.chargeSchedule.findMany({
+        where: {
+          userId,
+          status: { in: ['pending', 'overdue'] },
+          dueDate: { gte: new Date(), lte: new Date(Date.now() + 1000 * 60 * 60 * 24 * 90) },
+        },
+        select: { type: true, amountEstimated: true, dueDate: true },
+      }),
+      prisma.budget.findMany({ where: { userId, portfolioId: 'professional' }, orderBy: { year: 'desc' }, take: 8 }),
+    ]);
+
+    const totalInvoiced = invoices.reduce((sum, row) => sum + Number(row.amount || 0), 0);
+    const clientTotals = invoices.reduce((acc, row) => {
+      acc[row.clientId] = (acc[row.clientId] || 0) + Number(row.amount || 0);
+      return acc;
+    }, {});
+    const maxClientShare = totalInvoiced > 0
+      ? Object.values(clientTotals).reduce((max, value) => Math.max(max, (value / totalInvoiced) * 100), 0)
+      : 0;
+    const overdueInvoices = invoices.filter((row) => row.status === 'overdue').length;
+    const dueIn30Days = chargeRows
+      .filter((row) => new Date(row.dueDate).getTime() <= Date.now() + (1000 * 60 * 60 * 24 * 30))
+      .reduce((sum, row) => sum + Number(row.amountEstimated || 0), 0);
+
+    const budgetsChrono = [...budgets].sort((a, b) => {
+      const da = new Date(Date.UTC(Number(a.year || 0), MONTH_INDEX[a.month] ?? 0, 1)).getTime();
+      const db = new Date(Date.UTC(Number(b.year || 0), MONTH_INDEX[b.month] ?? 0, 1)).getTime();
+      return da - db;
+    });
+    const revenueSeries = budgetsChrono.slice(-6).map((budget) => {
+      const revenus = (budget.data?.revenus || []).reduce((sum, item) => sum + Number(item.reel || 0), 0);
+      return revenus;
+    });
+
+    return {
+      score_total: latestScore?.scoreTotal || null,
+      score_level: latestScore?.levelName || null,
+      legal_status: profile?.legalStatus || null,
+      monthly_revenue_target: profile?.monthlyRevenue || null,
+      active_clients: clients.length,
+      max_client_share_percent: Number(maxClientShare.toFixed(1)),
+      overdue_invoices: overdueInvoices,
+      due_charges_next_30_days: Number(dueIn30Days.toFixed(2)),
+      revenue_last_6_months: revenueSeries,
+    };
+  };
+
+  const buildContextualSuggestions = (context) => {
+    const items = [];
+    if (Number(context.max_client_share_percent || 0) > 35) {
+      items.push('Comment reduire ma dependance a un client principal ?');
+    }
+    if (Number(context.due_charges_next_30_days || 0) > 0) {
+      items.push('Est-ce que mes provisions sont suffisantes pour mes prochaines charges ?');
+    }
+    items.push('Comment optimiser mon TJM sans perdre mes clients ?');
+    if ((context.legal_status || '').toLowerCase() === 'micro') {
+      items.push('Dois-je envisager de passer en EURL ?');
+    }
+    return items.slice(0, 3);
+  };
+
+  const generateWeeklyBriefText = async (userId) => {
+    const { from, to } = getWeeklyDateRange();
+    const [invoices, charges, scoreRow] = await Promise.all([
+      prisma.invoice.findMany({
+        where: { userId, issuedAt: { gte: from, lt: to } },
+        select: { amount: true, status: true },
+      }),
+      prisma.chargeSchedule.findMany({
+        where: { userId, dueDate: { gte: from, lt: to } },
+        select: { label: true, status: true, amountEstimated: true },
+      }),
+      prisma.financialScore.findFirst({ where: { userId }, orderBy: { period: 'desc' } }),
+    ]);
+
+    const billed = invoices.reduce((sum, item) => sum + Number(item.amount || 0), 0);
+    const overdue = invoices.filter((item) => item.status === 'overdue').length;
+    const pendingCharges = charges.filter((item) => item.status !== 'paid').length;
+    const score = scoreRow?.scoreTotal ?? 'n/a';
+    return `Semaine precedente: ${billed.toFixed(0)}€ factures, ${overdue} facture(s) en retard, ${pendingCharges} echeance(s) charge a surveiller. Score actuel: ${score}/100. Cette semaine, tu pourrais bloquer 30 minutes pour securiser ta tresorerie et prioriser 1 relance client.`;
+  };
+
+  const getLatestAutoMessage = async (userId, source) => {
+    const row = await prisma.coachReport.findFirst({
+      where: { userId, source },
+      orderBy: { createdAt: 'desc' },
+      select: { output: true, createdAt: true },
+    });
+    if (!row) return null;
+    const text = typeof row.output === 'string' ? row.output : row.output?.message;
+    return { text, createdAt: row.createdAt };
+  };
 
   const tryGenerateWithLLM = async (input) => {
     const config = getLlmConfig();
@@ -409,12 +542,108 @@ export const createCoachService = (prisma = prismaClient, deps = {}) => {
     }));
   };
 
+  const getSuggestions = async (userId) => {
+    const context = await buildFreelanceContext(userId);
+    return {
+      suggestions: buildContextualSuggestions(context),
+      context,
+    };
+  };
+
+  const chat = async (userId, message) => {
+    const context = await buildFreelanceContext(userId);
+    const userContext = JSON.stringify(context, null, 2);
+    const reply = await chatLlmCaller({
+      systemPrompt: FREELANCE_AI_COACH_SYSTEM_PROMPT,
+      userContext,
+      message,
+    });
+    return { reply, context };
+  };
+
+  const getWeeklyBrief = async (userId) => {
+    const latest = await getLatestAutoMessage(userId, 'weekly_brief');
+    if (latest) return { brief: latest.text, generatedAt: latest.createdAt.toISOString() };
+    const brief = await generateWeeklyBriefText(userId);
+    await persistReport({
+      userId,
+      inputHash: hashCoachInput({ userId, kind: 'weekly_brief', day: toLocalDayKey(new Date(), 'Europe/Paris') }),
+      output: { message: brief },
+      source: 'weekly_brief',
+      model: null,
+    });
+    return { brief, generatedAt: new Date().toISOString() };
+  };
+
+  const getLatestProactiveAlert = async (userId) => {
+    const latest = await getLatestAutoMessage(userId, 'proactive_alert');
+    if (!latest) return { alert: null, generatedAt: null };
+    return { alert: latest.text, generatedAt: latest.createdAt.toISOString() };
+  };
+
+  const runWeeklyBriefBatch = async () => {
+    const now = new Date();
+    const day = now.getUTCDay();
+    if (day !== 1) return { processed: 0, skipped: true, reason: 'not_monday' };
+    const users = await prisma.user.findMany({ select: { id: true } });
+    let processed = 0;
+    for (const user of users) {
+      const todayKey = toLocalDayKey(now, 'Europe/Paris');
+      const existing = await prisma.coachReport.findFirst({
+        where: {
+          userId: user.id,
+          source: 'weekly_brief',
+          createdAt: { gte: new Date(now.getTime() - ONE_DAY_MS) },
+        },
+      });
+      if (existing) continue;
+      const brief = await generateWeeklyBriefText(user.id);
+      await persistReport({
+        userId: user.id,
+        inputHash: hashCoachInput({ userId: user.id, kind: 'weekly_brief', day: todayKey }),
+        output: { message: brief },
+        source: 'weekly_brief',
+        model: null,
+      });
+      processed += 1;
+    }
+    return { processed, skipped: false };
+  };
+
+  const runProactiveAlertsBatch = async () => {
+    const users = await prisma.user.findMany({ select: { id: true } });
+    let alertsSent = 0;
+    for (const user of users) {
+      const context = await buildFreelanceContext(user.id);
+      const degraded = Number(context.max_client_share_percent || 0) > 50 || Number(context.overdue_invoices || 0) > 2;
+      if (!degraded) continue;
+      const message = Number(context.max_client_share_percent || 0) > 50
+        ? `Alerte proactive: un client depasse ${context.max_client_share_percent}% de ton CA. Cette semaine, tu pourrais lancer 2 actions de prospection ciblees pour diversifier ton portefeuille.`
+        : `Alerte proactive: tu as ${context.overdue_invoices} factures en retard. Cette semaine, tu pourrais planifier 3 relances avec date limite et suivi de paiement.`;
+      await persistReport({
+        userId: user.id,
+        inputHash: hashCoachInput({ userId: user.id, kind: 'proactive_alert', payload: message.slice(0, 80) }),
+        output: { message },
+        source: 'proactive_alert',
+        model: null,
+      });
+      alertsSent += 1;
+    }
+    return { alertsSent };
+  };
+
   return {
     generateReport,
     getLatestReport,
     generateDemoReport,
     getHistory,
     getRemainingGenerations,
+    getSuggestions,
+    chat,
+    getWeeklyBrief,
+    getLatestProactiveAlert,
+    runWeeklyBriefBatch,
+    runProactiveAlertsBatch,
   };
 };
 

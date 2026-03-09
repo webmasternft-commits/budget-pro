@@ -21,17 +21,20 @@ const NEXT_STEPS = [
 
 const CheckoutSuccess = () => {
   const { isAuthenticated } = useAuth();
-  const { refreshSubscription, currentPlan, subscriptionStatus } = useSubscription();
+  const { refreshSubscription, plan: subscriptionPlan, status, isActive } = useSubscription();
   const [searchParams] = useSearchParams();
   const hasTracked = useRef(false);
-  const plan = (searchParams.get('plan') || 'pro').toLowerCase();
+  const checkoutPlan = (searchParams.get('plan') || 'essential').toLowerCase();
+  const sessionId = searchParams.get('session_id');
   const [syncState, setSyncState] = useState('pending');
   const [syncError, setSyncError] = useState('');
+  const [syncAttempted, setSyncAttempted] = useState(false);
 
   const activePlan = useMemo(() => {
-    if (currentPlan && currentPlan !== 'free') return currentPlan;
-    return plan;
-  }, [currentPlan, plan]);
+    if (subscriptionPlan) return subscriptionPlan;
+    return checkoutPlan;
+  }, [subscriptionPlan, checkoutPlan]);
+  const hasActiveSubscription = useMemo(() => isActive, [isActive]);
 
   useEffect(() => {
     let mounted = true;
@@ -39,9 +42,10 @@ const CheckoutSuccess = () => {
       try {
         setSyncState('pending');
         setSyncError('');
+        setSyncAttempted(false);
         await refreshSubscription();
         if (!mounted) return;
-        setSyncState('active');
+        setSyncAttempted(true);
       } catch (error) {
         if (!mounted) return;
         setSyncState('error');
@@ -58,8 +62,9 @@ const CheckoutSuccess = () => {
     try {
       setSyncState('pending');
       setSyncError('');
+      setSyncAttempted(false);
       await refreshSubscription();
-      setSyncState('active');
+      setSyncAttempted(true);
     } catch (error) {
       setSyncState('error');
       setSyncError(error?.message || "Impossible de synchroniser l'abonnement pour le moment.");
@@ -67,11 +72,29 @@ const CheckoutSuccess = () => {
   };
 
   useEffect(() => {
+    if (syncState !== 'pending' || !syncAttempted) return;
+    if (hasActiveSubscription) {
+      setSyncState('active');
+      return;
+    }
+
+    const timeout = setTimeout(() => {
+      setSyncState('error');
+      setSyncError("L'abonnement est en cours d'activation. Réessayez dans quelques instants.");
+    }, 4000);
+
+    return () => clearTimeout(timeout);
+  }, [syncState, syncAttempted, hasActiveSubscription]);
+
+  useEffect(() => {
     if (hasTracked.current) return;
+    if (!sessionId) return;
+    if (syncState !== 'active') return;
+    if (!hasActiveSubscription) return;
     hasTracked.current = true;
-    trackCheckoutCompleted(plan);
-    trackCheckoutSuccess({ plan, source: 'stripe_checkout' });
-  }, [plan]);
+    trackCheckoutCompleted(checkoutPlan);
+    trackCheckoutSuccess({ plan: checkoutPlan, source: 'stripe_checkout' });
+  }, [checkoutPlan, sessionId, syncState, hasActiveSubscription]);
 
   return (
     <main className="checkout-success-page">
@@ -79,7 +102,7 @@ const CheckoutSuccess = () => {
         title="Abonnement confirme | BudgetPro"
         description="Votre abonnement BudgetPro est actif. Retrouvez les prochaines etapes pour demarrer rapidement."
         path="/checkout/success"
-        image="https://budgetpro.fr/og/landing.png"
+        image="https://budgetpro.fr/og-image.jpg"
       />
 
       <section className="checkout-success-card" aria-labelledby="checkout-success-title">
@@ -87,7 +110,7 @@ const CheckoutSuccess = () => {
           <i className="fas fa-check-circle" aria-hidden="true"></i>
           Confirmation de paiement
         </p>
-        <h1 id="checkout-success-title">Bienvenue sur BudgetPro {activePlan === 'enterprise' ? 'Entreprise' : 'Pro'}</h1>
+        <h1 id="checkout-success-title">Bienvenue sur BudgetPro {activePlan === 'pro' ? 'Pro' : 'Essentiel'}</h1>
         {syncState === 'pending' ? (
           <p className="checkout-success-subtitle">
             Votre paiement est confirmé. Nous finalisons l&apos;activation de votre abonnement...
@@ -98,7 +121,7 @@ const CheckoutSuccess = () => {
           </p>
         ) : (
           <p className="checkout-success-subtitle">
-            Votre abonnement {activePlan} est actif ({subscriptionStatus || 'active'}). Voici les prochaines actions pour démarrer rapidement.
+            Votre abonnement {activePlan} est actif ({status || 'active'}). Voici les prochaines actions pour démarrer rapidement.
           </p>
         )}
         {syncState === 'error' && (

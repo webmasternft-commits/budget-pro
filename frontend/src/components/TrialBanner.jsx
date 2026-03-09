@@ -5,11 +5,11 @@ import './TrialBanner.css';
 
 // Bannière affichée pendant la période d'essai
 export const TrialBanner = () => {
-  const { trialInfo, currentPlan, isLoading } = useSubscription();
+  const { trialInfo, plan, isActive, isLoading } = useSubscription();
   const navigate = useNavigate();
 
   // Ne pas afficher si chargement ou si abonné payant
-  if (isLoading || currentPlan === 'pro' || currentPlan === 'enterprise') {
+  if (isLoading || (plan && isActive)) {
     return null;
   }
 
@@ -55,7 +55,7 @@ export const TrialBanner = () => {
           onClick={() => navigate('/pricing')}
         >
           <i className="fas fa-crown"></i>
-          Commencer l'essai Pro (7 jours)
+          Activer mon abonnement
         </button>
       </div>
     </div>
@@ -64,19 +64,18 @@ export const TrialBanner = () => {
 
 // Modal bloquant quand l'essai est expiré
 export const TrialExpiredModal = () => {
-  const { trialInfo, currentPlan, isLoading, refreshTrialStatus } = useSubscription();
+  const { trialInfo, plan, isActive, isLoading, refreshTrialStatus } = useSubscription();
   const navigate = useNavigate();
   const [show, setShow] = useState(false);
 
   useEffect(() => {
     // Vérifier si l'essai est expiré
-    if (!isLoading && trialInfo && trialInfo.isExpired && 
-        currentPlan !== 'pro' && currentPlan !== 'enterprise') {
+    if (!isLoading && trialInfo && trialInfo.isExpired && !(plan && isActive)) {
       setShow(true);
     } else {
       setShow(false);
     }
-  }, [trialInfo, currentPlan, isLoading]);
+  }, [trialInfo, plan, isActive, isLoading]);
 
   if (!show) {
     return null;
@@ -100,12 +99,12 @@ export const TrialExpiredModal = () => {
         <h2>Votre période d'essai est terminée</h2>
         
         <p>
-          Votre essai gratuit de 7 jours a expiré. Pour continuer à utiliser BudgetPro 
-          et accéder à vos données, veuillez souscrire à un abonnement.
+          Votre accès sans abonnement a expiré. Pour continuer à utiliser BudgetPro
+          et accéder à vos données, veuillez activer un abonnement.
         </p>
 
         <div className="trial-expired-features">
-          <h4>Avec un abonnement Pro, vous bénéficiez de :</h4>
+          <h4>Avec BudgetPro, vous bénéficiez de :</h4>
           <ul>
             <li><i className="fas fa-check"></i> Accès illimité à vos budgets</li>
             <li><i className="fas fa-check"></i> Score de santé financière</li>
@@ -117,12 +116,12 @@ export const TrialExpiredModal = () => {
 
         <div className="trial-expired-pricing">
           <div className="price-option">
-            <span className="price-label">Pro</span>
-            <span className="price-amount">9,90€<small>/mois</small></span>
+            <span className="price-label">Essentiel</span>
+            <span className="price-amount">4,90€<small>/mois</small></span>
           </div>
           <div className="price-option enterprise">
-            <span className="price-label">Entreprise</span>
-            <span className="price-amount">19,90€<small>/mois</small></span>
+            <span className="price-label">Pro</span>
+            <span className="price-amount">9,90€<small>/mois</small></span>
           </div>
         </div>
 

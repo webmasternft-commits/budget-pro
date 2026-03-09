@@ -200,7 +200,7 @@ const Demo = () => {
             {i18n.language === 'en' ? 'DEMO MODE' : 'MODE DÉMO'}
           </div>
           <p>{i18n.language === 'en' ? 'Explore freely! Your changes will not be saved.' : 'Explorez librement ! Vos modifications ne seront pas sauvegardées.'}</p>
-          <Link to="/register" className="demo-cta-btn">
+          <Link to="/register?from=demo&returnTo=demo" className="demo-cta-btn">
             <i className="fas fa-rocket"></i>
             {i18n.language === 'en' ? 'Create my free account' : 'Créer mon compte gratuit'}
           </Link>
@@ -680,7 +680,7 @@ const Demo = () => {
             <h2>{i18n.language === 'en' ? 'Like what you see?' : 'Vous aimez ce que vous voyez ?'}</h2>
             <p>{i18n.language === 'en' ? 'Create your free account and start managing your budget now!' : 'Créez votre compte gratuit et commencez à gérer votre budget dès maintenant !'}</p>
             <div className="demo-cta-buttons">
-              <Link to="/register" className="btn-primary btn-large">
+              <Link to="/register?from=demo&returnTo=demo" className="btn-primary btn-large">
                 <i className="fas fa-rocket"></i>
                 {i18n.language === 'en' ? 'Create my free account' : 'Créer mon compte gratuit'}
               </Link>

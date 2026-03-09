@@ -1,0 +1,204 @@
+/* ========================================
+   PUBLIC PAGES UNIFIED AURORA
+   Scope: landing + public pages + auth + pricing + onboarding
+   Does NOT target dashboard-only classes.
+   ======================================== */
+
+:root {
+  --public-surface-1: rgba(30, 41, 59, 0.72);
+  --public-surface-2: rgba(15, 23, 42, 0.82);
+  --public-border: var(--aurora-border-subtle);
+  --public-border-strong: var(--aurora-border-default);
+  --public-card-shadow: 0 16px 34px rgba(2, 6, 23, 0.34);
+  --public-text-1: var(--aurora-text-primary);
+  --public-text-2: var(--aurora-text-secondary);
+  --public-muted: var(--aurora-text-muted);
+}
+
+.landing-page,
+.static-page,
+.pricing-page,
+.auth-page,
+.welcome-page,
+.checkout-success-page {
+  color: var(--public-text-1);
+}
+
+.landing-page p,
+.static-page p,
+.pricing-page p,
+.auth-page p,
+.welcome-page p,
+.checkout-success-page p {
+  color: var(--public-text-2);
+}
+
+.static-page,
+.pricing-page,
+.welcome-page,
+.checkout-success-page {
+  background:
+    radial-gradient(ellipse 95% 70% at 0% 0%, rgba(0, 128, 255, 0.12), transparent 58%),
+    radial-gradient(ellipse 85% 65% at 100% 0%, rgba(139, 92, 246, 0.14), transparent 62%),
+    var(--aurora-bg-dark);
+}
+
+/* Shared surfaces */
+.static-page :where(.value-card, .team-card, .contact-form-container, .contact-method-card, .faq-mini, .social-contact, .job-card, .partner-type-card, .tech-partner-card, .partner-testimonial-card, .timeline-content, .toc-card, .info-card, .cookie-preferences-card, .service-tier, .contact-info, .right-item, .purpose-card, .security-item, .third-party-card, .support-category-card, .featured-guide-card, .guide-card, .contact-method-item, .support-faq-item, .status-card, .related-card),
+.blog-page :where(.featured-article, .article-card, .newsletter-card, .blog-inline-cta, .empty-state),
+.pricing-page :where(.pricing-page-header, .pricing-page-card, .pricing-objection-item, .pricing-billing-toggle),
+.auth-page :where(.auth-container, .auth-card, .verify-email-card, .auth-success-card) {
+  background: var(--public-surface-1);
+  border: 1px solid var(--public-border);
+  box-shadow: var(--public-card-shadow);
+}
+
+.static-page :where(.value-card:hover, .team-card:hover, .contact-method-card:hover, .job-card:hover, .partner-type-card:hover, .tech-partner-card:hover, .support-category-card:hover, .featured-guide-card:hover, .guide-card:hover, .related-card:hover),
+.blog-page :where(.featured-article:hover, .article-card:hover),
+.pricing-page :where(.pricing-page-card:hover) {
+  border-color: var(--public-border-strong);
+}
+
+/* Buttons and CTA consistency */
+.static-page .btn-primary,
+.blog-page .hero-btn.primary,
+.blog-page .load-more-btn,
+.pricing-page .btn-plan,
+.pricing-page .pricing-page-card.pro-spotlight .btn-plan,
+.auth-page .ui-button.ui-button-primary,
+.auth-page .verify-actions .btn-primary {
+  background: var(--aurora-gradient-cta);
+  border: 1px solid transparent;
+  color: #fff;
+}
+
+.static-page .btn-secondary,
+.blog-page .hero-btn.secondary,
+.pricing-page .pricing-back-link,
+.auth-page .ui-button.ui-button-secondary {
+  border-color: var(--public-border);
+  color: var(--public-text-1);
+}
+
+/* Pricing page forced into Aurora look */
+.pricing-page {
+  background:
+    radial-gradient(ellipse 85% 68% at 12% 0%, rgba(0, 128, 255, 0.14), transparent 58%),
+    radial-gradient(ellipse 84% 60% at 90% 0%, rgba(139, 92, 246, 0.14), transparent 58%),
+    var(--aurora-bg-dark) !important;
+}
+
+.pricing-page-header h1,
+.pricing-page-card h2,
+.pricing-objection-item h3,
+.price-line strong {
+  color: var(--public-text-1);
+}
+
+.pricing-page-header p,
+.plan-description,
+.plan-target,
+.pricing-objection-item p,
+.pricing-card-subtext {
+  color: var(--public-text-2);
+}
+
+.pricing-back-link {
+  color: var(--aurora-electric-blue) !important;
+}
+
+.pricing-hero-badge {
+  background: rgba(0, 128, 255, 0.14);
+  border-color: rgba(0, 128, 255, 0.35);
+  color: var(--aurora-electric-blue);
+}
+
+.pricing-billing-toggle button.active {
+  background: var(--aurora-gradient-cta);
+}
+
+.pricing-page-card li {
+  border-bottom-color: rgba(148, 163, 184, 0.18);
+  color: var(--public-text-2);
+}
+
+.pricing-page-card li.feature-highlight span {
+  color: var(--public-text-1);
+}
+
+.pricing-objection-item {
+  background: rgba(15, 23, 42, 0.68);
+}
+
+.pricing-checkout-feedback.info {
+  background: rgba(0, 128, 255, 0.15);
+  border-color: rgba(0, 128, 255, 0.32);
+  color: var(--public-text-1);
+}
+
+.pricing-checkout-feedback.error {
+  background: rgba(239, 68, 68, 0.15);
+  border-color: rgba(239, 68, 68, 0.35);
+  color: #fecaca;
+}
+
+/* Headers and footers */
+.static-page .static-header,
+.landing-page .landing-header,
+.blog-page .categories-section {
+  background: rgba(15, 23, 42, 0.84);
+  border-color: var(--public-border);
+}
+
+.static-page .static-footer,
+.landing-page .landing-footer {
+  background: rgba(15, 23, 42, 0.92);
+  border-color: var(--public-border);
+}
+
+/* Forms */
+.static-page :where(input, select, textarea),
+.blog-page :where(input),
+.auth-page :where(input, select, textarea),
+.pricing-page :where(input, select, textarea) {
+  background: var(--public-surface-2);
+  border-color: var(--public-border);
+  color: var(--public-text-1);
+}
+
+.static-page :where(input::placeholder, textarea::placeholder),
+.blog-page :where(input::placeholder),
+.auth-page :where(input::placeholder, textarea::placeholder) {
+  color: var(--public-muted);
+}
+
+/* Landing polish */
+.landing-page .proof-strip {
+  background: rgba(15, 23, 42, 0.64);
+}
+
+.landing-page :where(.problem-card, .feature-card, .workflow-card, .testimonial-card, .demo-panel, .comparison-wrap, .faq-item, .footer-cta-box) {
+  box-shadow: 0 14px 32px rgba(2, 6, 23, 0.32);
+}
+
+/* Focus accessibility */
+.landing-page :where(a, button, input, select, textarea):focus-visible,
+.static-page :where(a, button, input, select, textarea):focus-visible,
+.pricing-page :where(a, button, input, select, textarea):focus-visible,
+.blog-page :where(a, button, input, select, textarea):focus-visible,
+.auth-page :where(a, button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--aurora-electric-blue);
+  outline-offset: 2px;
+  box-shadow: var(--aurora-glow-focus);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-page *,
+  .static-page *,
+  .pricing-page *,
+  .blog-page *,
+  .auth-page * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

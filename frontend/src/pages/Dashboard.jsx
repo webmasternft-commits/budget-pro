@@ -56,6 +56,8 @@ import DashboardTransactions from '../components/dashboard/DashboardTransactions
 import UpgradeFeatureModal from '../components/UpgradeFeatureModal';
 import UpgradeNudge from '../components/UpgradeNudge';
 import { canShowUpgradeNudge, markUpgradeNudgeShown } from '../lib/upgradeNudges';
+import ClientTracker from '../components/ClientTracker';
+import ChargesCalendar from '../components/ChargesCalendar';
 
 // Lazy load des graphiques pour améliorer les performances initiales
 const DonutChart = lazy(() => 
@@ -88,18 +90,16 @@ const Dashboard = () => {
   const { t, i18n } = useTranslation();
   const { user, logout } = useAuth();
   const { isDark, toggleTheme } = useTheme();
-  const { currentPlan, hasFeature, canUpgrade, getLimits, isTrialing, trialInfo } = useSubscription();
+  const { currentPlan, plan, isActive, hasFeature, canUpgrade, getLimits, isTrialing, trialInfo, hasDashboardAccess } = useSubscription();
   const toast = useToast();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
 
   useEffect(() => {
-    if (searchParams.get('success') === 'true') {
-      const sessionId = searchParams.get('session_id');
-      navigate(
-        `/checkout/success${sessionId ? `?session_id=${encodeURIComponent(sessionId)}&plan=pro` : '?plan=pro'}`,
-        { replace: true }
-      );
+    if (searchParams.get('subscription') === 'success') {
+      toast.success('Abonnement activé !');
+      searchParams.delete('subscription');
+      setSearchParams(searchParams, { replace: true });
     } else if (searchParams.get('canceled') === 'true') {
       toast.error(i18n.language === 'en'
         ? 'Payment canceled. You can try again anytime.'
@@ -148,9 +148,9 @@ const Dashboard = () => {
   }, [user?.id, user?.email]);
   
   // Vérifier si l'utilisateur a Pro ou Enterprise
-  const hasPaidPlan = currentPlan === 'pro' || currentPlan === 'enterprise';
-  const hasEnterprise = currentPlan === 'enterprise';
-  const showUpgradeEntryPoint = currentPlan === 'free' || isTrialing;
+  const hasPaidPlan = Boolean(plan) && isActive;
+  const hasEnterprise = plan === 'pro';
+  const showUpgradeEntryPoint = !isActive || isTrialing;
   
   // Charger tous les budgets pour les statistiques et fonctionnalités Pro/Enterprise
   const loadAllBudgets = useCallback(async () => {
@@ -261,10 +261,23 @@ const Dashboard = () => {
   const lastSaveAttemptRef = useRef(0);
   const errorCountRef = useRef(0);
   const lastSavedDataRef = useRef(null); // Pour éviter les sauvegardes en boucle
+  const savePlanPromptShownRef = useRef(false);
 
   // Sauvegarder le budget
   const saveBudget = useCallback(async (budgetData) => {
     if (!budgetData) return;
+    if (!hasDashboardAccess) {
+      if (!savePlanPromptShownRef.current) {
+        savePlanPromptShownRef.current = true;
+        toast.info("Activez un plan pour sauvegarder vos modifications.");
+        setEarnedNudge({
+          trigger: 'save-locked',
+          message: 'Vous avez commence votre budget. Activez un plan pour enregistrer vos modifications.',
+          ctaTo: '/pricing?source=save_locked',
+        });
+      }
+      return;
+    }
     
     // Protection contre les appels trop fréquents (minimum 2 secondes entre chaque)
     const now = Date.now();
@@ -314,7 +327,7 @@ const Dashboard = () => {
     } finally {
       setSaving(false);
     }
-  }, [currentMonth, currentYear, toast, activePortfolio]);
+  }, [activePortfolio, currentMonth, currentYear, hasDashboardAccess, toast]);
 
   // Cleanup timeout on unmount
   useEffect(() => {
@@ -1989,6 +2002,16 @@ const Dashboard = () => {
           </div>
         )}
 
+        {/* Client Tracker Section */}
+        {activeSection === 'clients' && (
+          <ClientTracker />
+        )}
+
+        {/* Charges Calendar Section */}
+        {activeSection === 'charges-calendar' && (
+          <ChargesCalendar />
+        )}
+
         {/* Upgrade Card - affiché si l'utilisateur peut upgrader */}
         {canUpgrade && activeSection === 'budget' && (
           <div className="upgrade-section">
@@ -2025,6 +2048,20 @@ const Dashboard = () => {
           >
             <i className="fas fa-chart-bar"></i>
             <span>Stats</span>
+          </button>
+          <button
+            className={`bottom-nav-item ${activeSection === 'clients' ? 'active' : ''}`}
+            onClick={() => handleSectionChange('clients')}
+          >
+            <i className="fas fa-users"></i>
+            <span>Clients</span>
+          </button>
+          <button
+            className={`bottom-nav-item ${activeSection === 'charges-calendar' ? 'active' : ''}`}
+            onClick={() => handleSectionChange('charges-calendar')}
+          >
+            <i className="fas fa-calendar-check"></i>
+            <span>Charges</span>
           </button>
           {hasPaidPlan && (
             <button 

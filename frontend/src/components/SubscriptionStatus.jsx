@@ -8,19 +8,19 @@ import './SubscriptionStatus.css';
  * À placer dans le header ou la sidebar du Dashboard
  */
 export const SubscriptionBadge = () => {
-  const { currentPlan, planName, isTrialing, loading } = useSubscription();
+  const { plan, planName, isTrialing, loading } = useSubscription();
 
   if (loading) {
     return <span className="subscription-badge loading">...</span>;
   }
 
-  const badgeClass = `subscription-badge plan-${currentPlan}`;
+  const badgeClass = `subscription-badge plan-${plan || 'inactive'}`;
 
   // Icône selon le plan
   const getIcon = () => {
-    if (currentPlan === 'enterprise') return 'fa-briefcase';
-    if (currentPlan === 'pro') return 'fa-crown';
-    return 'fa-user';
+    if (plan === 'pro') return 'fa-crown';
+    if (plan === 'essential') return 'fa-wallet';
+    return 'fa-lock';
   };
 
   return (
@@ -41,7 +41,8 @@ export const SubscriptionBanner = () => {
     currentPeriodEnd, 
     subscriptionStatus, 
     isPaid,
-    currentPlan 
+    plan,
+    isActive,
   } = useSubscription();
 
   // Calculer les jours restants
@@ -55,10 +56,10 @@ export const SubscriptionBanner = () => {
       <div className="subscription-banner trial">
         <i className="fas fa-clock"></i>
         <span>
-          <strong>Période d'essai :</strong> Il vous reste {daysRemaining} jour{daysRemaining > 1 ? 's' : ''} d'essai gratuit.
+          <strong>Période d'essai :</strong> Il vous reste {daysRemaining} jour{daysRemaining > 1 ? 's' : ''} avant activation complete.
         </span>
         <Link to="/pricing" className="banner-cta">
-          Commencer l'essai Pro (7 jours)
+          Voir les plans
         </Link>
       </div>
     );
@@ -85,7 +86,7 @@ export const SubscriptionBanner = () => {
       <div className="subscription-banner expired">
         <i className="fas fa-exclamation-circle"></i>
         <span>
-          <strong>Abonnement expiré :</strong> Vous êtes revenu au plan gratuit.
+          <strong>Abonnement expiré :</strong> Réactivez votre plan pour retrouver l accès au dashboard.
         </span>
         <Link to="/pricing" className="banner-cta">
           Réactiver mon abonnement
@@ -95,15 +96,15 @@ export const SubscriptionBanner = () => {
   }
 
   // Afficher une bannière promotionnelle pour les utilisateurs gratuits
-  if (currentPlan === 'free') {
+  if (!isActive) {
     return (
       <div className="subscription-banner free-promo">
         <i className="fas fa-gift"></i>
         <span>
-          <strong>Plan Gratuit</strong> — Passez au plan Pro pour des budgets illimités et des fonctionnalités avancées !
+          <strong>Accès dashboard verrouillé</strong> — Choisissez Essentiel ou Pro pour continuer.
         </span>
         <Link to="/pricing" className="banner-cta">
-          <i className="fas fa-rocket"></i> Voir les offres
+          <i className="fas fa-rocket"></i> Choisir mon plan
         </Link>
       </div>
     );
@@ -117,7 +118,7 @@ export const SubscriptionBanner = () => {
  */
 export const SubscriptionCard = () => {
   const { 
-    currentPlan, 
+    plan,
     planName, 
     isPaid, 
     isTrialing, 
@@ -139,21 +140,21 @@ export const SubscriptionCard = () => {
     );
   }
 
-  const pricing = PRICING[currentPlan];
+  const pricing = PRICING[plan] || null;
 
   return (
-    <div className={`subscription-card plan-${currentPlan}`}>
+    <div className={`subscription-card plan-${plan || 'inactive'}`}>
       <div className="subscription-card-header">
         <div className="plan-info">
           <h3>
-            <i className={`fas fa-${currentPlan === 'enterprise' ? 'briefcase' : currentPlan === 'pro' ? 'crown' : 'user'}`}></i>
+            <i className={`fas fa-${plan === 'pro' ? 'crown' : plan === 'essential' ? 'wallet' : 'lock'}`}></i>
             Plan {planName}
           </h3>
           {isTrialing && <span className="status-badge trial">En essai</span>}
           {isActive && !isTrialing && isPaid && <span className="status-badge active">Actif</span>}
           {!isActive && isPaid && <span className="status-badge expired">Expiré</span>}
         </div>
-        {isPaid && (
+        {isPaid && pricing && (
           <div className="plan-price">
             <span className="price">{pricing.monthly}€</span>
             <span className="period">/mois</span>
@@ -174,10 +175,10 @@ export const SubscriptionCard = () => {
           </p>
         )}
 
-        {!isPaid && (
+        {!isActive && (
           <p className="free-plan-info">
             <i className="fas fa-info-circle"></i>
-            Vous utilisez le plan gratuit avec des fonctionnalités limitées.
+            Aucun abonnement actif. Activez Essentiel ou Pro pour utiliser le dashboard.
           </p>
         )}
       </div>
@@ -206,7 +207,7 @@ export const SubscriptionCard = () => {
  * Carte de promotion pour inciter à passer au plan supérieur
  */
 export const UpgradeCard = ({ compact = false }) => {
-  const { canUpgrade, upgradePlan, currentPlan, isPaid } = useSubscription();
+  const { canUpgrade, upgradePlan } = useSubscription();
 
   if (!canUpgrade) return null;
 
@@ -217,7 +218,7 @@ export const UpgradeCard = ({ compact = false }) => {
     return (
       <Link to="/pricing" className="upgrade-card-compact">
         <i className="fas fa-rocket"></i>
-        <span>{upgradePlan === 'pro' ? "Commencer l'essai Pro (7 jours)" : `Passer au plan ${nextPlanName}`}</span>
+        <span>Choisir mon plan {nextPlanName}</span>
         <i className="fas fa-chevron-right"></i>
       </Link>
     );
@@ -228,7 +229,7 @@ export const UpgradeCard = ({ compact = false }) => {
       <div className="upgrade-card-icon">
         <i className="fas fa-crown"></i>
       </div>
-      <h3>{upgradePlan === 'pro' ? "Commencer l'essai Pro (7 jours)" : `Passez au plan ${nextPlanName}`}</h3>
+      <h3>Passer au plan {nextPlanName}</h3>
       <p>
         Débloquez les budgets illimités, graphiques avancés, exports complets et plus encore !
       </p>
@@ -237,11 +238,7 @@ export const UpgradeCard = ({ compact = false }) => {
       </div>
       <Link to="/pricing" className="btn-upgrade-primary">
         <i className="fas fa-rocket"></i>
-        {upgradePlan === 'pro'
-          ? "Commencer l'essai Pro (7 jours)"
-          : (nextPlan.trialDays
-            ? `Essayer ${nextPlan.trialDays} jours gratuits`
-            : 'Passer au plan ' + nextPlanName)}
+        Passer au plan {nextPlanName}
       </Link>
     </div>
   );

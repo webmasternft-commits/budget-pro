@@ -36,9 +36,39 @@ ${input.is_first_report ? "\nC'est le premier rapport de cet utilisateur. Sois a
 Génère un rapport de coaching complet au format JSON strict demandé, RIEN d'autre que du JSON valide.`;
 
 export const callCoachLLM = async (input, config) => {
+  const userPrompt = buildUserPrompt(input);
+  const functionUrl = process.env.SUPABASE_AI_COACH_URL;
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+  if (functionUrl && serviceKey) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), config.timeout_ms || 15000);
+    const response = await fetch(functionUrl, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${serviceKey}`,
+      },
+      body: JSON.stringify({
+        mode: 'report',
+        model: config.model || 'claude-sonnet-4-20250514',
+        systemPrompt: COACH_SYSTEM_PROMPT,
+        userContext: userPrompt,
+      }),
+      signal: controller.signal,
+    });
+    clearTimeout(timeout);
+    if (!response.ok) throw new Error(`LLM supabase function error: ${response.status}`);
+    const data = await response.json();
+    return {
+      raw: data?.text || '',
+      model: data?.model || config.model || null,
+      tokens: Number(data?.usage?.input_tokens || 0) + Number(data?.usage?.output_tokens || 0),
+    };
+  }
+
   const provider = config.provider || 'openai';
   if (!config.apiKey) throw new Error('COACH_LLM_API_KEY manquante');
-  const userPrompt = buildUserPrompt(input);
 
   if (provider === 'anthropic') {
     const controller = new AbortController();
@@ -99,6 +129,37 @@ export const callCoachLLM = async (input, config) => {
   };
 };
 
+export const callCoachChatLLM = async ({ systemPrompt, userContext, message, model = 'claude-sonnet-4-20250514' }) => {
+  const functionUrl = process.env.SUPABASE_AI_COACH_URL;
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!functionUrl || !serviceKey) {
+    throw new Error('SUPABASE_AI_COACH_URL ou SUPABASE_SERVICE_ROLE_KEY manquant');
+  }
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 15000);
+  const response = await fetch(functionUrl, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${serviceKey}`,
+    },
+    body: JSON.stringify({
+      mode: 'chat',
+      model,
+      systemPrompt,
+      userContext,
+      userMessage: message,
+    }),
+    signal: controller.signal,
+  });
+  clearTimeout(timeout);
+  if (!response.ok) throw new Error(`Chat supabase function error: ${response.status}`);
+  const data = await response.json();
+  return data?.text || '';
+};
+
 export default {
   callCoachLLM,
+  callCoachChatLLM,
 };

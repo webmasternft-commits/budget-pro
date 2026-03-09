@@ -23,6 +23,7 @@ const SEOHead = ({
   jsonLd = null,
   noindex = false,
   canonicalPath = null,
+  locale = 'fr_FR',
 }) => {
   const fullUrl = `${SITE_URL}${path}`;
   const canonicalUrl = `${SITE_URL}${canonicalPath ?? path}`;
@@ -45,7 +46,7 @@ const SEOHead = ({
       <meta property="og:title" content={fullTitle} />
       <meta property="og:description" content={description} />
       <meta property="og:image" content={image} />
-      <meta property="og:locale" content="fr_FR" />
+      <meta property="og:locale" content={locale} />
       <meta property="og:site_name" content="BudgetPro" />
 
       {/* Twitter Card */}

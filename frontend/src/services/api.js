@@ -55,11 +55,17 @@ api.interceptors.response.use(
     
     // Gestion des erreurs 401 (non autorisé)
     if (error.response?.status === 401) {
-      // Éviter la redirection en boucle
-      const isAuthRoute = window.location.pathname.includes('/login') || 
-                          window.location.pathname.includes('/register');
+      // Éviter la redirection en boucle et ne pas casser certains flux publics.
+      const path = window.location.pathname || '';
+      const isSafePublicRoute = [
+        '/login',
+        '/register',
+        '/checkout/success',
+        '/verify-email',
+        '/share',
+      ].some((route) => path.includes(route));
       
-      if (!isAuthRoute) {
+      if (!isSafePublicRoute) {
         localStorage.removeItem('token');
         localStorage.removeItem('user');
         window.location.href = '/login';

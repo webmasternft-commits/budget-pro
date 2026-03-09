@@ -44,6 +44,14 @@
   color: var(--aurora-text-secondary);
 }
 
+.tool-hero-benefits li {
+  color: var(--aurora-text-secondary);
+}
+
+.tool-hero-benefits li::before {
+  color: #34d399;
+}
+
 /* ========================================
    EDITORIAL CONTENT
    ======================================== */
@@ -91,6 +99,14 @@
   background: rgba(30, 41, 59, 0.5);
   border: 1px dashed var(--aurora-border-default) !important;
   color: var(--aurora-text-muted);
+}
+
+.tool-widget-disabled a {
+  color: var(--aurora-electric-blue);
+}
+
+.tool-widget-disabled a:hover {
+  color: var(--aurora-purple-light);
 }
 
 /* ========================================
@@ -202,6 +218,15 @@
 
 .tool-cta .btn-primary:hover {
   box-shadow: var(--aurora-glow-btn-hover);
+}
+
+.tool-cta .btn-secondary {
+  border: 1px solid var(--aurora-border-default);
+  color: var(--aurora-text-primary);
+}
+
+.tool-cta .btn-secondary:hover {
+  border-color: var(--aurora-electric-blue);
 }
 
 /* ========================================

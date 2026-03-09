@@ -17,6 +17,27 @@
   margin-top: 1rem;
 }
 
+.tool-hero-benefits {
+  margin: 0.85rem 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.tool-hero-benefits li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.92rem;
+}
+
+.tool-hero-benefits li::before {
+  content: '✓';
+  font-weight: 800;
+  color: #22c55e;
+}
+
 .tool-editorial {
   margin: 1.25rem 0;
   line-height: 1.7;
@@ -34,6 +55,17 @@
   padding: 1rem;
   border: 1px dashed var(--border-color);
   border-radius: 10px;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.tool-widget-disabled p {
+  margin: 0;
+}
+
+.tool-widget-disabled a {
+  width: fit-content;
+  text-decoration: underline;
 }
 
 .tool-related-grid {
@@ -48,6 +80,14 @@
   padding: 0.85rem;
   text-decoration: none;
   color: inherit;
+}
+
+.tool-related-card:focus-visible,
+.tool-faq summary:focus-visible,
+.tool-breadcrumb a:focus-visible,
+.tool-widget-disabled a:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
 }
 
 .tool-faq details {

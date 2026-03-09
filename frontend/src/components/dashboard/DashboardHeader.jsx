@@ -59,6 +59,14 @@ const DashboardHeader = ({
             Pro
           </span>
         )}
+        <button
+          className="btn-icon"
+          onClick={() => navigate('/demo')}
+          title={i18n.language === 'en' ? 'Open demo' : 'Ouvrir la démo'}
+          aria-label={i18n.language === 'en' ? 'Open demo' : 'Ouvrir la démo'}
+        >
+          <i className="fas fa-play-circle"></i>
+        </button>
         <SubscriptionBadge />
       </div>
     </header>
@@ -72,6 +80,8 @@ const DashboardHeader = ({
           {activeSection === 'budget' && t('dashboard.myBudget')}
           {activeSection === 'charts' && t('dashboard.showCharts')}
           {activeSection === 'statistics' && (i18n.language === 'en' ? 'Annual Statistics' : 'Statistiques Annuelles')}
+          {activeSection === 'clients' && (i18n.language === 'en' ? 'Client Tracker' : 'Suivi Clients')}
+          {activeSection === 'charges-calendar' && (i18n.language === 'en' ? 'Charges Calendar' : 'Calendrier des charges')}
           {activeSection === 'pro-features' && t('dashboard.pro.title')}
           {activeSection === 'coach-ai' && 'Coach IA personnalisé'}
           {activeSection === 'missions-weekly' && 'Missions hebdomadaires'}
@@ -82,6 +92,10 @@ const DashboardHeader = ({
         <p className="page-subtitle">
           {(activeSection === 'budget' || activeSection === 'charts')
             ? `${getMonthDisplay(currentMonth)} ${currentYear}`
+            : activeSection === 'clients'
+              ? (i18n.language === 'en' ? 'Revenue concentration and payment delays' : 'Concentration du CA et delais de paiement')
+            : activeSection === 'charges-calendar'
+              ? (i18n.language === 'en' ? 'Upcoming mandatory freelancer dues' : 'Echeances URSSAF, TVA, IR et CFE')
             : activeSection === 'coach-ai'
               ? 'Plan d action personnalisé sur 14 jours'
               : activeSection === 'missions-weekly'
@@ -129,6 +143,14 @@ const DashboardHeader = ({
             <span>{i18n.language === 'en' ? 'Start Pro trial (7 days)' : "Commencer l'essai Pro (7 jours)"}</span>
           </button>
         )}
+        <button
+          className="btn-icon"
+          onClick={() => navigate('/demo')}
+          title={i18n.language === 'en' ? 'Open demo' : 'Ouvrir la démo'}
+          aria-label={i18n.language === 'en' ? 'Open demo' : 'Ouvrir la démo'}
+        >
+          <i className="fas fa-play-circle"></i>
+        </button>
         <div className="export-menu-container" ref={exportMenuRef}>
           <button
             className="btn-icon"

@@ -5,113 +5,104 @@ import { evaluateBadges } from '../src/lib/gamification/badgeEngine.js';
 const baseContext = {
   user_id: 'u1',
   period: '2026-03',
-  score: {
-    score_total: 50,
-    level_number: 3,
-    metrics: {
-      cashflow: 100,
-      cashflow_rate: 0.1,
-      savings_months: 1.2,
-      savings_balance: 800,
-      debt_ratio: 0.2,
-      debt_total: 500,
-      stability_variation: 0.12,
-    },
-  },
-  gap: { potential_savings_per_month: 120 },
-  missions_completed_total: 0,
-  consecutive_mission_weeks: 0,
+  score: { score_total: 72, level_number: 3, metrics: {} },
+  gap: {},
+  daily_streak_current: 10,
+  provision_months_cover: 1.5,
+  diversification_ok_3m: false,
+  revenue_goal_hit: false,
+  charges_paid_on_time_quarter: false,
+  health_score_80_3m: false,
+  active_since_12m: false,
+  revenue_growth_3m: false,
   already_earned_slugs: new Set(),
 };
 
 const slugs = (awards) => awards.map((item) => item.badge_slug);
 
-test('1) premier mois positif retourne le badge', () => {
+test('1) daily streak 30 => premier-mois-complet', () => {
   const awards = evaluateBadges({
     ...baseContext,
-    score: { ...baseContext.score, metrics: { ...baseContext.score.metrics, cashflow: 50 } },
-    previous_score: undefined,
+    daily_streak_current: 30,
   });
-  assert.ok(slugs(awards).includes('premier-mois-positif'));
+  assert.ok(slugs(awards).includes('premier-mois-complet'));
 });
 
 test('2) pas de doublon si deja obtenu', () => {
   const awards = evaluateBadges({
     ...baseContext,
-    already_earned_slugs: new Set(['premier-mois-positif']),
-    previous_score: undefined,
+    daily_streak_current: 35,
+    already_earned_slugs: new Set(['premier-mois-complet']),
   });
-  assert.ok(!slugs(awards).includes('premier-mois-positif'));
+  assert.ok(!slugs(awards).includes('premier-mois-complet'));
 });
 
-test('3) cashflow_rate 0.22 => cashflow-fort', () => {
+test('3) provision >= 3 mois => provisions-blindees', () => {
   const awards = evaluateBadges({
     ...baseContext,
-    score: { ...baseContext.score, metrics: { ...baseContext.score.metrics, cashflow_rate: 0.22 } },
+    provision_months_cover: 3.1,
   });
-  assert.ok(slugs(awards).includes('cashflow-fort'));
+  assert.ok(slugs(awards).includes('provisions-blindees'));
 });
 
-test('4) savings>=1000 et savings_months>=3 => double badge', () => {
+test('4) diversification 3 mois ok => diversifie', () => {
   const awards = evaluateBadges({
     ...baseContext,
-    score: {
-      ...baseContext.score,
-      metrics: { ...baseContext.score.metrics, savings_balance: 1500, savings_months: 3.2 },
-    },
+    diversification_ok_3m: true,
   });
-  assert.ok(slugs(awards).includes('epargne-1000'));
-  assert.ok(slugs(awards).includes('epargne-3-mois'));
+  assert.ok(slugs(awards).includes('diversifie'));
 });
 
-test('5) level 4 => niveau-strategist', () => {
+test('5) objectif de CA atteint => objectif-tjm', () => {
   const awards = evaluateBadges({
     ...baseContext,
-    score: { ...baseContext.score, level_number: 4 },
+    revenue_goal_hit: true,
   });
-  assert.ok(slugs(awards).includes('niveau-strategist'));
+  assert.ok(slugs(awards).includes('objectif-tjm'));
 });
 
-test('6) level 6 => strategist + master', () => {
+test('6) charges payees a temps sur trimestre => ponctuel', () => {
   const awards = evaluateBadges({
     ...baseContext,
-    score: { ...baseContext.score, level_number: 6 },
+    charges_paid_on_time_quarter: true,
   });
-  assert.ok(slugs(awards).includes('niveau-strategist'));
-  assert.ok(slugs(awards).includes('niveau-master'));
+  assert.ok(slugs(awards).includes('ponctuel'));
 });
 
-test('7) progression +8 => progression-5 seulement', () => {
+test('7) health score >80 sur 3 mois => tiger-mode', () => {
   const awards = evaluateBadges({
     ...baseContext,
-    score: { ...baseContext.score, score_total: 58 },
-    previous_score: { score_total: 50, metrics: { debt_total: 500 } },
+    health_score_80_3m: true,
   });
-  assert.ok(slugs(awards).includes('progression-5'));
-  assert.ok(!slugs(awards).includes('progression-15'));
+  assert.ok(slugs(awards).includes('tiger-mode'));
 });
 
-test('8) previous_score absent => pas de badge progression', () => {
+test('8) 12 mois d anciennete => un-an-freelance-maitrise', () => {
   const awards = evaluateBadges({
     ...baseContext,
-    previous_score: undefined,
+    active_since_12m: true,
   });
-  assert.ok(!slugs(awards).includes('progression-5'));
-  assert.ok(!slugs(awards).includes('progression-15'));
+  assert.ok(slugs(awards).includes('un-an-freelance-maitrise'));
 });
 
-test('9) missions_completed_total >=1 => premiere-mission', () => {
+test('9) croissance 3 mois consecutive => croissance', () => {
   const awards = evaluateBadges({
     ...baseContext,
-    missions_completed_total: 1,
+    revenue_growth_3m: true,
   });
-  assert.ok(slugs(awards).includes('premiere-mission'));
+  assert.ok(slugs(awards).includes('croissance'));
 });
 
-test('10) streak 4 => weekly-streak-4', () => {
+test('10) plusieurs conditions vraies => plusieurs badges freelance', () => {
   const awards = evaluateBadges({
     ...baseContext,
-    consecutive_mission_weeks: 4,
+    daily_streak_current: 31,
+    provision_months_cover: 3.3,
+    diversification_ok_3m: true,
+    revenue_goal_hit: true,
   });
-  assert.ok(slugs(awards).includes('weekly-streak-4'));
+  assert.ok(slugs(awards).includes('premier-mois-complet'));
+  assert.ok(slugs(awards).includes('provisions-blindees'));
+  assert.ok(slugs(awards).includes('diversifie'));
+  assert.ok(slugs(awards).includes('objectif-tjm'));
 });

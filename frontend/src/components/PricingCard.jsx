@@ -1,15 +1,14 @@
-import { useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { stripeService } from '../services/stripeService';
 import { authService } from '../services/authService';
 import { trackCheckoutClick, trackCheckoutStarted } from '../lib/analytics';
 
 const PricingCard = ({ plan, isAnnual }) => {
-  const { t, i18n } = useTranslation();
+  const { i18n } = useTranslation();
   const [loading, setLoading] = useState(false);
   const [checkoutError, setCheckoutError] = useState('');
-  const [showAllFeatures, setShowAllFeatures] = useState(false);
   const navigate = useNavigate();
 
   // Marche FR prioritaire: affichage prix en euro
@@ -21,14 +20,7 @@ const PricingCard = ({ plan, isAnnual }) => {
     const token = authService.getToken();
 
     if (!token) {
-      // Redirect to register page
-      navigate('/register');
-      return;
-    }
-
-    // Free plan - just redirect to dashboard
-    if (plan.planName === 'free') {
-      navigate('/dashboard');
+      navigate(`/register?plan=${plan.planName}&displayPlan=${plan.planName}&cycle=${isAnnual ? 'annual' : 'monthly'}&returnTo=checkout`);
       return;
     }
 
@@ -71,34 +63,20 @@ const PricingCard = ({ plan, isAnnual }) => {
     }
   };
 
-  const handleContactSales = () => {
-    navigate('/contact');
-  };
-
-  const isFree = plan.planName === 'free';
-  const isPro = plan.planName === 'pro';
-  const isBusiness = plan.planName === 'enterprise';
-  const paidLabel = isEn ? 'Try Pro 7 days (free)' : 'Essayer Pro 7 jours (gratuit)';
-  const topBenefitsCount = 6;
-  const includedFeatures = useMemo(
-    () => plan.features.map((feature) => (typeof feature === 'string' ? { text: feature } : feature)),
-    [plan.features]
-  );
-  const visibleFeatures = useMemo(() => {
-    if ((!isPro && !isBusiness) || showAllFeatures) return includedFeatures;
-    return includedFeatures.slice(0, topBenefitsCount);
-  }, [includedFeatures, isPro, isBusiness, showAllFeatures]);
-  const canExpandFeatures = (isPro || isBusiness) && includedFeatures.length > topBenefitsCount;
+  const normalizedPlanName = String(plan.name || '').toLowerCase();
+  const isEssential = normalizedPlanName === 'essentiel';
+  const paidLabel = plan.cta || (isEn ? 'Activate plan' : 'Activer le plan');
+  const includedFeatures = (plan.features || []).map((feature) => (typeof feature === 'string' ? { text: feature } : feature));
 
   // Prix mensuel équivalent pour l'affichage annuel (utilise la nouvelle propriété si disponible)
-  const monthlyEquivalent = isAnnual && !isFree && plan.annualMonthlyEquivalent
+  const monthlyEquivalent = isAnnual && plan.annualMonthlyEquivalent
     ? plan.annualMonthlyEquivalent.toFixed(2).replace('.', ',')
-    : isAnnual && !isFree && plan.annualPrice
+    : isAnnual && plan.annualPrice
       ? (parseFloat(plan.annualPrice.replace(',', '.')) / 12).toFixed(2).replace('.', ',')
       : null;
 
   // Prix annuel total pour l'affichage
-  const annualTotal = isAnnual && !isFree && plan.annualTotalPrice
+  const annualTotal = isAnnual && plan.annualTotalPrice
     ? plan.annualTotalPrice.toFixed(2).replace('.', ',')
     : null;
 
@@ -111,9 +89,7 @@ const PricingCard = ({ plan, isAnnual }) => {
         <p className="pricing-description">{plan.description}</p>
         
         <div className="pricing-price">
-          {isFree ? (
-            <span className="amount free-label">{plan.price}</span>
-          ) : isAnnual && monthlyEquivalent ? (
+          {isAnnual && monthlyEquivalent ? (
             <>
               <span className="amount">{monthlyEquivalent}</span>
               <span className="currency">{currency}</span>
@@ -149,31 +125,8 @@ const PricingCard = ({ plan, isAnnual }) => {
         )}
       </div>
 
-      {isBusiness && (
-        <>
-          <p className="business-value-intro">
-            {isEn
-              ? 'Built for freelancers: track taxes, net revenue, cashflow, and personal/pro separation without friction.'
-              : 'Concu pour freelances : suivez URSSAF, CA net, cashflow et separation perso/pro sans friction.'}
-          </p>
-          <div
-            className="business-separation-block"
-            aria-label={isEn ? 'Personal and professional wallet separation' : 'Separation portefeuille personnel et professionnel'}
-          >
-            <p className="business-separation-title">
-              {isEn ? '2 wallets, 2 views, 0 confusion' : '2 portefeuilles, 2 vues, 0 confusion'}
-            </p>
-            <div className="business-separation-icons" aria-hidden="true">
-              <span><i className="fas fa-user"></i> {isEn ? 'Personal' : 'Perso'}</span>
-              <span><i className="fas fa-briefcase"></i> Pro</span>
-              <span><i className="fas fa-columns"></i> {isEn ? 'Split view' : 'Vue separee'}</span>
-            </div>
-          </div>
-        </>
-      )}
-
       <ul className="pricing-features">
-        {visibleFeatures.map((feature, idx) => {
+        {includedFeatures.map((feature, idx) => {
           const featureText = feature.text;
           const isHighlight = Boolean(feature.highlight);
           return (
@@ -184,22 +137,11 @@ const PricingCard = ({ plan, isAnnual }) => {
           );
         })}
       </ul>
-      {canExpandFeatures && (
-        <button
-          type="button"
-          className="pricing-features-toggle"
-          onClick={() => setShowAllFeatures((prev) => !prev)}
-        >
-          {showAllFeatures
-            ? (isEn ? 'Show top benefits' : 'Voir les bénéfices essentiels')
-            : (isEn ? 'See all features' : 'Voir tout')}
-        </button>
-      )}
-      {showAllFeatures && plan.notIncluded?.length > 0 && (
+      {plan.notIncluded?.length > 0 && (
         <ul className="pricing-features pricing-features-muted">
           {plan.notIncluded.map((feature, idx) => (
             <li key={`not-${idx}`} className="not-included">
-              <i className="fas fa-times"></i>
+              <i className="fas fa-lock"></i>
               <span>{feature}</span>
             </li>
           ))}
@@ -220,14 +162,8 @@ const PricingCard = ({ plan, isAnnual }) => {
             </>
           ) : (
             <>
-              {isFree ? (
-                <i className="fas fa-rocket"></i>
-              ) : plan.enterprise ? (
-                <i className="fas fa-briefcase"></i>
-              ) : (
-                <i className="fas fa-crown"></i>
-              )}
-              {isFree ? plan.cta : paidLabel}
+              <i className="fas fa-check-circle"></i>
+              {paidLabel}
             </>
           )}
         </button>
@@ -236,46 +172,29 @@ const PricingCard = ({ plan, isAnnual }) => {
             {checkoutError}
           </p>
         )}
-        {isPro && (
-          <div className="trial-reassurance-points" aria-label={isEn ? 'Trial reassurance' : 'Reassurance essai'}>
+        {isEssential && (
+          <div className="trial-reassurance-points" aria-label={isEn ? 'Checkout reassurance' : 'Réassurance paiement'}>
             <ul>
-              <li>{isEn ? 'No card required' : 'Sans carte bancaire'}</li>
+              <li>{isEn ? 'Secure Stripe payment' : 'Paiement sécurisé Stripe'}</li>
               <li>{isEn ? 'Cancel in 1 click' : 'Annulation en 1 clic'}</li>
               <li>{isEn ? 'Instant access' : 'Accès immédiat'}</li>
             </ul>
             <p>
               {isEn
-                ? 'At the end of 7 days, you choose whether to subscribe.'
-                : 'A la fin des 7 jours, vous choisissez de vous abonner.'}
+                ? 'Subscription management is available anytime from your dashboard.'
+                : 'La gestion de votre abonnement est disponible à tout moment depuis votre espace.'}
             </p>
           </div>
         )}
 
-        {/* Bouton secondaire pour Enterprise */}
-        {plan.ctaSecondary && (
-          <button
-            onClick={handleContactSales}
-            className="btn-pricing btn-outline"
-          >
-            <i className="fas fa-envelope"></i>
-            {plan.ctaSecondary}
-          </button>
-        )}
       </div>
 
-      {/* Sous-texte CTA personnalisé ou par défaut */}
-      {!plan.hideTrialBadge && (
-        <p className="pricing-trial">
-          {plan.ctaSubtext
-            ? plan.ctaSubtext
-            : isFree
-              ? null
-              : (isEn
-                  ? 'No credit card required'
-                  : 'Sans carte bancaire requise')
-          }
-        </p>
-      )}
+      <p className="pricing-trial">
+        {plan.ctaSubtext
+          ? plan.ctaSubtext
+          : (isEn ? 'No commitment · Cancel anytime · Secure payment' : 'Sans engagement · Annulable en 1 clic · Paiement sécurisé')
+        }
+      </p>
     </div>
   );
 };

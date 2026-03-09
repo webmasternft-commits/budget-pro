@@ -3,6 +3,7 @@ import jwt from 'jsonwebtoken';
 import crypto from 'crypto';
 import prisma from '../lib/prisma.js';
 import { sendVerificationEmail, sendWelcomeEmail, sendNewUserNotification, sendPasswordResetEmail, sendPasswordChangedEmail } from '../lib/emailService.js';
+import { regenerateChargeScheduleForUser } from './chargesController.js';
 
 // Validation helpers
 const isValidEmail = (email) => {
@@ -19,6 +20,14 @@ const sanitizeString = (str) => {
   if (typeof str !== 'string') return '';
   return str.trim().slice(0, 100); // Limite à 100 caractères
 };
+
+const ALLOWED_PROFESSIONAL_STATUSES = new Set(['salarie', 'independant', 'etudiant', 'retraite', 'sans_emploi']);
+const ALLOWED_ACTIVITY_TYPES = new Set(['auto_entrepreneur', 'eurl', 'sasu', 'micro', 'liberal']);
+const ALLOWED_SAVINGS_GOAL_TYPES = new Set(['urgence', 'projet', 'retraite', 'investissement', 'security']);
+const ALLOWED_LEGAL_STATUSES = new Set(['micro', 'eurl', 'sasu', 'portage']);
+const ALLOWED_PROFILE_GOALS = new Set(['comprendre_revenu_net', 'piloter_treso', 'anticiper_charges']);
+const ALLOWED_URSSAF_FREQUENCY = new Set(['monthly', 'quarterly']);
+const ALLOWED_VAT_REGIMES = new Set(['reel', 'simplifie']);
 
 // Register
 export const register = async (req, res) => {
@@ -570,40 +579,55 @@ export const completeOnboarding = async (req, res) => {
       savingsGoalType
     } = req.body;
     const parsedMonthlyIncome = Number(monthlyIncome);
+    const parsedOtherIncome = Number(otherIncome || 0);
+    const parsedSavingsGoalMonthly = Number(savingsGoalMonthly || 0);
+    const normalizedProfessionalStatus = String(professionalStatus || '').trim().toLowerCase();
+    const normalizedActivityType = String(activityType || '').trim().toLowerCase();
+    const normalizedSavingsGoalType = savingsGoalType ? String(savingsGoalType).trim().toLowerCase() : null;
 
     // Validation des données obligatoires
-    if (!professionalStatus || !Number.isFinite(parsedMonthlyIncome) || parsedMonthlyIncome < 0) {
+    if (!ALLOWED_PROFESSIONAL_STATUSES.has(normalizedProfessionalStatus)
+      || !Number.isFinite(parsedMonthlyIncome)
+      || parsedMonthlyIncome < 0) {
       return res.status(400).json({
         success: false,
-        message: 'Situation professionnelle et revenu mensuel valide sont requis'
+        message: 'Situation professionnelle et revenu mensuel valides sont requis'
+      });
+    }
+    if (normalizedProfessionalStatus === 'independant' && !ALLOWED_ACTIVITY_TYPES.has(normalizedActivityType)) {
+      return res.status(400).json({
+        success: false,
+        message: "Le type d'activité est requis pour le statut indépendant"
+      });
+    }
+    if (!Number.isFinite(parsedOtherIncome) || parsedOtherIncome < 0) {
+      return res.status(400).json({
+        success: false,
+        message: 'Le montant des autres revenus est invalide'
+      });
+    }
+    if (!Number.isFinite(parsedSavingsGoalMonthly) || parsedSavingsGoalMonthly < 0) {
+      return res.status(400).json({
+        success: false,
+        message: "L'objectif d'épargne mensuel est invalide"
+      });
+    }
+    if (normalizedSavingsGoalType && !ALLOWED_SAVINGS_GOAL_TYPES.has(normalizedSavingsGoalType)) {
+      return res.status(400).json({
+        success: false,
+        message: "Le type d'objectif d'épargne est invalide"
       });
     }
 
-    // Mettre à jour le profil utilisateur
-    const updatedUser = await prisma.user.update({
-      where: { id: userId },
-      data: {
-        onboardingCompleted: true,
-        onboardingCompletedAt: new Date(),
-        professionalStatus,
-        activityType: professionalStatus === 'independant' ? activityType : null,
-        monthlyIncome: parsedMonthlyIncome,
-        savingsGoalMonthly: parseFloat(savingsGoalMonthly) || 0,
-        savingsGoalType: savingsGoalType || null
-      },
-      select: {
-        id: true,
-        email: true,
-        firstName: true,
-        lastName: true,
-        onboardingCompleted: true,
-        professionalStatus: true,
-        activityType: true,
-        monthlyIncome: true,
-        savingsGoalMonthly: true,
-        savingsGoalType: true
-      }
-    });
+    const sanitizedFixedExpenses = Array.isArray(fixedExpenses)
+      ? fixedExpenses
+        .slice(0, 30)
+        .map((expense) => ({
+          name: sanitizeString(expense?.name),
+          amount: Number(expense?.amount),
+        }))
+        .filter((expense) => expense.name && Number.isFinite(expense.amount) && expense.amount >= 0)
+      : [];
 
     // Préparer les données du budget
     const now = new Date();
@@ -616,21 +640,19 @@ export const completeOnboarding = async (req, res) => {
     const revenus = [
       { type: 'Salaire', prevu: parsedMonthlyIncome, reel: 0 }
     ];
-    if (otherIncome && parseFloat(otherIncome) > 0) {
-      revenus.push({ type: 'Autres revenus', prevu: parseFloat(otherIncome), reel: 0 });
+    if (parsedOtherIncome > 0) {
+      revenus.push({ type: 'Autres revenus', prevu: parsedOtherIncome, reel: 0 });
     }
 
     // Dépenses fixes
     const depensesFixes = [];
-    if (fixedExpenses && Array.isArray(fixedExpenses)) {
-      fixedExpenses.forEach(expense => {
-        if (expense.name && expense.amount) {
-          depensesFixes.push({
-            facture: expense.name,
-            prevu: parseFloat(expense.amount) || 0,
-            reel: 0
-          });
-        }
+    if (sanitizedFixedExpenses.length > 0) {
+      sanitizedFixedExpenses.forEach((expense) => {
+        depensesFixes.push({
+          facture: expense.name,
+          prevu: expense.amount,
+          reel: 0
+        });
       });
     }
     // Ajouter une ligne par défaut si aucune dépense fixe
@@ -647,7 +669,7 @@ export const completeOnboarding = async (req, res) => {
 
     // Épargne
     const epargne = [
-      { type: 'Épargne mensuelle', prevu: parseFloat(savingsGoalMonthly) || 0, reel: 0 }
+      { type: 'Épargne mensuelle', prevu: parsedSavingsGoalMonthly, reel: 0 }
     ];
 
     const budgetData = {
@@ -657,26 +679,54 @@ export const completeOnboarding = async (req, res) => {
       epargne
     };
 
-    // Mettre à jour ou créer le budget du mois en cours
-    await prisma.budget.upsert({
-      where: {
-        userId_portfolioId_month_year: {
+    const updatedUser = await prisma.$transaction(async (tx) => {
+      const user = await tx.user.update({
+        where: { id: userId },
+        data: {
+          onboardingCompleted: true,
+          onboardingCompletedAt: new Date(),
+          professionalStatus: normalizedProfessionalStatus,
+          activityType: normalizedProfessionalStatus === 'independant' ? normalizedActivityType : null,
+          monthlyIncome: parsedMonthlyIncome,
+          savingsGoalMonthly: parsedSavingsGoalMonthly,
+          savingsGoalType: normalizedSavingsGoalType
+        },
+        select: {
+          id: true,
+          email: true,
+          firstName: true,
+          lastName: true,
+          onboardingCompleted: true,
+          professionalStatus: true,
+          activityType: true,
+          monthlyIncome: true,
+          savingsGoalMonthly: true,
+          savingsGoalType: true
+        }
+      });
+
+      await tx.budget.upsert({
+        where: {
+          userId_portfolioId_month_year: {
+            userId,
+            portfolioId: 'personal',
+            month: currentMonth,
+            year: currentYear
+          }
+        },
+        update: {
+          data: budgetData
+        },
+        create: {
           userId,
           portfolioId: 'personal',
           month: currentMonth,
-          year: currentYear
+          year: currentYear,
+          data: budgetData
         }
-      },
-      update: {
-        data: budgetData
-      },
-      create: {
-        userId,
-        portfolioId: 'personal',
-        month: currentMonth,
-        year: currentYear,
-        data: budgetData
-      }
+      });
+
+      return user;
     });
 
     res.json({
@@ -728,6 +778,118 @@ export const skipOnboarding = async (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Erreur',
+      error: process.env.NODE_ENV === 'development' ? error.message : undefined
+    });
+  }
+};
+
+// Save quick onboarding profile after checkout success
+export const saveFreelanceProfile = async (req, res) => {
+  try {
+    const userId = req.userId;
+    const legalStatus = String(req.body.legalStatus || '').trim().toLowerCase();
+    const monthlyRevenue = Number(req.body.monthlyRevenue);
+    const primaryGoal = String(req.body.primaryGoal || '').trim().toLowerCase();
+    const businessStartDateRaw = req.body.businessStartDate;
+    const urssafFrequency = String(req.body.urssafFrequency || 'monthly').trim().toLowerCase();
+    const vatLiable = Boolean(req.body.vatLiable);
+    const vatRegimeRaw = req.body.vatRegime ? String(req.body.vatRegime).trim().toLowerCase() : null;
+    const incomeTaxWithholding = Boolean(req.body.incomeTaxWithholding);
+    const previousCfeAmount = Number(req.body.previousCfeAmount ?? 1200);
+
+    if (!ALLOWED_LEGAL_STATUSES.has(legalStatus)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Statut juridique invalide'
+      });
+    }
+
+    if (!Number.isFinite(monthlyRevenue) || monthlyRevenue < 0) {
+      return res.status(400).json({
+        success: false,
+        message: 'CA mensuel invalide'
+      });
+    }
+
+    if (!ALLOWED_PROFILE_GOALS.has(primaryGoal)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Objectif principal invalide'
+      });
+    }
+
+    if (!ALLOWED_URSSAF_FREQUENCY.has(urssafFrequency)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Frequence URSSAF invalide'
+      });
+    }
+
+    if (!Number.isFinite(previousCfeAmount) || previousCfeAmount < 0) {
+      return res.status(400).json({
+        success: false,
+        message: 'Montant CFE invalide'
+      });
+    }
+
+    if (vatLiable && (!vatRegimeRaw || !ALLOWED_VAT_REGIMES.has(vatRegimeRaw))) {
+      return res.status(400).json({
+        success: false,
+        message: 'Regime TVA invalide'
+      });
+    }
+
+    const businessStartDate = businessStartDateRaw ? new Date(businessStartDateRaw) : new Date();
+    if (Number.isNaN(businessStartDate.getTime())) {
+      return res.status(400).json({
+        success: false,
+        message: 'Date de creation invalide'
+      });
+    }
+
+    const profile = await prisma.freelanceProfile.upsert({
+      where: { userId },
+      update: {
+        legalStatus,
+        monthlyRevenue,
+        primaryGoal,
+        businessStartDate,
+        urssafFrequency,
+        vatLiable,
+        vatRegime: vatLiable ? vatRegimeRaw : null,
+        incomeTaxWithholding,
+        previousCfeAmount
+      },
+      create: {
+        userId,
+        legalStatus,
+        monthlyRevenue,
+        primaryGoal,
+        businessStartDate,
+        urssafFrequency,
+        vatLiable,
+        vatRegime: vatLiable ? vatRegimeRaw : null,
+        incomeTaxWithholding,
+        previousCfeAmount
+      }
+    });
+
+    await regenerateChargeScheduleForUser({
+      userId,
+      profile,
+      monthsAhead: 12,
+    });
+
+    res.json({
+      success: true,
+      message: 'Profil freelance enregistre',
+      data: { profile }
+    });
+  } catch (error) {
+    console.error('Save freelance profile error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Erreur lors de la sauvegarde du profil freelance',
       error: process.env.NODE_ENV === 'development' ? error.message : undefined
     });
   }

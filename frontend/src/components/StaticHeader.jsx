@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useTheme } from '../context/ThemeContext';
 import LanguageSelector from './LanguageSelector';
 
-const BRAND_LOGO = '/mascots/tiger/logo/logobudgetpro.png';
+const BRAND_LOGO = '/favicon.svg';
 
 const StaticHeader = () => {
   const { i18n } = useTranslation();

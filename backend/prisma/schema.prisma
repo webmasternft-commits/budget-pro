@@ -41,16 +41,98 @@ model User {
   updatedAt                DateTime      @updatedAt
   budgets                  Budget[]
   subscription             Subscription?
+  freelanceProfile         FreelanceProfile?
+  clients                  Client[]
+  invoices                 Invoice[]
+  chargesSchedules         ChargeSchedule[]
   blogComments             BlogComment[]
   financialScores          FinancialScore[]
   userBadges              UserBadge[]
   userMissions            UserMission[]
   userStreak              UserStreak?
   coachReports            CoachReport[]
+  gamification            Gamification?
 
   @@index([trialEndsAt])
   @@index([emailVerified])
   @@map("users")
+}
+
+model Client {
+  id        String    @id @default(uuid())
+  userId    String    @map("user_id")
+  name      String
+  sector    String?
+  type      String
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  invoices  Invoice[]
+
+  @@index([userId])
+  @@index([userId, type])
+  @@map("clients")
+}
+
+model Invoice {
+  id        String    @id @default(uuid())
+  userId    String    @map("user_id")
+  clientId  String    @map("client_id")
+  amount    Float
+  status    String
+  issuedAt  DateTime  @map("issued_at")
+  paidAt    DateTime? @map("paid_at")
+  dueAt     DateTime? @map("due_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  client    Client    @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status])
+  @@index([clientId, status])
+  @@index([userId, issuedAt])
+  @@map("invoices")
+}
+
+model FreelanceProfile {
+  id                 String   @id @default(uuid())
+  userId             String   @unique
+  legalStatus        String   // micro, eurl, sasu, portage
+  monthlyRevenue     Float
+  primaryGoal        String   // comprendre_revenu_net, piloter_treso, anticiper_charges
+  businessStartDate  DateTime?
+  urssafFrequency    String?  // monthly, quarterly
+  vatLiable          Boolean?
+  vatRegime          String?  // reel, simplifie
+  incomeTaxWithholding Boolean?
+  previousCfeAmount  Float?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("freelance_profiles")
+}
+
+model ChargeSchedule {
+  id              String    @id @default(uuid())
+  userId          String    @map("user_id")
+  type            String
+  label           String
+  amountEstimated Float     @map("amount_estimated")
+  dueDate         DateTime  @map("due_date")
+  status          String
+  paidAt          DateTime? @map("paid_at")
+  reminder15SentAt DateTime? @map("reminder_15_sent_at")
+  reminder3SentAt DateTime? @map("reminder_3_sent_at")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, dueDate])
+  @@index([userId, status, dueDate])
+  @@unique([userId, type, label, dueDate])
+  @@map("charges_schedule")
 }
 
 model Budget {
@@ -105,14 +187,15 @@ model BankTransaction {
 model Subscription {
   id                   String   @id @default(uuid())
   userId               String   @unique
-  stripeSubscriptionId String   @unique
-  stripePriceId        String
-  stripeProductId      String
-  status               String   // active, canceled, incomplete, past_due, trialing
-  plan                 String   // free, plus, pro
+  stripeSubscriptionId String?  @unique
+  stripePriceId        String?
+  stripeProductId      String?
+  status               String   // active, cancelled, past_due, trialing
+  plan                 String   // essential, pro (legacy values may still exist during migration)
   currentPeriodStart   DateTime
   currentPeriodEnd     DateTime
   cancelAtPeriodEnd    Boolean  @default(false)
+  legacyFreeUser       Boolean  @default(false)
   createdAt            DateTime @default(now())
   updatedAt            DateTime @updatedAt
   user                 User     @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -290,4 +373,17 @@ model CoachReport {
   @@index([userId, createdAt(sort: Desc)])
   @@index([requestIpHash, createdAt(sort: Desc)])
   @@map("coach_reports")
+}
+
+model Gamification {
+  id        String   @id @default(uuid())
+  userId    String   @unique @map("user_id")
+  badges    Json     @default("{}")
+  xpTotal   Int      @default(0) @map("xp_total")
+  level     String   @default("Tigre Debutant")
+  streaks   Json     @default("{}")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("gamification")
 }

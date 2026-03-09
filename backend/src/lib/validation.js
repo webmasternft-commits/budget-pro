@@ -60,12 +60,65 @@ export const budgetParamsSchema = z.object({
 
 // Schémas Stripe
 export const checkoutSchema = z.object({
-  plan: z.enum(['free', 'pro', 'enterprise'], {
+  plan: z.enum(['essential', 'pro'], {
     errorMap: () => ({ message: 'Plan invalide' })
   }),
   billingCycle: z.enum(['monthly', 'annual'], {
     errorMap: () => ({ message: 'Cycle de facturation invalide' })
   })
+});
+
+const dateStringSchema = z.string().refine((val) => !Number.isNaN(Date.parse(val)), {
+  message: 'Date invalide'
+});
+
+export const clientCreateSchema = z.object({
+  name: z.string().trim().min(2, 'Nom client requis').max(120, 'Nom client trop long'),
+  sector: z.string().trim().max(120, 'Secteur trop long').optional().nullable(),
+  type: z.enum(['recurrent', 'ponctuel'], {
+    errorMap: () => ({ message: 'Type client invalide' })
+  }),
+});
+
+export const clientUpdateSchema = z.object({
+  name: z.string().trim().min(2).max(120).optional(),
+  sector: z.string().trim().max(120).optional().nullable(),
+  type: z.enum(['recurrent', 'ponctuel']).optional(),
+});
+
+export const invoiceCreateSchema = z.object({
+  amount: z.number().positive('Montant invalide'),
+  status: z.enum(['draft', 'sent', 'paid', 'overdue'], {
+    errorMap: () => ({ message: 'Statut facture invalide' })
+  }),
+  issuedAt: dateStringSchema,
+  dueAt: dateStringSchema.optional().nullable(),
+  paidAt: dateStringSchema.optional().nullable(),
+});
+
+export const invoiceUpdateSchema = z.object({
+  amount: z.number().positive('Montant invalide').optional(),
+  status: z.enum(['draft', 'sent', 'paid', 'overdue']).optional(),
+  issuedAt: dateStringSchema.optional(),
+  dueAt: dateStringSchema.optional().nullable(),
+  paidAt: dateStringSchema.optional().nullable(),
+});
+
+export const chargesProfileSchema = z.object({
+  legalStatus: z.enum(['micro', 'eurl', 'sasu', 'portage']),
+  monthlyRevenue: z.number().min(0),
+  primaryGoal: z.enum(['comprendre_revenu_net', 'piloter_treso', 'anticiper_charges']),
+  businessStartDate: dateStringSchema.optional().nullable(),
+  urssafFrequency: z.enum(['monthly', 'quarterly']).optional(),
+  vatLiable: z.boolean().optional(),
+  vatRegime: z.enum(['reel', 'simplifie']).optional().nullable(),
+  incomeTaxWithholding: z.boolean().optional(),
+  previousCfeAmount: z.number().min(0).optional(),
+});
+
+export const markChargePaidSchema = z.object({
+  paidAt: dateStringSchema.optional().nullable(),
+  paidAmount: z.number().min(0).optional(),
 });
 
 // Middleware de validation
@@ -117,6 +170,12 @@ export default {
   budgetDataSchema,
   budgetParamsSchema,
   checkoutSchema,
+  clientCreateSchema,
+  clientUpdateSchema,
+  invoiceCreateSchema,
+  invoiceUpdateSchema,
+  chargesProfileSchema,
+  markChargePaidSchema,
   validate,
   validateParams
 };

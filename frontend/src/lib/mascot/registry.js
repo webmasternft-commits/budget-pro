@@ -15,29 +15,29 @@ const EMOTIONS = [
 ];
 
 const DEFAULT_SIZE = 512;
-const BASE_PATH = '/mascots/tiger';
+const DEFAULT_MASCOT_IMAGE = '/favicon.svg';
 const LEVEL_IMAGE = {
-  survivor: `${BASE_PATH}/levels/tiger-level-1-survivor.png`,
-  spender: `${BASE_PATH}/levels/tiger-level-2-spender.png`,
-  saver: `${BASE_PATH}/levels/tiger-level-3-saver.png`,
-  strategist: `${BASE_PATH}/levels/tiger-level-4-strategist.png`,
-  sage: `${BASE_PATH}/levels/tiger-level-5-sage.png`,
-  master: `${BASE_PATH}/levels/tiger-level-6-master.png`,
+  survivor: DEFAULT_MASCOT_IMAGE,
+  spender: DEFAULT_MASCOT_IMAGE,
+  saver: DEFAULT_MASCOT_IMAGE,
+  strategist: DEFAULT_MASCOT_IMAGE,
+  sage: DEFAULT_MASCOT_IMAGE,
+  master: DEFAULT_MASCOT_IMAGE,
 };
 
 const EMOTION_IMAGE = {
-  proud: `${BASE_PATH}/emotions/tiger-emotion-proud.png`,
-  coach: `${BASE_PATH}/emotions/tiger-emotion-coach.png`,
-  alert: `${BASE_PATH}/emotions/tiger-emotion-alert.png`,
-  happy: `${BASE_PATH}/emotions/tiger-emotion-happy.png`,
-  focused: `${BASE_PATH}/emotions/tiger-emotion-thinking.png`,
-  celebrate: `${BASE_PATH}/emotions/tiger-emotion-celebration.png`,
-  investor: `${BASE_PATH}/emotions/tiger-emotion-thinking.png`,
-  bill_paid: `${BASE_PATH}/emotions/tiger-emotion-factures.png`,
-  tax_ouch: `${BASE_PATH}/emotions/tiger-emotion-taxes.png`,
-  coffee: `${BASE_PATH}/emotions/tiger-emotion-chill.png`,
-  motivation: `${BASE_PATH}/emotions/tiger-emotion-attention.png`,
-  boss: `${BASE_PATH}/emotions/tiger-emotion-surprised.png`,
+  proud: DEFAULT_MASCOT_IMAGE,
+  coach: DEFAULT_MASCOT_IMAGE,
+  alert: DEFAULT_MASCOT_IMAGE,
+  happy: DEFAULT_MASCOT_IMAGE,
+  focused: DEFAULT_MASCOT_IMAGE,
+  celebrate: DEFAULT_MASCOT_IMAGE,
+  investor: DEFAULT_MASCOT_IMAGE,
+  bill_paid: DEFAULT_MASCOT_IMAGE,
+  tax_ouch: DEFAULT_MASCOT_IMAGE,
+  coffee: DEFAULT_MASCOT_IMAGE,
+  motivation: DEFAULT_MASCOT_IMAGE,
+  boss: DEFAULT_MASCOT_IMAGE,
 };
 
 const LEVEL_ALT = {
@@ -89,8 +89,8 @@ export const mascotRegistry = buildRegistry();
 export const TIGER_LEVELS = LEVELS;
 export const TIGER_EMOTIONS = EMOTIONS;
 export const TIGER_DEFAULT = {
-  src: `${BASE_PATH}/logo/logobudgetpro.png`,
-  alt: 'Tigre mascotte par défaut.',
+  src: DEFAULT_MASCOT_IMAGE,
+  alt: 'Mascotte BudgetPro.',
   width: DEFAULT_SIZE,
   height: DEFAULT_SIZE,
 };

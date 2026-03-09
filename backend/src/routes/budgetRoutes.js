@@ -19,9 +19,8 @@ import prisma from '../lib/prisma.js';
 
 const router = express.Router();
 
-// All routes require authentication, trial check, and subscription loading
+// All routes require authentication
 router.use(authMiddleware);
-router.use(trialCheckMiddleware); // Vérifie si l'essai est expiré
 router.use(loadSubscription);
 
 // Middleware pour vérifier la limite uniquement pour les NOUVEAUX budgets
@@ -53,7 +52,7 @@ const checkBudgetLimit = async (req, res, next) => {
       where: { userId: req.userId }
     });
     
-    const limits = PLAN_LIMITS[req.plan] || PLAN_LIMITS.free;
+    const limits = PLAN_LIMITS[req.plan] || PLAN_LIMITS.essential;
     const maxBudgets = limits.maxBudgets;
     
     // -1 signifie illimité
@@ -80,10 +79,11 @@ router.get('/', getAllBudgets);
 // GET single budget - disponible pour tous
 router.get('/:month/:year', validateParams(budgetParamsSchema), getBudget);
 
-// POST (create/update) budget - vérifie la limite uniquement pour les créations
+// POST (create/update) budget - PAYWALL: abonnement requis pour sauvegarder
 router.post(
-  '/:month/:year', 
+  '/:month/:year',
   validateParams(budgetParamsSchema),
+  trialCheckMiddleware,  // Paywall: abonnement requis pour sauvegarder
   checkBudgetLimit,
   saveBudget
 );

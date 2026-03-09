@@ -1,6 +1,6 @@
 /**
  * Configuration centralisée des abonnements et features (Backend)
- * 3 plans : Gratuit, Pro, Entreprise
+ * 2 plans : Essentiel, Pro
  * Ce fichier doit être synchronisé avec frontend/src/config/subscriptionConfig.js
  */
 
@@ -67,13 +67,12 @@ export const FEATURES = {
 };
 
 // ============================================
-// DÉFINITION DES PLANS (3 plans)
+// DÉFINITION DES PLANS (2 plans)
 // ============================================
 
 export const PLANS = {
-  FREE: 'free',
+  ESSENTIAL: 'essential',
   PRO: 'pro',
-  ENTERPRISE: 'enterprise',
 };
 
 // ============================================
@@ -81,22 +80,15 @@ export const PLANS = {
 // ============================================
 
 export const PLAN_LIMITS = {
-  [PLANS.FREE]: {
-    maxBudgets: 1,
-    maxCategories: 5,
+  [PLANS.ESSENTIAL]: {
+    maxBudgets: -1,
+    maxCategories: -1,
     maxUsers: 1,
-    historyMonths: 3,
+    historyMonths: -1,
     maxPortfolios: 1,
   },
   [PLANS.PRO]: {
     maxBudgets: -1, // -1 = illimité
-    maxCategories: -1,
-    maxUsers: 1,
-    historyMonths: -1, // illimité
-    maxPortfolios: 1,
-  },
-  [PLANS.ENTERPRISE]: {
-    maxBudgets: -1,
     maxCategories: -1,
     maxUsers: 3, // Utilisateur + 2 accès comptable
     historyMonths: 120, // 10 ans
@@ -109,18 +101,7 @@ export const PLAN_LIMITS = {
 // ============================================
 
 export const PLAN_FEATURES = {
-  [PLANS.FREE]: [
-    FEATURES.BUDGET_CREATE,
-    FEATURES.CATEGORIES_BASIC,
-    FEATURES.CLOUD_SAVE,
-    FEATURES.EXPORT_PDF,
-    FEATURES.CHARTS_BASIC,
-    FEATURES.HISTORY_3_MONTHS,
-    FEATURES.ACCESS_WEB,
-    FEATURES.SUPPORT_EMAIL,
-  ],
-  
-  [PLANS.PRO]: [
+  [PLANS.ESSENTIAL]: [
     FEATURES.BUDGET_CREATE,
     FEATURES.BUDGET_UNLIMITED,
     FEATURES.CATEGORIES_BASIC,
@@ -145,8 +126,8 @@ export const PLAN_FEATURES = {
     FEATURES.SUPPORT_PRIORITY,
   ],
   
-  [PLANS.ENTERPRISE]: [
-    // Toutes les features Pro +
+  [PLANS.PRO]: [
+    // Toutes les features Essentiel +
     FEATURES.BUDGET_CREATE,
     FEATURES.BUDGET_UNLIMITED,
     FEATURES.CATEGORIES_BASIC,
@@ -193,7 +174,7 @@ export const PLAN_FEATURES = {
  * Vérifie si un plan a accès à une feature
  */
 export const hasFeature = (plan, feature) => {
-  const planFeatures = PLAN_FEATURES[plan] || PLAN_FEATURES[PLANS.FREE];
+  const planFeatures = PLAN_FEATURES[plan] || PLAN_FEATURES[PLANS.ESSENTIAL];
   return planFeatures.includes(feature);
 };
 
@@ -201,7 +182,7 @@ export const hasFeature = (plan, feature) => {
  * Récupère les limites d'un plan
  */
 export const getPlanLimits = (plan) => {
-  return PLAN_LIMITS[plan] || PLAN_LIMITS[PLANS.FREE];
+  return PLAN_LIMITS[plan] || PLAN_LIMITS[PLANS.ESSENTIAL];
 };
 
 /**
@@ -218,14 +199,14 @@ export const isLimitReached = (plan, limitKey, currentValue) => {
  * Vérifie si un plan est payant
  */
 export const isPaidPlan = (plan) => {
-  return plan === PLANS.PRO || plan === PLANS.ENTERPRISE;
+  return plan === PLANS.ESSENTIAL || plan === PLANS.PRO;
 };
 
 /**
  * Vérifie si un plan est Entreprise
  */
 export const isEnterprisePlan = (plan) => {
-  return plan === PLANS.ENTERPRISE;
+  return plan === PLANS.PRO;
 };
 
 export default {

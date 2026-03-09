@@ -5,6 +5,17 @@ import { demoCoachInputSchema } from '../lib/coach/schemas.js';
 const historyQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(20).default(5),
 });
+const chatBodySchema = z.object({
+  message: z.string().trim().min(2).max(1000),
+});
+
+const verifyCronSecret = (req) => {
+  const headerSecret = req.headers['x-cron-secret'];
+  const authHeader = req.headers.authorization;
+  const bearerSecret = authHeader?.startsWith('Bearer ') ? authHeader.slice(7).trim() : null;
+  const cronSecret = headerSecret || bearerSecret;
+  return Boolean(cronSecret && process.env.CRON_SECRET && cronSecret === process.env.CRON_SECRET);
+};
 
 export const createCoachController = ({ service = defaultService } = {}) => {
   const generate = async (req, res) => {
@@ -50,11 +61,81 @@ export const createCoachController = ({ service = defaultService } = {}) => {
     }
   };
 
+  const suggestions = async (req, res) => {
+    try {
+      const payload = await service.getSuggestions(req.userId);
+      return res.json(payload);
+    } catch {
+      return res.status(500).json({ error: 'Impossible de charger les suggestions coach' });
+    }
+  };
+
+  const chat = async (req, res) => {
+    const parsed = chatBodySchema.safeParse(req.body || {});
+    if (!parsed.success) {
+      return res.status(400).json({ error: 'Message invalide', details: parsed.error.errors });
+    }
+    try {
+      const payload = await service.chat(req.userId, parsed.data.message);
+      return res.json(payload);
+    } catch {
+      return res.status(500).json({ error: 'Impossible de contacter le coach IA' });
+    }
+  };
+
+  const weeklyBrief = async (req, res) => {
+    try {
+      const payload = await service.getWeeklyBrief(req.userId);
+      return res.json(payload);
+    } catch {
+      return res.status(500).json({ error: 'Impossible de charger le bilan hebdo' });
+    }
+  };
+
+  const proactiveAlert = async (req, res) => {
+    try {
+      const payload = await service.getLatestProactiveAlert(req.userId);
+      return res.json(payload);
+    } catch {
+      return res.status(500).json({ error: 'Impossible de charger l alerte proactive' });
+    }
+  };
+
+  const runMondayBriefCron = async (req, res) => {
+    if (!verifyCronSecret(req)) {
+      return res.status(401).json({ success: false, message: 'Unauthorized' });
+    }
+    try {
+      const result = await service.runWeeklyBriefBatch();
+      return res.status(200).json({ success: true, data: result });
+    } catch {
+      return res.status(500).json({ success: false, message: 'Erreur cron bilan hebdo' });
+    }
+  };
+
+  const runProactiveAlertsCron = async (req, res) => {
+    if (!verifyCronSecret(req)) {
+      return res.status(401).json({ success: false, message: 'Unauthorized' });
+    }
+    try {
+      const result = await service.runProactiveAlertsBatch();
+      return res.status(200).json({ success: true, data: result });
+    } catch {
+      return res.status(500).json({ success: false, message: 'Erreur cron alertes coach' });
+    }
+  };
+
   return {
     generate,
     latest,
     history,
     demo,
+    suggestions,
+    chat,
+    weeklyBrief,
+    proactiveAlert,
+    runMondayBriefCron,
+    runProactiveAlertsCron,
   };
 };
 

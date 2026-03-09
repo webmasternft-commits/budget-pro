@@ -20,6 +20,8 @@ import missionRoutes from './routes/missionRoutes.js';
 import streakRoutes from './routes/streakRoutes.js';
 import coachRoutes from './routes/coachRoutes.js';
 import shareRoutes from './routes/shareRoutes.js';
+import clientRoutes from './routes/clientRoutes.js';
+import chargesRoutes from './routes/chargesRoutes.js';
 import { handleWebhook } from './controllers/stripeController.js';
 import { isFeatureEnabled } from './middleware/featureFlags.js';
 
@@ -475,6 +477,8 @@ app.use('/api/missions', missionRoutes);
 app.use('/api/streaks', streakRoutes);
 app.use('/api/coach', coachRoutes);
 app.use('/api/share', shareRoutes);
+app.use('/api/clients', clientRoutes);
+app.use('/api/charges', chargesRoutes);
 
 // ========================================
 // ERROR HANDLER

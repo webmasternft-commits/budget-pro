@@ -957,12 +957,32 @@
   top: clamp(-12px, 2vw, 10px);
   width: clamp(72px, 8vw, 100px);
   height: clamp(72px, 8vw, 100px);
-  background: url('/mascots/tiger/emotions/tiger-emotion-coach.png') center/contain no-repeat;
-  filter: drop-shadow(0 10px 22px rgba(2, 6, 23, 0.22));
+  background: radial-gradient(circle, rgba(37, 99, 235, 0.24), rgba(37, 99, 235, 0.02) 70%);
+  border-radius: 999px;
+  filter: drop-shadow(0 10px 22px rgba(2, 6, 23, 0.16));
 }
 
 .article-category,
 .article-cta .cta-box,
 .author-bio-card {
   border: 1px solid color-mix(in srgb, var(--border-color) 72%, #0d9488 28%);
+}
+
+.blog-article-page {
+  background:
+    radial-gradient(circle at 8% 4%, rgba(37, 99, 235, 0.1), transparent 28%),
+    radial-gradient(circle at 90% 10%, rgba(249, 115, 22, 0.08), transparent 26%),
+    var(--bg-body);
+}
+
+.author-bio-card,
+.related-card,
+.article-body blockquote {
+  background: rgba(15, 23, 42, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.article-cta .cta-box {
+  background: var(--aurora-gradient-cta);
 }

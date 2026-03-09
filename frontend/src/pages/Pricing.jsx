@@ -1,13 +1,12 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import SEOHead from '../components/SEOHead';
 import { useAuth } from '../context/AuthContext';
 import { useSubscription } from '../context/SubscriptionContext';
-import { PRICING_DISPLAY } from '../config/subscriptionConfig';
-import TigerMascot from '../components/TigerMascot';
+import { PRICING_PLANS } from '../config/pricing-plans';
 import { trackCheckoutClick, trackPricingView } from '../lib/analytics';
+import { normalizeBillingCycle } from '../lib/checkoutIntent';
 import './Pricing.css';
-import './Pricing-aurora.css';
 
 const formatPrice = (price) =>
   Number(price || 0).toLocaleString('fr-FR', {
@@ -26,24 +25,28 @@ const computeAnnualDiscountPercent = (monthlyPrice, annualPrice) => {
 
 const Pricing = () => {
   const [isAnnual, setIsAnnual] = useState(false);
-  const [expandedPlans, setExpandedPlans] = useState({});
   const { isAuthenticated } = useAuth();
   const { createCheckout, loading, currentPlan } = useSubscription();
   const [checkoutLoading, setCheckoutLoading] = useState(null);
   const [checkoutError, setCheckoutError] = useState('');
   const [searchParams] = useSearchParams();
-  const checkoutCanceled = searchParams.get('canceled') === 'true';
+  const checkoutCanceled = searchParams.get('canceled') === 'true' || searchParams.get('cancelled') === 'true';
   const fromRegister = searchParams.get('from') === 'register';
-  const checkoutCycleIntent = searchParams.get('cycle');
+  const fromLogin = searchParams.get('from') === 'login';
+  const fromVerifyEmail = searchParams.get('from') === 'verify-email';
+  const autoCheckoutRequested = searchParams.get('autoCheckout') === '1';
+  const checkoutCycleIntent = normalizeBillingCycle(searchParams.get('period') || searchParams.get('cycle') || '');
   const checkoutPlanIntent = searchParams.get('plan');
+  const hasTriggeredAutoCheckout = useRef(false);
 
   const plans = useMemo(
     () =>
-      PRICING_DISPLAY.map((plan) => ({
+      PRICING_PLANS.map((plan) => ({
         ...plan,
-        displayedPrice: isAnnual ? plan.annualPrice : plan.monthlyPrice,
-        periodLabel: plan.plan === 'free' ? 'gratuit' : isAnnual ? ' / an' : ' / mois',
-        annualDiscountPercent: computeAnnualDiscountPercent(plan.monthlyPrice, plan.annualPrice),
+        displayedPrice: isAnnual ? plan.annualMonthlyEquivalent : plan.monthlyPrice,
+        periodLabel: isAnnual ? ' / an' : ' / mois',
+        billingCycle: isAnnual ? 'annual' : 'monthly',
+        annualDiscountPercent: plan.annualSavingsPercent || computeAnnualDiscountPercent(plan.monthlyPrice, plan.annualPrice),
       })),
     [isAnnual]
   );
@@ -63,17 +66,47 @@ const Pricing = () => {
     }
   }, [checkoutCycleIntent]);
 
+  useEffect(() => {
+    if (!isAuthenticated || loading || !autoCheckoutRequested || hasTriggeredAutoCheckout.current) return;
+    if (!['essential', 'pro'].includes(String(checkoutPlanIntent || ''))) return;
+
+    const targetPlan = PRICING_PLANS.find((plan) => plan.checkoutPlan === checkoutPlanIntent);
+    if (!targetPlan) return;
+
+    hasTriggeredAutoCheckout.current = true;
+    setCheckoutError('');
+    setCheckoutLoading(targetPlan.id);
+    createCheckout(checkoutPlanIntent, checkoutCycleIntent || 'monthly')
+      .catch((err) => {
+        hasTriggeredAutoCheckout.current = false;
+        const apiMessage = err?.response?.data?.message;
+        setCheckoutError(
+          apiMessage || "Impossible d'ouvrir le paiement pour le moment. Vérifiez votre connexion puis réessayez."
+        );
+      })
+      .finally(() => {
+        setCheckoutLoading(null);
+      });
+  }, [
+    autoCheckoutRequested,
+    checkoutCycleIntent,
+    checkoutPlanIntent,
+    createCheckout,
+    isAuthenticated,
+    loading,
+  ]);
+
   const handleCheckout = async (plan) => {
-    if (!plan?.plan || loading || checkoutLoading) return;
+    if (!plan?.checkoutPlan || loading || checkoutLoading) return;
     try {
       setCheckoutError('');
-      setCheckoutLoading(plan.plan);
+      setCheckoutLoading(plan.id);
       trackCheckoutClick({
-        plan: plan.plan,
+        plan: plan.checkoutPlan,
         billingCycle: isAnnual ? 'annual' : 'monthly',
         location: 'pricing_page_card',
       });
-      await createCheckout(plan.plan, isAnnual ? 'annual' : 'monthly');
+      await createCheckout(plan.checkoutPlan, isAnnual ? 'annual' : 'monthly');
     } catch (err) {
       console.error('Checkout error:', err);
       const apiMessage = err?.response?.data?.message;
@@ -84,38 +117,25 @@ const Pricing = () => {
       setCheckoutLoading(null);
     }
   };
-
-  const togglePlanFeatures = (planKey) => {
-    setExpandedPlans((prev) => ({
-      ...prev,
-      [planKey]: !prev[planKey],
-    }));
+  const planNameByCheckoutPlan = {
+    essential: 'Essentiel',
+    pro: 'Pro',
   };
 
   return (
     <div className="pricing-page">
       <SEOHead
-        title="Tarifs BudgetPro | Forfaits Pro et Entreprise"
-        description="Comparez les forfaits BudgetPro et choisissez l'offre adaptée à vos besoins : Gratuit, Pro ou Entreprise."
+        title="Tarifs BudgetPro | Plans pour freelances et indépendants"
+        description="Comparez les plans BudgetPro pour freelances, micro-entrepreneurs et professions libérales."
         path="/pricing"
-        image="https://budgetpro.fr/og/landing.png"
+        image="https://budgetpro.fr/og-image.jpg"
       />
 
       <header className="pricing-page-header">
         <Link to="/" className="pricing-back-link">← Retour accueil</Link>
-        <div className="pricing-hero-badge">Coach financier tigre</div>
-        <h1>Choisissez votre forfait</h1>
-        <p>Comparez en 10 secondes et choisissez le plan adapté à votre situation.</p>
-        <div className="pricing-tiger-row" aria-label="Accompagnement BudgetPro">
-          <div className="pricing-tiger-card">
-            <TigerMascot level="strategist" emotion="coach" size="sm" />
-            <span>Plan d'action personnalisé</span>
-          </div>
-          <div className="pricing-tiger-card">
-            <TigerMascot level="strategist" emotion="motivation" size="sm" />
-            <span>Activation en 1 clic, sans rupture</span>
-          </div>
-        </div>
+        <div className="pricing-hero-badge">Offres spécial indépendants</div>
+        <h1>Choisissez le plan adapté à votre activité</h1>
+        <p>Freelance, micro-entrepreneur ou profession libérale: comparez et activez en quelques secondes.</p>
       </header>
 
       <div className="pricing-billing-toggle" role="tablist" aria-label="Choix facturation">
@@ -132,18 +152,28 @@ const Pricing = () => {
           onClick={() => setIsAnnual(true)}
         >
           <span>Annuel</span>
-          <small>2 mois offerts</small>
+          <small>Economise 20%</small>
         </button>
       </div>
 
       {checkoutCanceled && (
         <p className="pricing-checkout-feedback info" role="status" aria-live="polite">
-          Paiement annulé. Vous pouvez reprendre quand vous voulez.
+          Pas de souci, tu peux choisir ton plan quand tu veux.
         </p>
       )}
-      {fromRegister && ['pro', 'enterprise'].includes(checkoutPlanIntent || '') && (
+      {fromRegister && ['essential', 'pro'].includes(checkoutPlanIntent || '') && (
         <p className="pricing-checkout-feedback info" role="status" aria-live="polite">
-          Compte créé. Vous pouvez maintenant continuer vers l&apos;activation du plan {checkoutPlanIntent}.
+          Compte créé. Vous pouvez maintenant continuer vers l&apos;activation du plan {planNameByCheckoutPlan[checkoutPlanIntent] || 'selectionne'}.
+        </p>
+      )}
+      {fromLogin && ['essential', 'pro'].includes(checkoutPlanIntent || '') && (
+        <p className="pricing-checkout-feedback info" role="status" aria-live="polite">
+          Connexion reussie. Finalisez l&apos;activation de votre plan {planNameByCheckoutPlan[checkoutPlanIntent] || 'selectionne'}.
+        </p>
+      )}
+      {fromVerifyEmail && ['essential', 'pro'].includes(checkoutPlanIntent || '') && (
+        <p className="pricing-checkout-feedback info" role="status" aria-live="polite">
+          Email verifie. Redirection vers le checkout du plan {planNameByCheckoutPlan[checkoutPlanIntent] || 'selectionne'}...
         </p>
       )}
       {checkoutError && (
@@ -154,106 +184,68 @@ const Pricing = () => {
 
       <section className="pricing-cards-grid">
         {plans.map((plan) => {
-          const isCurrentPlan = isAuthenticated && currentPlan === plan.plan;
-          const isExpanded = Boolean(expandedPlans[plan.plan]);
-          const topBenefitsCount = 5;
-          const visibleFeatures = isExpanded ? plan.features : plan.features?.slice(0, topBenefitsCount);
-          const canExpandFeatures = (plan.features?.length || 0) > topBenefitsCount;
-          const ctaLabel = plan.plan === 'free'
-            ? 'Continuer en gratuit'
-            : plan.plan === 'pro'
-              ? "Commencer l'essai Pro (7 jours)"
-              : "Choisir Entreprise";
+          const isCurrentPlan = isAuthenticated && currentPlan === plan.checkoutPlan;
           const targetByPlan = {
-            free: 'Idéal pour débuter sans risque',
-            pro: 'Idéal pour suivre et optimiser chaque mois',
-            enterprise: 'Idéal pour freelances qui veulent piloter CA, cashflow et perso/pro',
+            essential: 'Ideal pour se lancer et piloter son activite',
+            pro: 'Ideal pour accelerer avec un pilotage avance',
           };
 
           return (
             <article
-              key={plan.plan}
-              className={`pricing-page-card ${plan.popular ? 'popular' : ''} ${plan.enterprise ? 'enterprise' : ''}`}
+              key={plan.id}
+              className={`pricing-page-card ${plan.highlighted ? 'popular pro-spotlight' : ''}`}
             >
-              {plan.popular && <span className="badge">Recommandé</span>}
+              {plan.badge && <span className="badge">{plan.badge}</span>}
               <h2>{plan.name}</h2>
               <p className="plan-description">{plan.description}</p>
-              <p className="plan-target">{targetByPlan[plan.plan]}</p>
-              {plan.plan === 'enterprise' && (
-                <>
-                  <p className="plan-value-intro">
-                    Pensé pour indépendants : URSSAF, chiffre d'affaires, trésorerie et séparation perso/pro dans un seul espace.
-                  </p>
-                  <div className="business-separation-block" aria-label="Séparation portefeuille personnel et professionnel">
-                    <p className="business-separation-title">2 portefeuilles, 2 vues, 0 confusion</p>
-                    <div className="business-separation-icons" aria-hidden="true">
-                      <span><i className="fas fa-user"></i> Perso</span>
-                      <span><i className="fas fa-briefcase"></i> Pro</span>
-                      <span><i className="fas fa-columns"></i> Vue séparée</span>
-                    </div>
-                  </div>
-                </>
-              )}
+              <p className="plan-target">{targetByPlan[plan.id]}</p>
 
               <div className="price-line">
-                <strong>{plan.plan === 'free' ? '0' : formatPrice(plan.displayedPrice)} €</strong>
+                <strong>{formatPrice(plan.displayedPrice)} €</strong>
                 <span>{plan.periodLabel}</span>
               </div>
-              {isAnnual && plan.plan !== 'free' && (
+              {isAnnual && (
                 <p className="annual-benefit">
-                  Facturé {formatPrice(plan.annualPrice)} € / an • Économisez {plan.annualDiscountPercent}% ({plan.savings || '2 mois offerts'})
+                  Facture {formatPrice(plan.annualTotalPrice)} € / an • Economise {plan.annualDiscountPercent}%
                 </p>
               )}
 
               <ul>
-                {visibleFeatures?.map((feature) => (
-                  <li key={`${plan.plan}-${feature.text}`}>✓ {feature.text}</li>
+                {plan.featuresIncluded?.map((feature) => (
+                  <li key={`${plan.id}-${feature.text}`} className={feature.highlight ? 'feature-highlight' : ''}>
+                    <i className="fas fa-check" aria-hidden="true"></i>
+                    <span>{feature.text}</span>
+                  </li>
+                ))}
+                {plan.featuresLocked?.map((feature) => (
+                  <li key={`${plan.id}-locked-${feature}`} className="feature-locked">
+                    <i className="fas fa-lock" aria-hidden="true"></i>
+                    <span>{feature}</span>
+                  </li>
                 ))}
               </ul>
-              {canExpandFeatures && (
-                <button
-                  type="button"
-                  className="pricing-page-features-toggle"
-                  onClick={() => togglePlanFeatures(plan.plan)}
-                >
-                  {isExpanded ? 'Voir les bénéfices essentiels' : 'Voir tout'}
-                </button>
-              )}
 
               <div className="pricing-page-cta">
                 {isCurrentPlan ? (
                   <button type="button" className="btn-plan disabled" disabled>
                     Forfait actuel
                   </button>
-                ) : plan.plan === 'free' ? (
-                  <Link to={isAuthenticated ? '/dashboard' : '/register?plan=free'} className="btn-plan secondary">
-                    {ctaLabel}
-                  </Link>
                 ) : !isAuthenticated ? (
-                  <Link to={`/register?plan=${plan.plan}&cycle=${isAnnual ? 'annual' : 'monthly'}&returnTo=checkout`} className="btn-plan">
-                    {plan.plan === 'pro' ? "Créer mon compte et démarrer l'essai" : "Créer mon compte et continuer"}
+                  <Link to={`/register?plan=${plan.checkoutPlan}&displayPlan=${plan.id}&cycle=${isAnnual ? 'annual' : 'monthly'}&returnTo=checkout`} className="btn-plan">
+                    {plan.cta}
                   </Link>
                 ) : (
                   <button
                     type="button"
-                    className={`btn-plan ${checkoutLoading === plan.plan ? 'is-loading' : ''}`}
+                    className={`btn-plan ${checkoutLoading === plan.id ? 'is-loading' : ''}`}
                     onClick={() => handleCheckout(plan)}
-                    disabled={checkoutLoading === plan.plan}
-                    aria-busy={checkoutLoading === plan.plan}
+                    disabled={checkoutLoading === plan.id}
+                    aria-busy={checkoutLoading === plan.id}
                   >
-                    {checkoutLoading === plan.plan ? 'Ouverture du checkout sécurisé...' : ctaLabel}
+                    {checkoutLoading === plan.id ? 'Ouverture du checkout securise...' : plan.cta}
                   </button>
                 )}
-                {plan.plan === 'pro' && (
-                  <div className="pricing-trial-reassurance" aria-label="Réassurance essai Pro">
-                    <ul>
-                      <li>Démarrage gratuit</li>
-                      <li>Annulation en 1 clic</li>
-                      <li>Paiement sécurisé Stripe</li>
-                    </ul>
-                    <p>À la fin des 7 jours, vous choisissez de vous abonner.</p>
-                  </div>
-                )}
+                <p className="pricing-card-subtext">{plan.ctaSubtext}</p>
               </div>
             </article>
           );
@@ -271,15 +263,15 @@ const Pricing = () => {
         <article className="pricing-objection-item">
           <i className="fas fa-undo-alt" aria-hidden="true"></i>
           <div>
-            <h3>Satisfait ou remboursé</h3>
-            <p>Garantie de remboursement 30 jours sur les plans payants.</p>
+            <h3>Aucune migration bancaire obligatoire</h3>
+            <p>Vous pouvez commencer sans connexion bancaire et garder le contrôle de vos données.</p>
           </div>
         </article>
         <article className="pricing-objection-item">
           <i className="fas fa-lock" aria-hidden="true"></i>
           <div>
-            <h3>Paiement sécurisé</h3>
-            <p>Checkout chiffré et partenaires de paiement reconnus.</p>
+            <h3>Données hébergées en France</h3>
+            <p>Checkout sécurisé et protection des données conforme RGPD.</p>
           </div>
         </article>
       </section>

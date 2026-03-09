@@ -25,7 +25,7 @@ const Statistics = () => {
   const { t, i18n } = useTranslation();
   const { user, logout } = useAuth();
   const { isDark, toggleTheme } = useTheme();
-  const { currentPlan } = useSubscription();
+  const { plan } = useSubscription();
   const toast = useToast();
   const navigate = useNavigate();
   const [budgets, setBudgets] = useState([]);
@@ -36,7 +36,7 @@ const Statistics = () => {
   });
 
   const isEn = i18n.language === 'en';
-  const hasEnterprise = currentPlan === 'enterprise';
+  const hasEnterprise = plan === 'pro';
 
   const getMonthDisplay = useCallback((monthIndex) => {
     return t(`dashboard.months.${MONTHS_KEYS[monthIndex]}`);

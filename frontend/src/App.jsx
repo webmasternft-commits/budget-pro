@@ -1,18 +1,19 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
-import { BrowserRouter, Routes, Route, Navigate, useNavigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from './context/AuthContext';
 import FEATURE_FLAGS from './config/featureFlags';
 import AuroraMeshBackground from './components/AuroraMeshBackground';
 
 // Lazy loading des pages pour améliorer les performances
+const Maintenance = lazy(() => import('./pages/Maintenance'));
 const LandingPage = lazy(() => import('./pages/LandingPage'));
+const Pricing = lazy(() => import('./pages/Pricing'));
 const Login = lazy(() => import('./pages/Login'));
 const Register = lazy(() => import('./pages/Register'));
 const ForgotPassword = lazy(() => import('./pages/ForgotPassword'));
 const ResetPassword = lazy(() => import('./pages/ResetPassword'));
 const VerifyEmail = lazy(() => import('./pages/VerifyEmail'));
-const Pricing = lazy(() => import('./pages/Pricing'));
-const CheckoutSuccess = lazy(() => import('./pages/CheckoutSuccess'));
+const Welcome = lazy(() => import('./pages/Welcome'));
 const Dashboard = lazy(() => import('./pages/Dashboard'));
 const Statistics = lazy(() => import('./pages/Statistics'));
 const Demo = lazy(() => import('./pages/Demo'));
@@ -31,12 +32,13 @@ const Cookies = lazy(() => import('./pages/Cookies'));
 const Legal = lazy(() => import('./pages/Legal'));
 
 // Pages ressources
-const Blog = lazy(() => import('./pages/Blog'));
-const BlogArticle = lazy(() => import('./pages/BlogArticle'));
 const Guides = lazy(() => import('./pages/Guides'));
 const Api = lazy(() => import('./pages/Api'));
 const Support = lazy(() => import('./pages/Support'));
+const Blog = lazy(() => import('./pages/Blog'));
+const BlogArticle = lazy(() => import('./pages/BlogArticle'));
 const OutilsHub = lazy(() => import('./pages/OutilsHub'));
+const OutilSimulateurRevenuFreelance = lazy(() => import('./pages/OutilSimulateurRevenuFreelance'));
 const OutilSimulateurBudget = lazy(() => import('./pages/OutilSimulateurBudget'));
 const OutilSimulateurEpargne = lazy(() => import('./pages/OutilSimulateurEpargne'));
 const OutilSimulateurResteAVivre = lazy(() => import('./pages/OutilSimulateurResteAVivre'));
@@ -56,7 +58,7 @@ const PageLoader = () => (
   </div>
 );
 
-// Route protégée
+// Route protégée: auth uniquement
 const PrivateRoute = ({ children }) => {
   const { isAuthenticated, loading } = useAuth();
 
@@ -69,7 +71,11 @@ const PrivateRoute = ({ children }) => {
     );
   }
 
-  return isAuthenticated ? children : <Navigate to="/login" />;
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace />;
+  }
+
+  return children;
 };
 
 // Route publique (redirige vers dashboard si déjà connecté)
@@ -86,6 +92,37 @@ const PublicRoute = ({ children }) => {
   }
 
   return !isAuthenticated ? children : <Navigate to="/dashboard" />;
+};
+
+const AuthOnlyRoute = ({ children }) => {
+  const { isAuthenticated, loading } = useAuth();
+  const location = useLocation();
+
+  if (loading) {
+    return (
+      <div className="loading-screen">
+        <div className="loader-spinner"></div>
+        <p>Chargement...</p>
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    const existingParams = new URLSearchParams(location.search || '');
+    if (!existingParams.has('returnTo')) {
+      const normalizedPath = String(location.pathname || '').replace(/^\/+/, '');
+      if (normalizedPath) {
+        existingParams.set('returnTo', normalizedPath);
+        if (normalizedPath === 'demo' && !existingParams.has('from')) {
+          existingParams.set('from', 'demo');
+        }
+      }
+    }
+    const query = existingParams.toString();
+    return <Navigate to={`/login${query ? `?${query}` : ''}`} replace />;
+  }
+
+  return children;
 };
 
 function KeyboardShortcuts() {
@@ -201,11 +238,35 @@ function App() {
           />
           <Route
             path="/pricing"
-            element={<Pricing />}
+            element={
+              <PrivateRoute>
+                <Pricing />
+              </PrivateRoute>
+            }
           />
           <Route
             path="/checkout/success"
-            element={<CheckoutSuccess />}
+            element={
+              <PrivateRoute>
+                <Welcome />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/welcome"
+            element={
+              <PrivateRoute>
+                <Welcome />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/onboarding"
+            element={
+              <PrivateRoute>
+                <Welcome />
+              </PrivateRoute>
+            }
           />
           <Route 
             path="/dashboard" 
@@ -223,8 +284,26 @@ function App() {
               </PrivateRoute>
             } 
           />
-          <Route path="/" element={<LandingPage />} />
-          <Route path="/demo" element={<Demo />} />
+          <Route
+            path="/"
+            element={
+              <LandingPage />
+            }
+          />
+          <Route
+            path="/landing"
+            element={
+              <LandingPage />
+            }
+          />
+          <Route
+            path="/demo"
+            element={
+              <AuthOnlyRoute>
+                <Demo />
+              </AuthOnlyRoute>
+            }
+          />
           <Route path="/share/:token" element={FEATURE_FLAGS.SHARE_ENABLED ? <SharePage /> : <NotFound />} />
           
           {/* Pages statiques */}
@@ -240,12 +319,19 @@ function App() {
           <Route path="/legal" element={<Legal />} />
           
           {/* Pages ressources */}
-          <Route path="/blog" element={<Blog />} />
-          <Route path="/blog/:slug" element={<BlogArticle />} />
+          <Route
+            path="/blog"
+            element={<Blog />}
+          />
+          <Route
+            path="/blog/:slug"
+            element={<BlogArticle />}
+          />
           <Route path="/guides" element={<Guides />} />
           <Route path="/api" element={<Api />} />
           <Route path="/support" element={<Support />} />
           <Route path="/outils" element={FEATURE_FLAGS.SEO_TOOLS_ENABLED ? <OutilsHub /> : <NotFound />} />
+          <Route path="/outils/simulateur-revenu-net" element={FEATURE_FLAGS.SEO_TOOLS_ENABLED ? <OutilSimulateurRevenuFreelance /> : <NotFound />} />
           <Route path="/outils/simulateur-budget" element={FEATURE_FLAGS.SEO_TOOLS_ENABLED ? <OutilSimulateurBudget /> : <NotFound />} />
           <Route path="/outils/simulateur-epargne" element={FEATURE_FLAGS.SEO_TOOLS_ENABLED ? <OutilSimulateurEpargne /> : <NotFound />} />
           <Route path="/outils/simulateur-reste-a-vivre" element={FEATURE_FLAGS.SEO_TOOLS_ENABLED ? <OutilSimulateurResteAVivre /> : <NotFound />} />

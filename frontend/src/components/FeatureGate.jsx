@@ -204,9 +204,8 @@ export const PlanBadge = ({ plan, size = 'small' }) => {
   const planName = getPlanDisplayName(plan);
   
   const colors = {
-    free: 'badge-free',
-    enterprise: 'badge-plus',
-    pro: 'badge-pro',
+    essential: 'badge-pro',
+    pro: 'badge-plus',
   };
 
   return (

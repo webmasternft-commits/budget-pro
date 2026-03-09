@@ -451,7 +451,7 @@ const CATEGORY_IMAGES = {
     'https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=1200&h=630&fit=crop',
     'https://images.unsplash.com/photo-1586486855514-8c633cc6fd38?w=1200&h=630&fit=crop',
     'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=1200&h=630&fit=crop',
-    'https://images.unsplash.com/photo-1556741533-f6acd647b8bf?w=1200&h=630&fit=crop',
+    'https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=1200&h=630&fit=crop',
     'https://images.unsplash.com/photo-1450101499163-c8848c66ca85?w=1200&h=630&fit=crop',
   ],
   organisation: [
@@ -695,11 +695,12 @@ export const getAllPosts = async (req, res) => {
     // Validation et sanitization des paramètres
     const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 20, 1), 100);
     const offset = Math.max(parseInt(req.query.offset, 10) || 0, 0);
+    const searchQuery = String(req.query.q || '').trim().slice(0, 80);
 
     // Validation de la catégorie (whitelist)
     const safeCategory = category && isAllowedCategory(category) ? category : null;
 
-    const cacheKey = `posts:${safeCategory || 'all'}:${limit}:${offset}`;
+    const cacheKey = `posts:${safeCategory || 'all'}:${searchQuery || 'none'}:${limit}:${offset}`;
     const cached = cacheGet(cacheKey);
     if (cached) {
       res.set('X-Cache', 'HIT');
@@ -709,6 +710,14 @@ export const getAllPosts = async (req, res) => {
     const where = { published: true };
     if (safeCategory) {
       where.category = safeCategory;
+    }
+    if (searchQuery) {
+      where.OR = [
+        { title: { contains: searchQuery, mode: 'insensitive' } },
+        { excerpt: { contains: searchQuery, mode: 'insensitive' } },
+        { content: { contains: searchQuery, mode: 'insensitive' } },
+        { tags: { has: searchQuery } },
+      ];
     }
 
     const posts = await prisma.blogPost.findMany({

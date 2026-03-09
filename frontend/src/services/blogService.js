@@ -13,9 +13,10 @@ const normalizeServiceResponse = (response) => {
 export const blogService = {
   // Récupérer tous les articles
   async getAllPosts(params = {}) {
-    const { category, limit = 20, offset = 0 } = params;
+    const { category, q, limit = 20, offset = 0 } = params;
     const queryParams = new URLSearchParams();
     if (category) queryParams.append('category', category);
+    if (q) queryParams.append('q', q);
     queryParams.append('limit', limit);
     queryParams.append('offset', offset);
     

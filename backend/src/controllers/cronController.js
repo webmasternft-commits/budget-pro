@@ -6,6 +6,7 @@ import {
   sendTrialReminderLastDay,
   sendTrialExpiredEmail
 } from '../lib/emailService.js';
+import { sendChargeReminderBatch } from '../lib/charges/reminderService.js';
 
 /**
  * Tâche CRON pour envoyer les emails de rappel d'essai
@@ -48,7 +49,7 @@ export const processTrialReminders = async (req, res) => {
         trialEndsAt: { not: null },
         OR: [
           { subscription: null },
-          { subscription: { plan: 'free' } }
+          { subscription: { status: { notIn: ['active', 'trialing'] } } }
         ]
       },
       include: {
@@ -59,7 +60,7 @@ export const processTrialReminders = async (req, res) => {
     for (const user of usersInTrial) {
       // Si l'utilisateur a un abonnement payant actif, on skip
       if (user.subscription && 
-          ['pro', 'enterprise'].includes(user.subscription.plan) &&
+          ['essential', 'pro', 'enterprise'].includes(user.subscription.plan) &&
           ['active', 'trialing'].includes(user.subscription.status)) {
         continue;
       }
@@ -160,7 +161,7 @@ export const checkTrialStatus = async (userId) => {
 
     // Si l'utilisateur a un abonnement payant actif
     if (user.subscription && 
-        ['pro', 'enterprise'].includes(user.subscription.plan) &&
+        ['essential', 'pro', 'enterprise'].includes(user.subscription.plan) &&
         ['active', 'trialing'].includes(user.subscription.status)) {
       return { 
         isExpired: false, 
@@ -193,7 +194,106 @@ export const checkTrialStatus = async (userId) => {
   }
 };
 
+/**
+ * Cron de rappels d'echeances charges (J-15 et J-3)
+ */
+export const processChargeReminders = async (req, res) => {
+  const startedAt = Date.now();
+  try {
+    const headerSecret = req.headers['x-cron-secret'];
+    const authHeader = req.headers.authorization;
+    const bearerSecret = authHeader?.startsWith('Bearer ') ? authHeader.slice(7).trim() : null;
+    const cronSecret = headerSecret || bearerSecret;
+
+    if (!cronSecret || !process.env.CRON_SECRET) {
+      return res.status(401).json({ success: false, message: 'Unauthorized' });
+    }
+
+    const secretBuffer = Buffer.from(cronSecret);
+    const envSecretBuffer = Buffer.from(process.env.CRON_SECRET);
+    if (secretBuffer.length !== envSecretBuffer.length || !crypto.timingSafeEqual(secretBuffer, envSecretBuffer)) {
+      return res.status(401).json({ success: false, message: 'Unauthorized' });
+    }
+
+    const now = new Date();
+    const candidates = await prisma.chargeSchedule.findMany({
+      where: {
+        status: { in: ['pending', 'overdue'] },
+      },
+      include: {
+        user: {
+          select: {
+            email: true,
+            firstName: true,
+          },
+        },
+      },
+    });
+
+    const reminders = [];
+    for (const item of candidates) {
+      const due = new Date(item.dueDate);
+      const days = Math.ceil((due.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+      if (days === 15 && !item.reminder15SentAt) {
+        reminders.push({
+          scheduleId: item.id,
+          userId: item.userId,
+          email: item.user?.email,
+          firstName: item.user?.firstName,
+          type: item.type,
+          label: item.label,
+          amountEstimated: Number(item.amountEstimated || 0),
+          dueDate: item.dueDate,
+          daysRemaining: 15,
+        });
+      }
+      if (days === 3 && !item.reminder3SentAt) {
+        reminders.push({
+          scheduleId: item.id,
+          userId: item.userId,
+          email: item.user?.email,
+          firstName: item.user?.firstName,
+          type: item.type,
+          label: item.label,
+          amountEstimated: Number(item.amountEstimated || 0),
+          dueDate: item.dueDate,
+          daysRemaining: 3,
+        });
+      }
+    }
+
+    if (reminders.length > 0) {
+      await sendChargeReminderBatch(reminders);
+      for (const item of reminders) {
+        await prisma.chargeSchedule.update({
+          where: { id: item.scheduleId },
+          data: item.daysRemaining === 15
+            ? { reminder15SentAt: new Date() }
+            : { reminder3SentAt: new Date() },
+        });
+      }
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: 'Charge reminders processed',
+      data: {
+        remindersSent: reminders.length,
+        durationMs: Date.now() - startedAt,
+      },
+    });
+  } catch (error) {
+    console.error('processChargeReminders error:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Error processing charge reminders',
+      durationMs: Date.now() - startedAt,
+    });
+  }
+};
+
 export default {
   processTrialReminders,
-  checkTrialStatus
+  checkTrialStatus,
+  processChargeReminders,
 };

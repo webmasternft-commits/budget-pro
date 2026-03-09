@@ -15,11 +15,11 @@ const CHECKOUT_REDIRECT_BASE_URL = (
 ).trim().replace(/\/+$/, '');
 
 const STRIPE_PRICE_IDS = Object.freeze({
-  pro: Object.freeze({
+  essential: Object.freeze({
     monthly: process.env.STRIPE_PRICE_ID_PRO_MONTHLY || process.env.STRIPE_PRICE_ID_PRO || 'price_1SxW89EUgsgx33NQY7X5KRN7',
     annual: process.env.STRIPE_PRICE_ID_PRO_ANNUAL || 'price_1SxW9hEUgsgx33NQS6wuR9JK',
   }),
-  enterprise: Object.freeze({
+  pro: Object.freeze({
     monthly: process.env.STRIPE_PRICE_ID_ENTERPRISE_MONTHLY || process.env.STRIPE_PRICE_ID_BUSINESS || 'price_1SxZwwEUgsgx33NQfeFeqAZY',
     annual: process.env.STRIPE_PRICE_ID_ENTERPRISE_ANNUAL || 'price_1SxZyGEUgsgx33NQijxjo8oY',
   }),
@@ -34,12 +34,32 @@ const PLAN_BY_PRICE_ID = Object.freeze(
   }, {})
 );
 
+const normalizeCheckoutPlan = (plan) => {
+  const safePlan = String(plan || '').toLowerCase();
+  if (safePlan === 'enterprise') return 'pro';
+  if (safePlan === 'essential' || safePlan === 'pro') return safePlan;
+  return null;
+};
+
+const normalizeStoredPlan = (plan) => {
+  const safePlan = String(plan || '').toLowerCase();
+  if (safePlan === 'enterprise') return 'pro';
+  if (safePlan === 'free') return null;
+  if (safePlan === 'essential' || safePlan === 'pro') return safePlan;
+  return null;
+};
+
 export const resolveCheckoutPriceId = (plan, billingCycle) => {
-  if (!plan || plan === 'free') return null;
-  return STRIPE_PRICE_IDS[plan]?.[billingCycle] || null;
+  const normalizedPlan = normalizeCheckoutPlan(plan);
+  if (!normalizedPlan) return null;
+  return STRIPE_PRICE_IDS[normalizedPlan]?.[billingCycle] || null;
 };
 
 export const resolvePlanFromPriceId = (priceId) => PLAN_BY_PRICE_ID[priceId] || null;
+const buildCheckoutIdempotencyKey = (userId, plan, billingCycle) => {
+  const minuteBucket = new Date().toISOString().slice(0, 16);
+  return `checkout:${userId}:${plan}:${billingCycle}:${minuteBucket}`;
+};
 
 // Database-backed webhook idempotency (works with serverless/multiple instances)
 async function isEventProcessed(eventId) {
@@ -83,14 +103,15 @@ export const createCheckoutSession = async (req, res) => {
     const safePlan = String(plan || '').toLowerCase();
     const safeBillingCycle = String(billingCycle || '').toLowerCase();
 
-    if (safePlan === 'free') {
+    const normalizedPlan = normalizeCheckoutPlan(safePlan);
+    if (!normalizedPlan) {
       return res.status(400).json({
         success: false,
-        message: 'Le plan gratuit ne nécessite pas de checkout Stripe'
+        message: 'Plan de checkout invalide'
       });
     }
 
-    const resolvedPriceId = resolveCheckoutPriceId(safePlan, safeBillingCycle);
+    const resolvedPriceId = resolveCheckoutPriceId(normalizedPlan, safeBillingCycle);
     if (!resolvedPriceId) {
       return res.status(400).json({
         success: false,
@@ -122,14 +143,22 @@ export const createCheckoutSession = async (req, res) => {
       });
       customerId = customer.id;
 
-      // Update user with Stripe customer ID
-      await prisma.user.update({
-        where: { id: userId },
+      // Limiter la race condition sur la création de customer Stripe.
+      const updated = await prisma.user.updateMany({
+        where: { id: userId, stripeCustomerId: null },
         data: { stripeCustomerId: customerId }
       });
+      if (updated.count === 0) {
+        const latestUser = await prisma.user.findUnique({
+          where: { id: userId },
+          select: { stripeCustomerId: true }
+        });
+        customerId = latestUser?.stripeCustomerId || customerId;
+      }
     }
 
     // Create Checkout Session
+    const idempotencyKey = buildCheckoutIdempotencyKey(user.id, safePlan, safeBillingCycle);
     const session = await stripe.checkout.sessions.create({
       customer: customerId,
       payment_method_types: ['card'],
@@ -140,21 +169,22 @@ export const createCheckoutSession = async (req, res) => {
         },
       ],
       mode: 'subscription',
-      success_url: `${CHECKOUT_REDIRECT_BASE_URL}/checkout/success?session_id={CHECKOUT_SESSION_ID}&plan=${safePlan}&cycle=${safeBillingCycle}`,
-      cancel_url: `${CHECKOUT_REDIRECT_BASE_URL}/pricing?canceled=true&plan=${safePlan}&cycle=${safeBillingCycle}`,
+      success_url: `${CHECKOUT_REDIRECT_BASE_URL}/welcome?session_id={CHECKOUT_SESSION_ID}&plan=${normalizedPlan}&cycle=${safeBillingCycle}`,
+      cancel_url: `${CHECKOUT_REDIRECT_BASE_URL}/pricing?canceled=true&plan=${normalizedPlan}&cycle=${safeBillingCycle}`,
       metadata: {
         userId: user.id,
-        plan: safePlan,
+        plan: normalizedPlan,
         billingCycle: safeBillingCycle
       },
       subscription_data: {
-        trial_period_days: 7,
         metadata: {
           userId: user.id,
-          plan: safePlan,
+          plan: normalizedPlan,
           billingCycle: safeBillingCycle
         }
       }
+    }, {
+      idempotencyKey
     });
 
     res.json({
@@ -232,16 +262,22 @@ export const getSubscription = async (req, res) => {
         success: true,
         data: {
           subscription: null,
-          plan: 'free'
+          plan: null
         }
       });
     }
 
+    const normalizedPlan = normalizeStoredPlan(subscription.plan);
+    const normalizedSubscription = {
+      ...subscription,
+      plan: normalizedPlan,
+    };
+
     res.json({
       success: true,
       data: {
-        subscription,
-        plan: subscription.plan
+        subscription: normalizedSubscription,
+        plan: normalizedPlan
       }
     });
   } catch (error) {
@@ -368,18 +404,26 @@ async function handleSubscriptionUpdate(subscription) {
 
   const priceId = subscriptionItem.price.id;
   const inferredPlan = resolvePlanFromPriceId(priceId);
-  const plan = subscription.metadata?.plan || inferredPlan;
+  let plan = subscription.metadata?.plan || inferredPlan;
   if (!plan) {
-    throw new Error('Unable to infer plan from metadata or price id - subscription: ' + subscription.id);
+    const existingSub = await prisma.subscription.findUnique({
+      where: { userId },
+      select: { plan: true }
+    });
+    plan = existingSub?.plan || null;
   }
-
+  const normalizedPlan = normalizeStoredPlan(plan);
+  if (!normalizedPlan) {
+    console.warn(`[WEBHOOK] Unable to infer plan for subscription ${subscription.id}, event is skipped`);
+    return;
+  }
   const subscriptionData = {
     userId,
     stripeSubscriptionId: subscription.id,
     stripePriceId: priceId,
     stripeProductId: subscriptionItem.price.product,
     status: subscription.status,
-    plan: plan || 'pro',
+    plan: normalizedPlan,
     currentPeriodStart: new Date(subscription.current_period_start * 1000),
     currentPeriodEnd: new Date(subscription.current_period_end * 1000),
     cancelAtPeriodEnd: subscription.cancel_at_period_end,

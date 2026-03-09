@@ -8,13 +8,46 @@ import {
   hasFeature as checkFeature, 
   getPlanLimits, 
   isLimitReached,
-  getUpgradePlan,
-  getPlanDisplayName,
-  isPaidPlan,
   comparePlans
 } from '../config/subscriptionConfig';
 
 const SubscriptionContext = createContext(null);
+const ACTIVE_STATUSES = ['active', 'trialing'];
+const LEGACY_PLAN_TO_CANONICAL = {
+  essential: 'essential',
+  pro: 'essential',
+  enterprise: 'pro',
+};
+const CANONICAL_TO_LEGACY_FEATURE_PLAN = {
+  essential: 'pro',
+  pro: 'enterprise',
+};
+
+const FEATURES_BY_CANONICAL_PLAN = {
+  essential: {
+    maxClients: 5,
+    coachAI: false,
+    advancedAlerts: false,
+    gamificationFull: false,
+    exports: ['csv', 'pdf'],
+    prioritySupport: false,
+  },
+  pro: {
+    maxClients: -1,
+    coachAI: true,
+    advancedAlerts: true,
+    gamificationFull: true,
+    exports: ['csv', 'pdf'],
+    prioritySupport: true,
+  },
+};
+
+const normalizeStatus = (status) => {
+  const safeStatus = String(status || '').toLowerCase();
+  if (!safeStatus) return 'cancelled';
+  if (safeStatus === 'canceled') return 'cancelled';
+  return safeStatus;
+};
 
 export const SubscriptionProvider = ({ children }) => {
   const { isAuthenticated, user } = useAuth();
@@ -70,18 +103,18 @@ export const SubscriptionProvider = ({ children }) => {
         if (subscriptionData.subscription) {
           setSubscription({
             ...subscriptionData.subscription,
-            plan: subscriptionData.plan || subscriptionData.subscription.plan || PLANS.FREE
+            plan: subscriptionData.plan || subscriptionData.subscription.plan || null
           });
         } else {
-          // Pas d'abonnement, utiliser le plan gratuit
-          setSubscription({ plan: subscriptionData.plan || PLANS.FREE, status: 'active' });
+          // Pas d'abonnement actif: accès dashboard verrouillé.
+          setSubscription({ plan: subscriptionData.plan || null, status: 'cancelled' });
         }
       } else {
         // Erreur lors de la récupération de l'abonnement
         console.error('Erreur lors de la récupération de l\'abonnement:', subResult.reason);
         setError(subResult.reason?.message || 'Erreur de chargement');
-        // Par défaut, on met le plan gratuit en cas d'erreur
-        setSubscription({ plan: PLANS.FREE, status: 'active' });
+        // Par défaut, on ne donne pas d'accès premium.
+        setSubscription({ plan: null, status: 'cancelled' });
       }
 
       // Traiter le résultat du trial (les erreurs sont déjà gérées dans fetchTrialStatus)
@@ -91,7 +124,7 @@ export const SubscriptionProvider = ({ children }) => {
     } catch (err) {
       console.error('Erreur inattendue:', err);
       setError(err.message);
-      setSubscription({ plan: PLANS.FREE, status: 'active' });
+      setSubscription({ plan: null, status: 'cancelled' });
     } finally {
       setLoading(false);
     }
@@ -109,13 +142,15 @@ export const SubscriptionProvider = ({ children }) => {
   }, [fetchTrialStatus, fetchSubscription]);
 
   // Plan actuel de l'utilisateur
-  const currentPlan = subscription?.plan || PLANS.FREE;
+  const currentPlan = LEGACY_PLAN_TO_CANONICAL[subscription?.plan] || null;
+  const canonicalPlan = LEGACY_PLAN_TO_CANONICAL[currentPlan] || null;
   
   // Statut de l'abonnement
-  const subscriptionStatus = subscription?.status || 'active';
+  const subscriptionStatus = normalizeStatus(subscription?.status);
   
   // Vérifier si l'abonnement est actif
-  const isActive = ['active', 'trialing'].includes(subscriptionStatus);
+  const isActive = ACTIVE_STATUSES.includes(subscriptionStatus);
+  const hasDashboardAccess = Boolean(canonicalPlan) && isActive;
   
   // Vérifier si en période d'essai
   const isTrialing = subscriptionStatus === 'trialing';
@@ -125,30 +160,34 @@ export const SubscriptionProvider = ({ children }) => {
     ? new Date(subscription.currentPeriodEnd) 
     : null;
 
+  const getLegacyFeaturePlan = useCallback((canonicalPlan) => {
+    if (!canonicalPlan) return null;
+    return CANONICAL_TO_LEGACY_FEATURE_PLAN[canonicalPlan] || null;
+  }, []);
+
   // Vérifier si une feature est disponible
   const hasFeature = useCallback((feature) => {
-    if (!isActive && isPaidPlan(currentPlan)) {
-      // Si l'abonnement n'est pas actif et c'est un plan payant, 
-      // on revient aux features du plan gratuit
-      return checkFeature(PLANS.FREE, feature);
+    if (!isActive || !currentPlan) {
+      return false;
     }
-    return checkFeature(currentPlan, feature);
-  }, [currentPlan, isActive]);
+    const legacyFeaturePlan = getLegacyFeaturePlan(currentPlan);
+    return legacyFeaturePlan ? checkFeature(legacyFeaturePlan, feature) : false;
+  }, [currentPlan, isActive, getLegacyFeaturePlan]);
 
   // Vérifier si une limite est atteinte
   const checkLimit = useCallback((limitKey, currentValue) => {
-    const effectivePlan = isActive ? currentPlan : PLANS.FREE;
+    const effectivePlan = isActive && currentPlan ? getLegacyFeaturePlan(currentPlan) : getLegacyFeaturePlan('essential');
     return isLimitReached(effectivePlan, limitKey, currentValue);
-  }, [currentPlan, isActive]);
+  }, [currentPlan, isActive, getLegacyFeaturePlan]);
 
   // Récupérer les limites du plan
   const getLimits = useCallback(() => {
-    const effectivePlan = isActive ? currentPlan : PLANS.FREE;
+    const effectivePlan = isActive && currentPlan ? getLegacyFeaturePlan(currentPlan) : getLegacyFeaturePlan('essential');
     return getPlanLimits(effectivePlan);
-  }, [currentPlan, isActive]);
+  }, [currentPlan, isActive, getLegacyFeaturePlan]);
 
   // Récupérer le plan de mise à niveau
-  const upgradePlan = getUpgradePlan(currentPlan);
+  const upgradePlan = !currentPlan ? 'essential' : currentPlan === 'essential' ? 'pro' : null;
 
   // Ouvrir le portail Stripe pour gérer l'abonnement
   const openBillingPortal = useCallback(async () => {
@@ -219,11 +258,15 @@ export const SubscriptionProvider = ({ children }) => {
     error,
     
     // Infos du plan
+    plan: canonicalPlan,
+    status: subscriptionStatus,
+    features: hasDashboardAccess ? FEATURES_BY_CANONICAL_PLAN[canonicalPlan] : null,
+    hasDashboardAccess,
     currentPlan,
-    planName: getPlanDisplayName(currentPlan),
+    planName: currentPlan === 'pro' ? 'Pro' : currentPlan === 'essential' ? 'Essentiel' : 'Aucun plan',
     isActive,
     isTrialing,
-    isPaid: isPaidPlan(currentPlan),
+    isPaid: Boolean(currentPlan) && isActive,
     currentPeriodEnd,
     subscriptionStatus,
     

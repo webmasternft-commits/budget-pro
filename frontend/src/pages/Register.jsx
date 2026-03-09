@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
@@ -8,6 +8,7 @@ import LanguageSelector from '../components/LanguageSelector';
 import { trackSignup, trackSignupStepCompleted, trackTrialStarted } from '../lib/analytics';
 import { runDemoOnboarding } from '../services/demoOnboardingService';
 import SEOHead from '../components/SEOHead';
+import { normalizeBillingCycle, resolveCheckoutPlanFromIntent } from '../lib/checkoutIntent';
 import './Auth.css';
 import './Auth-aurora.css';
 
@@ -35,12 +36,41 @@ const Register = () => {
 
   const isDemoSignup = searchParams.get('from') === 'demo';
   const demoAction = searchParams.get('action');
-  const planIntent = (searchParams.get('plan') || '').toLowerCase();
-  const billingCycleIntent = (searchParams.get('cycle') || 'monthly').toLowerCase();
-  const returnIntent = (searchParams.get('returnTo') || '').toLowerCase();
-  const hasCheckoutIntent = returnIntent === 'checkout' && ['pro', 'enterprise'].includes(planIntent);
+  const [checkoutIntent, setCheckoutIntent] = useState(() => {
+    const rawPlan = (searchParams.get('plan') || '').toLowerCase();
+    const displayPlan = (searchParams.get('displayPlan') || '').toLowerCase();
+    return {
+      plan: resolveCheckoutPlanFromIntent({ rawPlan, displayPlan }),
+      cycle: normalizeBillingCycle(searchParams.get('period') || searchParams.get('cycle') || 'monthly'),
+      returnTo: (searchParams.get('returnTo') || '').toLowerCase(),
+      displayPlan,
+    };
+  });
+  const { plan: planIntent, cycle: billingCycleIntent, returnTo: returnIntent, displayPlan: displayPlanIntent } = checkoutIntent;
+
+  useEffect(() => {
+    const rawPlan = (searchParams.get('plan') || '').toLowerCase();
+    const displayPlan = (searchParams.get('displayPlan') || '').toLowerCase();
+    setCheckoutIntent({
+      plan: resolveCheckoutPlanFromIntent({ rawPlan, displayPlan }),
+      cycle: normalizeBillingCycle(searchParams.get('period') || searchParams.get('cycle') || 'monthly'),
+      returnTo: (searchParams.get('returnTo') || '').toLowerCase(),
+      displayPlan,
+    });
+  }, [searchParams]);
+  const hasCheckoutIntent = Boolean(planIntent) || returnIntent === 'checkout';
   const CHECKOUT_INTENT_STORAGE_KEY = 'pendingCheckoutIntent';
+  const POST_VERIFY_REDIRECT_STORAGE_KEY = 'pendingPostVerifyRedirect';
+  const displayPlanForLinks = displayPlanIntent || (planIntent === 'pro' ? 'pro' : planIntent === 'essential' ? 'essential' : '');
+  const loginLink = hasCheckoutIntent
+    ? `/login?plan=${planIntent || 'pro'}${displayPlanForLinks ? `&displayPlan=${displayPlanForLinks}` : ''}&cycle=${billingCycleIntent}`
+    : returnIntent === 'demo'
+      ? '/login?returnTo=demo'
+    : '/login';
   const resolvePostSignupRedirect = () => {
+    if (returnIntent === 'demo') {
+      return '/demo';
+    }
     switch (demoAction) {
       case 'coach':
       case 'missions':
@@ -49,7 +79,7 @@ const Register = () => {
       case 'save':
       case 'history':
       default:
-        return '/dashboard';
+        return '/pricing?source=post-signup';
     }
   };
 
@@ -245,9 +275,14 @@ const Register = () => {
       if (result?.requiresVerification) {
         if (hasCheckoutIntent) {
           localStorage.setItem(CHECKOUT_INTENT_STORAGE_KEY, JSON.stringify({
-            plan: planIntent,
+            plan: planIntent || 'pro',
             cycle: billingCycleIntent,
             returnTo: 'checkout',
+            createdAt: Date.now(),
+          }));
+        } else if (returnIntent === 'demo') {
+          localStorage.setItem(POST_VERIFY_REDIRECT_STORAGE_KEY, JSON.stringify({
+            returnTo: 'demo',
             createdAt: Date.now(),
           }));
         }
@@ -268,7 +303,7 @@ const Register = () => {
           await runDemoOnboarding();
         }
         if (hasCheckoutIntent) {
-          navigate(`/pricing?plan=${planIntent}&cycle=${billingCycleIntent}&from=register`);
+          navigate(`/pricing?plan=${planIntent || 'pro'}&cycle=${billingCycleIntent}&from=register&autoCheckout=1`);
         } else {
           navigate(resolvePostSignupRedirect());
         }
@@ -293,7 +328,7 @@ const Register = () => {
           description="Finalisez votre inscription BudgetPro et verifiez votre email pour activer votre compte."
           path="/register"
           canonicalPath="/register"
-          image="https://budgetpro.fr/og/landing.png"
+          image="https://budgetpro.fr/og-image.jpg"
           noindex
         />
         <div className="auth-bg-elements">
@@ -349,7 +384,7 @@ const Register = () => {
         title="Inscription - BudgetPro"
         description="Creez votre compte BudgetPro en quelques etapes pour commencer a gerer votre budget sans engagement."
         path="/register"
-        image="https://budgetpro.fr/og/landing.png"
+        image="https://budgetpro.fr/og-image.jpg"
         noindex
       />
       {/* Background Elements */}
@@ -382,6 +417,7 @@ const Register = () => {
             </div>
             <h1>{t('common.startFree')}</h1>
             <p>{t('auth.registerSubtitle')}</p>
+            <p className="auth-branding-focus">Compte pret en 2 min pour suivre CA, charges et tresorerie.</p>
             
             <div className="auth-benefits">
               <div className="auth-benefit">
@@ -423,7 +459,7 @@ const Register = () => {
               <p>{`Etape ${step} sur 2`}</p>
               {hasCheckoutIntent && (
                 <p className="auth-intent-banner" role="status">
-                  Vous activez le plan {planIntent === 'enterprise' ? 'Entreprise' : 'Pro'} ({billingCycleIntent === 'annual' ? 'annuel' : 'mensuel'}) juste après cette étape.
+                  Votre espace est presque prêt: activez ensuite le plan {planIntent === 'pro' ? 'Pro' : 'Essentiel'} ({billingCycleIntent === 'annual' ? 'annuel' : 'mensuel'}).
                 </p>
               )}
             </div>
@@ -562,9 +598,10 @@ const Register = () => {
                       onBlur={handleBlur}
                     >
                       <option value="">Je completerai plus tard</option>
-                      <option value="reduce_spending">Reduire mes depenses</option>
-                      <option value="save_more">Epargner plus chaque mois</option>
-                      <option value="track_budget">Mieux suivre mon budget</option>
+                      <option value="anticipate_taxes">Anticiper mes cotisations et impots</option>
+                      <option value="smooth_cashflow">Mieux lisser ma tresorerie</option>
+                      <option value="separate_personal_business">Separer perso et pro</option>
+                      <option value="prepare_accounting_export">Preparer mon export comptable</option>
                     </select>
                   </div>
 
@@ -606,7 +643,10 @@ const Register = () => {
 
               <p className="auth-switch">
                 {t('auth.hasAccount')}{' '}
-                <Link to="/login">{t('common.login')}</Link>
+                <Link to={loginLink}>{t('common.login')}</Link>
+              </p>
+              <p className="auth-legal-note">
+                Sans engagement, suppression des donnees sur demande.
               </p>
             </form>
           </Card>

@@ -88,8 +88,8 @@ const Support = () => {
       answer: 'Allez dans Paramètres > Import de données. Vous pouvez importer des fichiers CSV, OFX ou QIF. Le système reconnaît automatiquement le format de la plupart des banques françaises.'
     },
     {
-      question: 'Le plan gratuit est-il vraiment gratuit à vie ?',
-      answer: 'Oui ! Notre plan gratuit est sans limitation de durée et sans publicité. Vous pouvez l\'utiliser aussi longtemps que vous le souhaitez. Les plans payants offrent des fonctionnalités supplémentaires mais ne sont jamais obligatoires.'
+      question: 'Puis-je utiliser BudgetPro sans abonnement ?',
+      answer: 'L\'accès au dashboard nécessite désormais un abonnement actif (Essentiel ou Pro). Vous pouvez comparer les offres sur la page tarifs et choisir le plan adapté à votre activité.'
     },
     {
       question: 'Comment contacter le support ?',

@@ -1165,7 +1165,7 @@ const BlogArticle = () => {
       "name": "BudgetPro",
       "logo": {
         "@type": "ImageObject",
-        "url": "https://budgetpro.fr/mascots/tiger/logo/logobudgetpro.png"
+        "url": "https://budgetpro.fr/favicon.svg"
       }
     },
     "datePublished": article.publishedAt || article.date,

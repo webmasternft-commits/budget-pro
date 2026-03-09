@@ -128,7 +128,7 @@ const Terms = () => {
               <h3>3.1 Création de compte</h3>
               <p>
                 Pour utiliser le Service, l'Utilisateur doit créer un compte en fournissant une adresse 
-                email valide et un mot de passe sécurisé. L'inscription est gratuite.
+                email valide et un mot de passe sécurisé.
               </p>
               
               <h3>3.2 Conditions d'éligibilité</h3>
@@ -153,38 +153,25 @@ const Terms = () => {
               <p>BudgetPro propose les fonctionnalités suivantes :</p>
               
               <div className="service-tier">
-                <h4><i className="fas fa-gift"></i> Plan Gratuit</h4>
+                <h4><i className="fas fa-wallet"></i> Plan Essentiel (4,90€/mois)</h4>
                 <ul className="legal-list">
                   <li>Suivi illimité des dépenses et revenus</li>
                   <li>Création d'un budget mensuel</li>
                   <li>Catégorisation des transactions</li>
                   <li>Statistiques mensuelles de base</li>
-                  <li>1 compte bancaire</li>
+                  <li>Support email</li>
                 </ul>
               </div>
               
               <div className="service-tier">
-                <h4><i className="fas fa-star"></i> Plan Plus (4,99€/mois)</h4>
+                <h4><i className="fas fa-crown"></i> Plan Pro (9,90€/mois)</h4>
                 <ul className="legal-list">
-                  <li>Toutes les fonctionnalités du plan Gratuit</li>
-                  <li>Jusqu'à 3 comptes bancaires</li>
-                  <li>Objectifs d'épargne</li>
-                  <li>Catégories personnalisées</li>
-                  <li>Export CSV</li>
-                  <li>Support prioritaire</li>
-                </ul>
-              </div>
-              
-              <div className="service-tier">
-                <h4><i className="fas fa-crown"></i> Plan Pro (9,99€/mois)</h4>
-                <ul className="legal-list">
-                  <li>Toutes les fonctionnalités du plan Plus</li>
-                  <li>Comptes illimités</li>
+                  <li>Toutes les fonctionnalités du plan Essentiel</li>
+                  <li>Clients illimités</li>
                   <li>Statistiques avancées</li>
-                  <li>Export PDF automatique</li>
-                  <li>Import bancaire automatique</li>
-                  <li>Accès API</li>
-                  <li>Support dédié 24/7</li>
+                  <li>Exports PDF et CSV</li>
+                  <li>Alertes avancées et coach IA</li>
+                  <li>Support prioritaire</li>
                 </ul>
               </div>
             </article>
@@ -323,8 +310,7 @@ const Terms = () => {
               <h3>10.1 Résiliation par l'Utilisateur</h3>
               <p>
                 L'Utilisateur peut résilier son abonnement à tout moment depuis les paramètres de son 
-                compte. L'abonnement reste actif jusqu'à la fin de la période en cours. Le plan gratuit 
-                peut être supprimé à tout moment.
+                compte. L'abonnement reste actif jusqu'à la fin de la période en cours.
               </p>
               
               <h3>10.2 Résiliation par BudgetPro</h3>

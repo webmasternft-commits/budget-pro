@@ -23,6 +23,7 @@ const VerifyEmail = () => {
   const [resendSuccess, setResendSuccess] = useState(false);
   const [successRedirectPath, setSuccessRedirectPath] = useState('/dashboard');
   const CHECKOUT_INTENT_STORAGE_KEY = 'pendingCheckoutIntent';
+  const POST_VERIFY_REDIRECT_STORAGE_KEY = 'pendingPostVerifyRedirect';
 
   const consumeStoredCheckoutIntent = () => {
     try {
@@ -39,6 +40,23 @@ const VerifyEmail = () => {
       return parsed;
     } catch {
       localStorage.removeItem(CHECKOUT_INTENT_STORAGE_KEY);
+      return null;
+    }
+  };
+
+  const consumePostVerifyRedirect = () => {
+    try {
+      const raw = localStorage.getItem(POST_VERIFY_REDIRECT_STORAGE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      localStorage.removeItem(POST_VERIFY_REDIRECT_STORAGE_KEY);
+      if (!parsed || parsed.returnTo !== 'demo') return null;
+      if (parsed.createdAt && Date.now() - Number(parsed.createdAt) > 24 * 60 * 60 * 1000) {
+        return null;
+      }
+      return '/demo';
+    } catch {
+      localStorage.removeItem(POST_VERIFY_REDIRECT_STORAGE_KEY);
       return null;
     }
   };
@@ -71,15 +89,16 @@ const VerifyEmail = () => {
         const queryCycle = (searchParams.get('cycle') || '').toLowerCase();
         const queryReturnTo = (searchParams.get('returnTo') || '').toLowerCase();
         const hasQueryCheckoutIntent = queryReturnTo === 'checkout'
-          && ['pro', 'enterprise'].includes(queryPlan)
+          && ['essential', 'pro'].includes(queryPlan)
           && ['monthly', 'annual'].includes(queryCycle);
         const storedIntent = consumeStoredCheckoutIntent();
         const finalIntent = hasQueryCheckoutIntent
           ? { plan: queryPlan, cycle: queryCycle, returnTo: 'checkout' }
           : storedIntent;
+        const fallbackRedirect = consumePostVerifyRedirect();
         const redirectPath = finalIntent
-          ? `/pricing?plan=${finalIntent.plan}&cycle=${finalIntent.cycle}&from=verify-email`
-          : '/dashboard';
+          ? `/pricing?plan=${finalIntent.plan}&cycle=${finalIntent.cycle}&from=verify-email&autoCheckout=1`
+          : (fallbackRedirect || '/dashboard');
 
         setSuccessRedirectPath(redirectPath);
         setStatus('success');

@@ -65,6 +65,7 @@ const ToolPage = ({
   canonical,
   ogImage,
   heroSubtitle,
+  heroBenefits = [],
   editorialTop,
   editorialBottom,
   faqItems,
@@ -72,6 +73,10 @@ const ToolPage = ({
   widgetComponent: WidgetComponent,
   widgetTitle,
   toolEventName,
+  ctaTitle = 'Conservez vos simulations et comparez vos scenarios',
+  ctaDescription = 'Commencez sans compte, puis creez-en un pour synchroniser vos donnees sur tous vos appareils.',
+  ctaPrimaryLabel = 'Creer mon compte pour synchroniser',
+  ctaSecondaryLabel = 'Sauvegarder sur cet appareil',
   featureEnabled = FEATURE_FLAGS.SCORE_MODULE_ENABLED,
 }) => (
   <div className="tool-page">
@@ -91,6 +96,13 @@ const ToolPage = ({
       <header className="tool-hero">
         <h1>{title}</h1>
         <p>{heroSubtitle}</p>
+        {heroBenefits.length > 0 && (
+          <ul className="tool-hero-benefits" aria-label="Benefices du simulateur">
+            {heroBenefits.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        )}
       </header>
 
       <section className="tool-editorial">{editorialTop}</section>
@@ -98,11 +110,14 @@ const ToolPage = ({
       <section className="tool-widget-block">
         <h2>{widgetTitle}</h2>
         {featureEnabled ? (
-          <Suspense fallback={<p>Chargement du widget...</p>}>
+          <Suspense fallback={<p>Chargement du simulateur... vos parametres arrivent.</p>}>
             <WidgetComponent />
           </Suspense>
         ) : (
-          <div className="tool-widget-disabled">Widget bientôt disponible.</div>
+          <div className="tool-widget-disabled">
+            <p>Le simulateur est temporairement indisponible.</p>
+            <Link to="/outils/simulateur-budget">Acceder au simulateur de budget</Link>
+          </div>
         )}
       </section>
 
@@ -139,13 +154,21 @@ const ToolPage = ({
 
       <section className="tool-cta">
         <TigerMascot level="strategist" emotion="motivation" size="md" />
-        <p>Créez votre compte pour un suivi complet.</p>
+        <h3>{ctaTitle}</h3>
+        <p>{ctaDescription}</p>
+        <Link
+          to={`/login?from=outils&tool=${slug}`}
+          className="btn-secondary"
+          onClick={() => trackToolEvent('local_save_prompt_clicked', { tool_slug: slug, placement: 'cta_final' })}
+        >
+          {ctaSecondaryLabel}
+        </Link>
         <Link
           to={`/signup?from=outils&tool=${slug}`}
           className="btn-primary"
           onClick={() => trackToolEvent('signup_clicked', { tool_slug: slug, placement: 'cta_final', from: 'outils' })}
         >
-          Créer mon compte gratuit
+          {ctaPrimaryLabel}
         </Link>
         <p className="tool-event-name" aria-hidden="true">{toolEventName}</p>
       </section>

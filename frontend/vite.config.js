@@ -14,7 +14,7 @@ export default defineConfig({
         // Fichiers à pré-cacher
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
         // Les images tigres/OG sont lourdes et restent servies en réseau (cache HTTP normal)
-        globIgnores: ['**/mascots/tiger/**', '**/og/outils-*.png', '**/og/landing.png', '**/landing/banners/**'],
+        globIgnores: ['**/mascots/tiger/**', '**/og/outils-*.png'],
         // Stratégies de cache runtime
         runtimeCaching: [
           {

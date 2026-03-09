@@ -4,24 +4,28 @@ import { gamificationService } from '../services/gamificationService';
 import { streakService } from '../services/streakService';
 import FEATURE_FLAGS from '../config/featureFlags';
 
-const LEVELS = [
-  { number: 1, name: 'Survivor', threshold: 0 },
-  { number: 2, name: 'Spender', threshold: 26 },
-  { number: 3, name: 'Saver', threshold: 41 },
-  { number: 4, name: 'Strategist', threshold: 61 },
-  { number: 5, name: 'Sage', threshold: 76 },
-  { number: 6, name: 'Master', threshold: 91 },
+const XP_LEVELS = [
+  { name: 'Tigre Debutant', min: 0, max: 500 },
+  { name: 'Tigre Confirme', min: 500, max: 2000 },
+  { name: 'Tigre Expert', min: 2000, max: 5000 },
+  { name: 'Tigre Legendaire', min: 5000, max: null },
 ];
 
 const toTigerLevel = (scoreLevelName = 'Saver') => String(scoreLevelName).toLowerCase();
 
-const levelFromScore = (score) => {
-  if (score <= 25) return LEVELS[0];
-  if (score <= 40) return LEVELS[1];
-  if (score <= 60) return LEVELS[2];
-  if (score <= 75) return LEVELS[3];
-  if (score <= 90) return LEVELS[4];
-  return LEVELS[5];
+const getXpLevel = (xpTotal) => XP_LEVELS.find((level) => xpTotal >= level.min && (level.max == null || xpTotal < level.max)) || XP_LEVELS[0];
+
+const getXpProgress = (xpTotal) => {
+  const current = getXpLevel(xpTotal);
+  if (current.max == null) return { current, next: null, percent: 100, remaining: 0 };
+  const next = XP_LEVELS.find((level) => level.min === current.max) || null;
+  const percent = Math.max(0, Math.min(100, ((xpTotal - current.min) / (current.max - current.min)) * 100));
+  return {
+    current,
+    next,
+    percent,
+    remaining: Math.max(0, current.max - xpTotal),
+  };
 };
 
 const rarityToClass = (rarity) => `badge-rarity-${rarity || 'common'}`;
@@ -45,11 +49,11 @@ const StreakWidget = ({ streak, lastMilestone }) => {
   return (
     <div className="health-advice">
       {streak.daily?.current > 0 ? (
-        <p>🔥 {streak.daily.current} jours - Meilleur : {streak.daily.best} jours</p>
+        <p>🔥 Jour de suivi: {streak.daily.current} jours - Meilleur: {streak.daily.best} jours</p>
       ) : (
         <p>Commencez votre premiere serie !</p>
       )}
-      <p>📅 Semaine {streak.weekly?.current || 0} - Meilleur : {streak.weekly?.best || 0} semaines</p>
+      <p>📅 Semaine parfaite: {streak.weekly?.current || 0} - Meilleur: {streak.weekly?.best || 0} semaines</p>
       {!streak.daily?.is_marked_today && (
         <p>{showRisk ? 'Ajoutez une depense maintenant pour garder votre serie.' : 'Ajoutez une depense pour maintenir votre serie.'}</p>
       )}
@@ -59,18 +63,23 @@ const StreakWidget = ({ streak, lastMilestone }) => {
 };
 
 const NextLevelWidget = ({ score }) => {
-  const current = levelFromScore(score?.score_total || 0);
-  const next = LEVELS.find((item) => item.number === current.number + 1) || null;
-  const missing = next ? Math.max(0, next.threshold - (score?.score_total || 0)) : 0;
+  const xpTotal = Number(score?.xp_total || 0);
+  const progress = getXpProgress(xpTotal);
+  const current = progress.current;
+  const next = progress.next;
+  const missing = progress.remaining;
   return (
     <div className="health-advice">
-      <p>Niveau actuel : {current.name} ({current.number}) - Score {score?.score_total || 0}/100</p>
+      <p>Niveau actuel: {current.name} - XP {xpTotal}</p>
+      <div className="detail-bar">
+        <div className="detail-fill" style={{ width: `${progress.percent}%`, background: '#f59e0b' }} />
+      </div>
       {next ? (
-        <p>Prochain niveau : {next.name} ({next.number}) a {next.threshold} points. Il vous manque {missing} points.</p>
+        <p>Prochain palier: {next.name} a {next.min} XP. Il te manque {missing} XP.</p>
       ) : (
-        <p>Vous etes deja au niveau maximum.</p>
+        <p>Tu es deja au niveau maximum.</p>
       )}
-      <TigerMascot level={toTigerLevel(current.name)} emotion="motivation" size="sm" />
+      <TigerMascot level="saver" emotion="motivation" size="sm" />
     </div>
   );
 };
@@ -148,7 +157,7 @@ const MissionsWeek = ({ data, onMissionAction }) => {
 };
 
 const GamificationPanel = ({ score, gap, initialNewBadges = [], view = 'all' }) => {
-  const [badgesData, setBadgesData] = useState({ badges: [], stats: { total: 0, earned: 0, completion_percent: 0 } });
+  const [badgesData, setBadgesData] = useState({ badges: [], stats: { total: 0, earned: 0, completion_percent: 0 }, gamification: { xp_total: 0, level: 'Tigre Debutant', streaks: {} } });
   const [missionsData, setMissionsData] = useState(null);
   const [newBadges, setNewBadges] = useState(initialNewBadges);
   const [streakData, setStreakData] = useState(null);
@@ -159,7 +168,7 @@ const GamificationPanel = ({ score, gap, initialNewBadges = [], view = 'all' }) 
       const [badgesRes, missionsRes, streakRes] = await Promise.all([
         gamificationService.getBadges(),
         gamificationService.getCurrentMissions(),
-        streakService.getCurrent(),
+        streakService.markDaily(),
       ]);
 
       let missionsPayload = missionsRes.data;
@@ -226,7 +235,7 @@ const GamificationPanel = ({ score, gap, initialNewBadges = [], view = 'all' }) 
     <div className="financial-health">
       <BadgeToast badges={newBadges} onClose={() => setNewBadges([])} />
       {showStreak && <StreakWidget streak={streakData} lastMilestone={streakMilestone} />}
-      {showScoreWidgets && <NextLevelWidget score={score} />}
+      {showScoreWidgets && <NextLevelWidget score={badgesData.gamification} />}
       {showScoreWidgets && <GapSummaryWidget score={score} gap={gap} />}
       {showProgress && <BadgesGrid badges={badgesData.badges || []} />}
       {showMissions && <MissionsWeek data={missionsData} onMissionAction={onMissionAction} />}

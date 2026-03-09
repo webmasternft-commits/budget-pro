@@ -16,7 +16,7 @@ const Sidebar = ({
 }) => {
   const { user, logout } = useAuth();
   const { isDark, toggleTheme } = useTheme();
-  const { currentPlan, planName } = useSubscription();
+  const { plan, isActive, planName } = useSubscription();
   const location = useLocation();
   const navigate = useNavigate();
   const [isCollapsed, setIsCollapsed] = useState(false);
@@ -29,8 +29,8 @@ const Sidebar = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeSection]);
 
-  const hasPaidPlan = currentPlan === 'pro' || currentPlan === 'enterprise';
-  const hasEnterprise = currentPlan === 'enterprise';
+  const hasPaidPlan = Boolean(plan) && isActive;
+  const hasEnterprise = plan === 'pro';
 
   const menuItems = [
     {
@@ -50,6 +50,18 @@ const Sidebar = ({
       icon: 'fa-chart-bar',
       label: 'Statistiques',
       description: 'Analyses annuelles',
+    },
+    {
+      id: 'clients',
+      icon: 'fa-users',
+      label: 'Clients',
+      description: 'Suivi revenus et paiements',
+    },
+    {
+      id: 'charges-calendar',
+      icon: 'fa-calendar-check',
+      label: 'Charges',
+      description: 'Echeances obligatoires freelance',
     },
   ];
 
@@ -124,15 +136,15 @@ const Sidebar = ({
   };
 
   const getPlanIcon = () => {
-    if (currentPlan === 'enterprise') return 'fa-briefcase';
-    if (currentPlan === 'pro') return 'fa-crown';
-    return 'fa-user';
+    if (plan === 'pro') return 'fa-crown';
+    if (plan === 'essential') return 'fa-wallet';
+    return 'fa-lock';
   };
 
   const getPlanColor = () => {
-    if (currentPlan === 'enterprise') return 'enterprise';
-    if (currentPlan === 'pro') return 'pro';
-    return 'free';
+    if (plan === 'pro') return 'enterprise';
+    if (plan === 'essential') return 'pro';
+    return 'locked';
   };
 
   return (
@@ -261,12 +273,12 @@ const Sidebar = ({
               <button
                 className="nav-item nav-item-upgrade"
                 onClick={() => navigate('/pricing')}
-                title={isCollapsed ? "Commencer l'essai Pro (7 jours)" : ''}
+                title={isCollapsed ? 'Activer un abonnement' : ''}
               >
                 <i className="fas fa-rocket"></i>
                 {!isCollapsed && (
                   <div className="nav-item-content">
-                    <span className="nav-item-label">Commencer l'essai Pro (7 jours)</span>
+                    <span className="nav-item-label">Activer mon abonnement</span>
                     <span className="nav-item-desc">Débloquer toutes les fonctionnalités</span>
                   </div>
                 )}

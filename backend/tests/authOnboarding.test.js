@@ -27,6 +27,7 @@ const createResponseMock = () => {
 test('completeOnboarding accepte monthlyIncome a 0', async () => {
   const originalUserUpdate = prisma.user.update;
   const originalBudgetUpsert = prisma.budget.upsert;
+  const originalTransaction = prisma.$transaction;
 
   prisma.user.update = async () => ({
     id: 'u1',
@@ -41,6 +42,10 @@ test('completeOnboarding accepte monthlyIncome a 0', async () => {
     savingsGoalType: 'security'
   });
   prisma.budget.upsert = async () => ({ id: 'b1' });
+  prisma.$transaction = async (callback) => callback({
+    user: { update: prisma.user.update },
+    budget: { upsert: prisma.budget.upsert },
+  });
 
   const req = {
     userId: 'u1',
@@ -62,6 +67,7 @@ test('completeOnboarding accepte monthlyIncome a 0', async () => {
   } finally {
     prisma.user.update = originalUserUpdate;
     prisma.budget.upsert = originalBudgetUpsert;
+    prisma.$transaction = originalTransaction;
   }
 });
 

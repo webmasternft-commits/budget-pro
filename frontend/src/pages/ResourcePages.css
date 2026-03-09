@@ -1889,8 +1889,9 @@
   top: clamp(-10px, 2vw, 10px);
   width: clamp(78px, 9vw, 110px);
   height: clamp(78px, 9vw, 110px);
-  background: url('/mascots/tiger/emotions/tiger-emotion-coach.png') center/contain no-repeat;
-  opacity: 0.92;
+  background: radial-gradient(circle, rgba(37, 99, 235, 0.22), rgba(37, 99, 235, 0.02) 70%);
+  border-radius: 999px;
+  opacity: 0.85;
   pointer-events: none;
 }
 

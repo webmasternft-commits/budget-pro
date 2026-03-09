@@ -1,0 +1,158 @@
+.subscription-gate {
+  min-height: calc(100vh - 2rem);
+  padding: 5.5rem 1rem 2rem;
+}
+
+.subscription-gate-inner {
+  max-width: 980px;
+  margin: 0 auto;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 20px;
+  padding: 1.2rem;
+  box-shadow: 0 14px 34px rgba(15, 23, 42, 0.08);
+}
+
+.subscription-gate-badge {
+  display: inline-flex;
+  margin: 0 0 0.5rem;
+  border-radius: 999px;
+  padding: 0.26rem 0.62rem;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #2563eb;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+}
+
+.subscription-gate h1 {
+  margin: 0;
+  font-size: clamp(1.5rem, 2.5vw, 2rem);
+  line-height: 1.2;
+  color: #111827;
+}
+
+.subscription-gate-subtitle {
+  margin: 0.7rem 0 1rem;
+  color: #4b5563;
+}
+
+.subscription-gate-plans {
+  display: grid;
+  gap: 0.9rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.subscription-gate-card {
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  padding: 0.95rem;
+  background: #ffffff;
+}
+
+.subscription-gate-card.is-highlighted {
+  border: 2px solid #f97316;
+  box-shadow: 0 12px 24px rgba(249, 115, 22, 0.2);
+}
+
+.subscription-gate-card-badge {
+  display: inline-flex;
+  border-radius: 999px;
+  padding: 0.22rem 0.52rem;
+  background: #f97316;
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.subscription-gate-card h2 {
+  margin: 0.55rem 0 0.2rem;
+  color: #111827;
+}
+
+.subscription-gate-card p {
+  margin: 0;
+  color: #4b5563;
+  font-size: 0.9rem;
+}
+
+.subscription-gate-price {
+  margin-top: 0.55rem !important;
+  color: #111827 !important;
+  font-size: 1.35rem !important;
+  font-weight: 800;
+}
+
+.subscription-gate-price span {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #6b7280;
+}
+
+.subscription-gate-card ul {
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.subscription-gate-card li {
+  font-size: 0.88rem;
+  color: #1f2937;
+  position: relative;
+  padding-left: 1rem;
+}
+
+.subscription-gate-card li::before {
+  content: "✓";
+  position: absolute;
+  left: 0;
+  color: #16a34a;
+  font-weight: 700;
+}
+
+.subscription-gate-card-cta,
+.subscription-gate-primary-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  text-decoration: none;
+  color: #ffffff;
+  background: #2563eb;
+  font-weight: 700;
+}
+
+.subscription-gate-card-cta {
+  margin-top: 0.75rem;
+  width: 100%;
+  min-height: 40px;
+}
+
+.subscription-gate-footer {
+  margin-top: 1rem;
+  border-top: 1px solid #e5e7eb;
+  padding-top: 0.8rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.7rem;
+}
+
+.subscription-gate-footer p {
+  margin: 0;
+  color: #4b5563;
+}
+
+.subscription-gate-primary-cta {
+  min-height: 42px;
+  padding: 0 1rem;
+}
+
+@media (max-width: 860px) {
+  .subscription-gate-plans {
+    grid-template-columns: 1fr;
+  }
+}

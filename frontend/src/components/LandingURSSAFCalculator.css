@@ -1,0 +1,538 @@
+/* ========================================
+   LANDING URSSAF CALCULATOR - Aurora Glass Style
+   ======================================== */
+
+.urssaf-calculator-widget {
+  position: relative;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+/* ========================================
+   MAIN GRID LAYOUT
+   ======================================== */
+
+.urssaf-calculator-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+  background: rgba(30, 41, 59, 0.8);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-radius: 20px;
+  padding: 2rem;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Gradient border effect */
+.urssaf-calculator-grid::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 20px;
+  padding: 2px;
+  background: linear-gradient(
+    135deg,
+    var(--aurora-electric-blue, #0080FF) 0%,
+    var(--aurora-purple, #8B5CF6) 50%,
+    var(--aurora-pink, #FF1493) 100%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  opacity: 0.6;
+  animation: borderGlow 4s ease-in-out infinite alternate;
+}
+
+@keyframes borderGlow {
+  0% {
+    opacity: 0.4;
+  }
+  100% {
+    opacity: 0.8;
+  }
+}
+
+/* ========================================
+   FORM PANEL
+   ======================================== */
+
+.urssaf-form-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.urssaf-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.urssaf-form-group-animated {
+  animation: slideDown 0.3s ease-out;
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.urssaf-form-group label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--aurora-text-primary, #F1F5F9);
+}
+
+.urssaf-form-group label i {
+  color: var(--aurora-electric-blue, #0080FF);
+  width: 16px;
+}
+
+.urssaf-form-hint {
+  font-size: 0.75rem;
+  color: var(--aurora-text-muted, #94A3B8);
+}
+
+/* ========================================
+   SELECT INPUT
+   ======================================== */
+
+.urssaf-select {
+  appearance: none;
+  background: rgba(15, 23, 42, 0.6);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 12px;
+  padding: 0.875rem 2.5rem 0.875rem 1rem;
+  font-size: 1rem;
+  color: var(--aurora-text-primary, #F1F5F9);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2394A3B8'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 1rem center;
+  background-size: 16px;
+}
+
+.urssaf-select:hover {
+  border-color: rgba(0, 128, 255, 0.4);
+}
+
+.urssaf-select:focus {
+  outline: none;
+  border-color: var(--aurora-electric-blue, #0080FF);
+  box-shadow: 0 0 0 3px rgba(0, 128, 255, 0.15),
+              0 0 20px rgba(0, 128, 255, 0.2);
+}
+
+.urssaf-select option {
+  background: #1E293B;
+  color: #F1F5F9;
+  padding: 0.5rem;
+}
+
+/* ========================================
+   TEXT INPUT
+   ======================================== */
+
+.urssaf-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.urssaf-input {
+  width: 100%;
+  background: rgba(15, 23, 42, 0.6);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 12px;
+  padding: 0.875rem 5rem 0.875rem 1rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--aurora-text-primary, #F1F5F9);
+  transition: all 0.2s ease;
+}
+
+.urssaf-input::placeholder {
+  color: var(--aurora-text-muted, #64748B);
+  font-weight: 400;
+}
+
+.urssaf-input:hover {
+  border-color: rgba(0, 128, 255, 0.4);
+}
+
+.urssaf-input:focus {
+  outline: none;
+  border-color: var(--aurora-electric-blue, #0080FF);
+  box-shadow: 0 0 0 3px rgba(0, 128, 255, 0.15),
+              0 0 20px rgba(0, 128, 255, 0.2);
+}
+
+.urssaf-input-suffix {
+  position: absolute;
+  right: 1rem;
+  font-size: 0.875rem;
+  color: var(--aurora-text-muted, #94A3B8);
+  pointer-events: none;
+}
+
+/* ========================================
+   RESULT PANEL
+   ======================================== */
+
+.urssaf-result-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background: rgba(15, 23, 42, 0.5);
+  border-radius: 16px;
+  padding: 1.5rem;
+  min-height: 280px;
+}
+
+.urssaf-result-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  color: var(--aurora-text-muted, #64748B);
+  text-align: center;
+  height: 100%;
+}
+
+.urssaf-result-placeholder i {
+  font-size: 3rem;
+  opacity: 0.3;
+}
+
+.urssaf-result-placeholder p {
+  font-size: 0.875rem;
+}
+
+/* ========================================
+   RESULT CONTENT
+   ======================================== */
+
+.urssaf-result-content {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  transition: transform 0.3s ease, opacity 0.3s ease;
+}
+
+.urssaf-result-animate {
+  animation: resultPulse 0.3s ease-out;
+}
+
+@keyframes resultPulse {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.02);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.urssaf-result-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5rem 0;
+}
+
+.urssaf-result-label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  color: var(--aurora-text-secondary, #CBD5E1);
+}
+
+.urssaf-result-value {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--aurora-text-primary, #F1F5F9);
+}
+
+/* Revenue row */
+.urssaf-result-revenue .urssaf-result-value {
+  color: var(--aurora-text-primary, #F1F5F9);
+}
+
+/* Charges row */
+.urssaf-result-charges .urssaf-result-value {
+  color: var(--aurora-amber, #F59E0B);
+}
+
+.urssaf-rate-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.125rem 0.5rem;
+  background: rgba(245, 158, 11, 0.15);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--aurora-amber, #F59E0B);
+}
+
+/* Divider */
+.urssaf-result-divider {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(148, 163, 184, 0.3) 50%,
+    transparent 100%
+  );
+  margin: 0.5rem 0;
+}
+
+/* Net result - highlighted */
+.urssaf-result-net {
+  padding: 0.75rem;
+  background: linear-gradient(
+    135deg,
+    rgba(16, 185, 129, 0.1) 0%,
+    rgba(16, 185, 129, 0.05) 100%
+  );
+  border-radius: 12px;
+  border: 1px solid rgba(16, 185, 129, 0.2);
+}
+
+.urssaf-result-net .urssaf-result-label {
+  font-weight: 600;
+  color: var(--aurora-text-primary, #F1F5F9);
+}
+
+.urssaf-result-highlight {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--aurora-emerald, #10B981) !important;
+  text-shadow: 0 0 20px rgba(16, 185, 129, 0.3);
+}
+
+/* Annual summary */
+.urssaf-result-annual {
+  display: flex;
+  justify-content: center;
+  margin-top: 0.5rem;
+}
+
+.urssaf-annual-label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  color: var(--aurora-text-muted, #94A3B8);
+}
+
+.urssaf-annual-label i {
+  color: var(--aurora-purple-light, #A78BFA);
+}
+
+/* ========================================
+   CTA BUTTON
+   ======================================== */
+
+.urssaf-cta-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  padding: 1rem 1.5rem;
+  background: linear-gradient(
+    135deg,
+    var(--aurora-purple, #8B5CF6) 0%,
+    var(--aurora-electric-blue, #0080FF) 100%
+  );
+  border: none;
+  border-radius: 12px;
+  font-size: 1rem;
+  font-weight: 600;
+  color: white;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 20px rgba(139, 92, 246, 0.4);
+}
+
+.urssaf-cta-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px rgba(139, 92, 246, 0.5),
+              0 0 40px rgba(0, 128, 255, 0.3);
+}
+
+.urssaf-cta-button:active {
+  transform: translateY(0);
+}
+
+.urssaf-cta-button i {
+  transition: transform 0.3s ease;
+}
+
+.urssaf-cta-button:hover i {
+  transform: translateX(4px);
+}
+
+/* ========================================
+   DISCLAIMER
+   ======================================== */
+
+.urssaf-disclaimer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+  font-size: 0.75rem;
+  color: var(--aurora-text-muted, #64748B);
+  text-align: center;
+}
+
+.urssaf-disclaimer i {
+  color: var(--aurora-text-muted, #64748B);
+}
+
+/* ========================================
+   RESPONSIVE - TABLET
+   ======================================== */
+
+@media (max-width: 768px) {
+  .urssaf-calculator-grid {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    padding: 1.5rem;
+  }
+
+  .urssaf-result-panel {
+    min-height: auto;
+    padding: 1.25rem;
+  }
+
+  .urssaf-result-highlight {
+    font-size: 1.375rem;
+  }
+}
+
+/* ========================================
+   RESPONSIVE - MOBILE
+   ======================================== */
+
+@media (max-width: 480px) {
+  .urssaf-calculator-grid {
+    padding: 1.25rem;
+    border-radius: 16px;
+  }
+
+  .urssaf-calculator-grid::before {
+    border-radius: 16px;
+  }
+
+  .urssaf-input {
+    font-size: 1.125rem;
+    padding: 0.75rem 4.5rem 0.75rem 0.875rem;
+  }
+
+  .urssaf-select {
+    padding: 0.75rem 2.25rem 0.75rem 0.875rem;
+  }
+
+  .urssaf-result-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+  }
+
+  .urssaf-result-net {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .urssaf-cta-button {
+    padding: 0.875rem 1.25rem;
+    font-size: 0.9375rem;
+  }
+
+  .urssaf-disclaimer {
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+}
+
+/* ========================================
+   DARK MODE ADJUSTMENTS (already dark-first)
+   ======================================== */
+
+[data-theme="light"] .urssaf-calculator-grid {
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+}
+
+[data-theme="light"] .urssaf-calculator-grid::before {
+  opacity: 0.4;
+}
+
+[data-theme="light"] .urssaf-form-group label {
+  color: var(--text-primary);
+}
+
+[data-theme="light"] .urssaf-select,
+[data-theme="light"] .urssaf-input {
+  background: rgba(241, 245, 249, 0.8);
+  border-color: rgba(148, 163, 184, 0.3);
+  color: var(--text-primary);
+}
+
+[data-theme="light"] .urssaf-result-panel {
+  background: rgba(241, 245, 249, 0.5);
+}
+
+[data-theme="light"] .urssaf-result-value {
+  color: var(--text-primary);
+}
+
+[data-theme="light"] .urssaf-result-label {
+  color: var(--text-secondary);
+}
+
+/* ========================================
+   ACCESSIBILITY - Reduced Motion
+   ======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .urssaf-calculator-grid::before {
+    animation: none;
+    opacity: 0.6;
+  }
+
+  .urssaf-result-animate {
+    animation: none;
+  }
+
+  .urssaf-form-group-animated {
+    animation: none;
+  }
+
+  .urssaf-cta-button,
+  .urssaf-cta-button i {
+    transition: none;
+  }
+}

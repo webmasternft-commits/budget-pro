@@ -41,3 +41,5 @@ prisma/migrations/*.sql
 # Files
 files.zip
 files/
+
+.vercel

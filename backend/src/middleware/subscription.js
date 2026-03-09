@@ -7,6 +7,14 @@ import {
   isLimitReached 
 } from '../config/subscriptionConfig.js';
 
+const normalizePlan = (plan) => {
+  const safePlan = String(plan || '').toLowerCase();
+  if (safePlan === 'enterprise') return PLANS.PRO;
+  if (safePlan === 'pro') return PLANS.PRO;
+  if (safePlan === 'essential') return PLANS.ESSENTIAL;
+  return null;
+};
+
 /**
  * Middleware pour charger l'abonnement de l'utilisateur
  * Ajoute req.subscription et req.plan à la requête
@@ -14,7 +22,7 @@ import {
 export const loadSubscription = async (req, res, next) => {
   try {
     if (!req.userId) {
-      req.plan = PLANS.FREE;
+      req.plan = null;
       req.subscription = null;
       return next();
     }
@@ -25,17 +33,17 @@ export const loadSubscription = async (req, res, next) => {
 
     if (subscription && ['active', 'trialing'].includes(subscription.status)) {
       req.subscription = subscription;
-      req.plan = subscription.plan;
+      req.plan = normalizePlan(subscription.plan);
     } else {
       req.subscription = null;
-      req.plan = PLANS.FREE;
+      req.plan = null;
     }
 
     next();
   } catch (error) {
     console.error('Error loading subscription:', error);
-    // En cas d'erreur, on continue avec le plan gratuit
-    req.plan = PLANS.FREE;
+    // En cas d'erreur, on n'accorde pas d'accès premium.
+    req.plan = null;
     req.subscription = null;
     next();
   }
@@ -138,10 +146,10 @@ export const requireLimit = (limitKey, getCurrentValue) => {
 
 /**
  * Middleware pour exiger un plan minimum
- * @param {string} minimumPlan - Le plan minimum requis (free, pro, enterprise)
+ * @param {string} minimumPlan - Le plan minimum requis (essential, pro)
  */
 export const requirePlan = (minimumPlan) => {
-  const planOrder = { [PLANS.FREE]: 0, [PLANS.PRO]: 1, [PLANS.ENTERPRISE]: 2 };
+  const planOrder = { [PLANS.ESSENTIAL]: 1, [PLANS.PRO]: 2 };
 
   return async (req, res, next) => {
     try {
@@ -190,8 +198,8 @@ export const attachSubscriptionInfo = (req, res, next) => {
     if (data && typeof data === 'object' && !Array.isArray(data)) {
       data.subscription = {
         plan: req.plan,
-        status: req.subscription?.status || 'free',
-        isActive: req.subscription ? ['active', 'trialing'].includes(req.subscription.status) : true,
+        status: req.subscription?.status || 'inactive',
+        isActive: req.subscription ? ['active', 'trialing'].includes(req.subscription.status) : false,
         isTrialing: req.subscription?.status === 'trialing',
         currentPeriodEnd: req.subscription?.currentPeriodEnd || null,
       };

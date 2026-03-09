@@ -32,7 +32,19 @@ class ErrorBoundary extends Component {
     return (
       message.includes('resizeobserver loop') ||
       message.includes('non-error promise rejection') ||
-      message.includes('aborterror')
+      message.includes('aborterror') ||
+      message.includes('network error') ||
+      message.includes('failed to fetch')
+    );
+  };
+
+  isHardFailure = (value) => {
+    const message = String(value || '').toLowerCase();
+    return (
+      message.includes('loading chunk') ||
+      message.includes('failed to fetch dynamically imported module') ||
+      message.includes('vite:preloaderror') ||
+      message.includes('dynamically imported module')
     );
   };
 
@@ -40,7 +52,10 @@ class ErrorBoundary extends Component {
     const error = event?.error || new Error(event?.message || 'Erreur javascript non gérée');
     if (this.shouldIgnoreError(error?.message || error)) return;
     const sentryEventId = this.reportError(error, { source: 'window.error' });
-    this.setState({ hasError: true, error, sentryEventId });
+    // Ne bascule en fallback global que pour les erreurs critiques de chargement.
+    if (this.isHardFailure(error?.message || error)) {
+      this.setState({ hasError: true, error, sentryEventId });
+    }
   };
 
   handleUnhandledRejection = (event) => {
@@ -51,7 +66,11 @@ class ErrorBoundary extends Component {
 
     if (this.shouldIgnoreError(error?.message || error)) return;
     const sentryEventId = this.reportError(error, { source: 'window.unhandledrejection' });
-    this.setState({ hasError: true, error, sentryEventId });
+    // Beaucoup de rejections globales peuvent venir de scripts tiers/adblock.
+    // On les remonte à Sentry sans bloquer toute l'application.
+    if (this.isHardFailure(error?.message || error)) {
+      this.setState({ hasError: true, error, sentryEventId });
+    }
   };
 
   reportError = (error, extraContext = {}) => {

@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
@@ -7,6 +7,8 @@ import { Button, Input, Card } from '../components/ui';
 import LanguageSelector from '../components/LanguageSelector';
 import { trackLogin } from '../lib/analytics';
 import SEOHead from '../components/SEOHead';
+import { stripeService } from '../services/stripeService';
+import { normalizeBillingCycle, resolveCheckoutPlanFromIntent } from '../lib/checkoutIntent';
 import './Auth.css';
 import './Auth-aurora.css';
 
@@ -22,6 +24,35 @@ const Login = () => {
   const { login } = useAuth();
   const { isDark, toggleTheme } = useTheme();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const [checkoutIntent, setCheckoutIntent] = useState(() => {
+    const rawPlan = (searchParams.get('plan') || '').toLowerCase();
+    const displayPlan = (searchParams.get('displayPlan') || '').toLowerCase();
+    return {
+      plan: resolveCheckoutPlanFromIntent({ rawPlan, displayPlan }),
+      cycle: normalizeBillingCycle(searchParams.get('period') || searchParams.get('cycle') || 'monthly'),
+      returnTo: (searchParams.get('returnTo') || '').toLowerCase(),
+      displayPlan,
+    };
+  });
+  const { plan: checkoutPlanIntent, cycle: checkoutCycleIntent, returnTo: returnIntent, displayPlan: displayPlanIntent } = checkoutIntent;
+
+  useEffect(() => {
+    const rawPlan = (searchParams.get('plan') || '').toLowerCase();
+    const displayPlan = (searchParams.get('displayPlan') || '').toLowerCase();
+    setCheckoutIntent({
+      plan: resolveCheckoutPlanFromIntent({ rawPlan, displayPlan }),
+      cycle: normalizeBillingCycle(searchParams.get('period') || searchParams.get('cycle') || 'monthly'),
+      returnTo: (searchParams.get('returnTo') || '').toLowerCase(),
+      displayPlan,
+    });
+  }, [searchParams]);
+  const displayPlanForLinks = displayPlanIntent || (checkoutPlanIntent === 'pro' ? 'pro' : checkoutPlanIntent === 'essential' ? 'essential' : '');
+  const registerLink = checkoutPlanIntent
+    ? `/register?plan=${checkoutPlanIntent}${displayPlanForLinks ? `&displayPlan=${displayPlanForLinks}` : ''}&cycle=${checkoutCycleIntent}&returnTo=checkout`
+    : returnIntent === 'demo'
+      ? '/register?returnTo=demo'
+    : '/register';
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -32,7 +63,22 @@ const Login = () => {
     try {
       await login({ email, password });
       trackLogin('email');
-      navigate('/dashboard');
+      const subResponse = await stripeService.getSubscription();
+      const subscription = subResponse?.data?.subscription || null;
+      const subscriptionPlan = String(subscription?.plan || '').toLowerCase();
+      const subscriptionStatus = String(subscription?.status || '').toLowerCase();
+      const hasActiveSubscription = ['active', 'trialing'].includes(subscriptionStatus)
+        && ['essential', 'pro'].includes(subscriptionPlan);
+
+      if (hasActiveSubscription) {
+        navigate('/dashboard');
+      } else if (checkoutPlanIntent) {
+        navigate(`/pricing?plan=${checkoutPlanIntent}&cycle=${checkoutCycleIntent}&from=login&autoCheckout=1`);
+      } else if (returnIntent === 'demo') {
+        navigate('/demo');
+      } else {
+        navigate('/pricing?source=post-login');
+      }
     } catch (err) {
       // Vérifier si l'email doit être confirmé
       if (err.response?.data?.requiresVerification) {
@@ -65,7 +111,7 @@ const Login = () => {
         title="Connexion - BudgetPro"
         description="Connectez-vous à votre compte BudgetPro pour retrouver vos budgets et suivre vos dépenses en toute sécurité."
         path="/login"
-        image="https://budgetpro.fr/og/landing.png"
+        image="https://budgetpro.fr/og-image.jpg"
         noindex
       />
       {/* Background Elements */}
@@ -230,7 +276,7 @@ const Login = () => {
 
               <p className="auth-switch">
                 {t('auth.noAccount')}{' '}
-                <Link to="/register">{t('common.register')}</Link>
+                <Link to={registerLink}>{t('common.register')}</Link>
               </p>
             </form>
           </Card>
