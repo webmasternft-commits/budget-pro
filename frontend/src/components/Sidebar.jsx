@@ -61,7 +61,7 @@ const Sidebar = ({
       id: 'charges-calendar',
       icon: 'fa-calendar-check',
       label: 'Charges',
-      description: 'Echeances obligatoires freelance',
+      description: 'Échéances obligatoires freelance',
     },
   ];
 
@@ -189,11 +189,12 @@ const Sidebar = ({
           {!isCollapsed && (
             <div className="profile-info">
               <span className="profile-name">{user?.firstName} {user?.lastName}</span>
+              {/* Le badge du plan suffit : un second badge "Pro" était redondant
+                  (et trompeur pour les abonnés Essentiel) */}
               <span className={`profile-plan ${getPlanColor()}`}>
                 <i className={`fas ${getPlanIcon()}`}></i>
                 {planName}
               </span>
-              {hasPaidPlan && <span className="profile-pro-badge">Pro</span>}
             </div>
           )}
         </div>

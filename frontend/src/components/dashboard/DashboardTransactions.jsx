@@ -58,32 +58,30 @@ const DashboardTransactions = ({
       </div>
 
       <div className="content">
-        <div className={`save-indicator-inline ${saveStatus}`} role="status" aria-live="polite" aria-atomic="true">
-          {saveStatus === 'idle' && (
-            <>
-              <i className="fas fa-check-circle"></i>
-              <span>Sauvegardé</span>
-            </>
-          )}
-          {saveStatus === 'saving' && (
-            <>
-              <i className="fas fa-sync fa-spin"></i>
-              <span>Sauvegarde...</span>
-            </>
-          )}
-          {saveStatus === 'saved' && (
-            <>
-              <i className="fas fa-check-circle"></i>
-              <span>Sauvegardé</span>
-            </>
-          )}
-          {saveStatus === 'error' && (
-            <>
-              <i className="fas fa-exclamation-circle"></i>
-              <span>Erreur de sauvegarde</span>
-            </>
-          )}
-        </div>
+        {/* Indicateur transitoire uniquement : l'état permanent est déjà affiché
+            dans la barre du haut (DashboardHeader) — pas de doublon en idle */}
+        {saveStatus !== 'idle' && (
+          <div className={`save-indicator-inline ${saveStatus}`} role="status" aria-live="polite" aria-atomic="true">
+            {saveStatus === 'saving' && (
+              <>
+                <i className="fas fa-sync fa-spin"></i>
+                <span>Sauvegarde...</span>
+              </>
+            )}
+            {saveStatus === 'saved' && (
+              <>
+                <i className="fas fa-check-circle"></i>
+                <span>Sauvegardé</span>
+              </>
+            )}
+            {saveStatus === 'error' && (
+              <>
+                <i className="fas fa-exclamation-circle"></i>
+                <span>Erreur de sauvegarde</span>
+              </>
+            )}
+          </div>
+        )}
 
         <div className="budget-progress">
           <div className="progress-label">

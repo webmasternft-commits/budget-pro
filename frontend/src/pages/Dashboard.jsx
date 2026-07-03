@@ -7,6 +7,7 @@ import { useSubscription } from '../context/SubscriptionContext';
 import { useToast } from '../components/Toast';
 import { budgetService } from '../services/budgetService';
 import { unwrapApiPayload } from '../services/api';
+import { formatEuro } from '../lib/formatMoney';
 import { UpgradeCard, LimitCounter } from '../components/SubscriptionStatus';
 import { FeatureGate, LockedFeatureOverlay } from '../components/FeatureGate';
 import { FEATURES } from '../config/subscriptionConfig';
@@ -1119,51 +1120,9 @@ const Dashboard = () => {
     }));
   }, [annualStats]);
 
-  // Affichage en cas d'erreur de chargement
-  if (error && !data) {
-    return (
-      <div className="loading-screen">
-        <div className="error-icon">⚠️</div>
-        <p className="error-message">{error}</p>
-        <button className="btn btn-primary" onClick={loadBudget}>
-          {i18n.language === 'en' ? 'Retry' : 'Réessayer'}
-        </button>
-      </div>
-    );
-  }
-
-  if (loading) {
-    return (
-      <div className="loading-screen">
-        <div className="loader-spinner"></div>
-        <p>{i18n.language === 'en' ? 'Loading your budget...' : 'Chargement de votre budget...'}</p>
-      </div>
-    );
-  }
-
-  const totals = calculateTotals();
-  const recap = calculateRecap();
-  const budgetPercent = totals.totalRevenus > 0 
-    ? Math.min((totals.totalDepenses / totals.totalRevenus) * 100, 100) 
-    : 0;
-
-  // Handler pour changer de section via sidebar
-  const handleSectionChange = (section) => {
-    setActiveSection(section);
-    if (section === 'charts') {
-      setShowCharts(true);
-    } else if (section === 'pro-features') {
-      setShowProFeatures(true);
-    } else if (section === 'enterprise-features') {
-      setShowEnterpriseFeatures(true);
-    }
-  };
-
-  // Handler pour ouvrir le menu export
-  const handleOpenExport = () => {
-    setShowExportMenu(!showExportMenu);
-  };
-
+  // IMPORTANT : ces hooks doivent rester déclarés AVANT les returns anticipés
+  // (erreur/chargement) ci-dessous, sinon l'ordre des hooks change entre le
+  // premier rendu (loading) et les suivants -> crash "Rendered more hooks".
   const triggerEarnedNudge = useCallback((trigger, message) => {
     if (!showUpgradeEntryPoint || !canUpgrade) return false;
     if (!canShowUpgradeNudge(trigger)) return false;
@@ -1195,7 +1154,7 @@ const Dashboard = () => {
     if (featureKey === 'coach-ai') {
       const shown = triggerEarnedNudge(
         'coach-tried',
-        'Vous avez teste le parcours Coach IA, passez Pro pour recevoir un plan d action personnalise chaque semaine.'
+        'Vous avez testé le parcours Coach IA, passez Pro pour recevoir un plan d’action personnalisé chaque semaine.'
       );
       if (shown) return;
     }
@@ -1210,6 +1169,51 @@ const Dashboard = () => {
     const feature = upgradeModalFeature || 'pro-experience';
     navigate(`/pricing?source=dashboard_feature_gate&feature=${encodeURIComponent(feature)}`);
   }, [navigate, upgradeModalFeature]);
+
+  // Affichage en cas d'erreur de chargement
+  if (error && !data) {
+    return (
+      <div className="loading-screen">
+        <div className="error-icon">⚠️</div>
+        <p className="error-message">{error}</p>
+        <button className="btn btn-primary" onClick={loadBudget}>
+          {i18n.language === 'en' ? 'Retry' : 'Réessayer'}
+        </button>
+      </div>
+    );
+  }
+
+  if (loading) {
+    return (
+      <div className="loading-screen">
+        <div className="loader-spinner"></div>
+        <p>{i18n.language === 'en' ? 'Loading your budget...' : 'Chargement de votre budget...'}</p>
+      </div>
+    );
+  }
+
+  const totals = calculateTotals();
+  const recap = calculateRecap();
+  const budgetPercent = totals.totalRevenus > 0
+    ? Math.min((totals.totalDepenses / totals.totalRevenus) * 100, 100)
+    : 0;
+
+  // Handler pour changer de section via sidebar
+  const handleSectionChange = (section) => {
+    setActiveSection(section);
+    if (section === 'charts') {
+      setShowCharts(true);
+    } else if (section === 'pro-features') {
+      setShowProFeatures(true);
+    } else if (section === 'enterprise-features') {
+      setShowEnterpriseFeatures(true);
+    }
+  };
+
+  // Handler pour ouvrir le menu export
+  const handleOpenExport = () => {
+    setShowExportMenu(!showExportMenu);
+  };
 
   return (
     <div className="dashboard-layout">
@@ -1366,17 +1370,17 @@ const Dashboard = () => {
                   <div className="recap-values">
                     <div className="recap-amount prevu">
                       <div className="recap-amount-label">{t('dashboard.planned')}</div>
-                      <div className="recap-amount-value">{value.prevu.toFixed(2)} {t('common.currency')}</div>
+                      <div className="recap-amount-value">{formatEuro(value.prevu, i18n.language)}</div>
                     </div>
                     <div className="recap-amount reel">
                       <div className="recap-amount-label">{t('dashboard.actual')}</div>
-                      <div className="recap-amount-value">{value.reel.toFixed(2)} {t('common.currency')}</div>
+                      <div className="recap-amount-value">{formatEuro(value.reel, i18n.language)}</div>
                     </div>
                   </div>
                   <div className={`recap-ecart ${ecartClass}`}>
                     <span className="ecart-label">{t('dashboard.difference')}</span>
                     <span className="ecart-value">
-                      {ecart > 0 ? '+' : ''}{ecart.toFixed(2)} {t('common.currency')}
+                      {ecart > 0 ? '+' : ''}{formatEuro(ecart, i18n.language)}
                     </span>
                   </div>
                 </div>
@@ -1443,8 +1447,8 @@ const Dashboard = () => {
                 ))}
                 <tr className="total-row">
                   <td><strong>TOTAL</strong></td>
-                  <td><strong>{data?.revenus?.reduce((sum, r) => sum + parseFloat(r.prevu || 0), 0).toFixed(2)} €</strong></td>
-                  <td><strong>{data?.revenus?.reduce((sum, r) => sum + parseFloat(r.reel || 0), 0).toFixed(2)} €</strong></td>
+                  <td><strong>{formatEuro(data?.revenus?.reduce((sum, r) => sum + parseFloat(r.prevu || 0), 0), i18n.language)}</strong></td>
+                  <td><strong>{formatEuro(data?.revenus?.reduce((sum, r) => sum + parseFloat(r.reel || 0), 0), i18n.language)}</strong></td>
                   <td></td>
                 </tr>
               </tbody>
@@ -1517,8 +1521,8 @@ const Dashboard = () => {
                 ))}
                 <tr className="total-row">
                   <td><strong>TOTAL</strong></td>
-                  <td><strong>{data?.depensesFixes?.reduce((sum, d) => sum + parseFloat(d.prevu || 0), 0).toFixed(2)} €</strong></td>
-                  <td><strong>{data?.depensesFixes?.reduce((sum, d) => sum + parseFloat(d.reel || 0), 0).toFixed(2)} €</strong></td>
+                  <td><strong>{formatEuro(data?.depensesFixes?.reduce((sum, d) => sum + parseFloat(d.prevu || 0), 0), i18n.language)}</strong></td>
+                  <td><strong>{formatEuro(data?.depensesFixes?.reduce((sum, d) => sum + parseFloat(d.reel || 0), 0), i18n.language)}</strong></td>
                   <td></td>
                 </tr>
               </tbody>
@@ -1591,8 +1595,8 @@ const Dashboard = () => {
                 ))}
                 <tr className="total-row">
                   <td><strong>TOTAL</strong></td>
-                  <td><strong>{data?.depensesVariables?.reduce((sum, d) => sum + parseFloat(d.prevu || 0), 0).toFixed(2)} €</strong></td>
-                  <td><strong>{data?.depensesVariables?.reduce((sum, d) => sum + parseFloat(d.reel || 0), 0).toFixed(2)} €</strong></td>
+                  <td><strong>{formatEuro(data?.depensesVariables?.reduce((sum, d) => sum + parseFloat(d.prevu || 0), 0), i18n.language)}</strong></td>
+                  <td><strong>{formatEuro(data?.depensesVariables?.reduce((sum, d) => sum + parseFloat(d.reel || 0), 0), i18n.language)}</strong></td>
                   <td></td>
                 </tr>
               </tbody>
@@ -1665,8 +1669,8 @@ const Dashboard = () => {
                 ))}
                 <tr className="total-row">
                   <td><strong>TOTAL</strong></td>
-                  <td><strong>{data?.epargne?.reduce((sum, e) => sum + parseFloat(e.prevu || 0), 0).toFixed(2)} €</strong></td>
-                  <td><strong>{data?.epargne?.reduce((sum, e) => sum + parseFloat(e.reel || 0), 0).toFixed(2)} €</strong></td>
+                  <td><strong>{formatEuro(data?.epargne?.reduce((sum, e) => sum + parseFloat(e.prevu || 0), 0), i18n.language)}</strong></td>
+                  <td><strong>{formatEuro(data?.epargne?.reduce((sum, e) => sum + parseFloat(e.reel || 0), 0), i18n.language)}</strong></td>
                   <td></td>
                 </tr>
               </tbody>
