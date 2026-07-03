@@ -55,7 +55,7 @@ export const generateShare = async (req, res) => {
       payload,
     });
   } catch (error) {
-    return res.status(500).json({ error: 'Impossible de generer le token de partage', details: error.message });
+    return res.status(500).json({ error: 'Impossible de generer le token de partage', details: process.env.NODE_ENV === 'development' ? error.message : undefined });
   }
 };
 
@@ -73,7 +73,7 @@ export const generateDemoShare = (req, res) => {
       payload,
     });
   } catch (error) {
-    return res.status(500).json({ error: 'Impossible de generer le token demo', details: error.message });
+    return res.status(500).json({ error: 'Impossible de generer le token demo', details: process.env.NODE_ENV === 'development' ? error.message : undefined });
   }
 };
 

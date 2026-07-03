@@ -165,6 +165,12 @@ BEGIN
   END IF;
 END $$;
 
+-- Les valeurs legacy inconnues (ou une table sans colonne "type") laissent client_type
+-- a NULL : donner un defaut avant le SET NOT NULL pour ne pas faire echouer la migration.
+UPDATE public.clients
+SET client_type = 'one_time'::client_type_enum
+WHERE client_type IS NULL;
+
 ALTER TABLE public.clients
   ALTER COLUMN client_type SET NOT NULL;
 
@@ -194,10 +200,14 @@ BEGIN
     SELECT 1 FROM information_schema.columns
     WHERE table_schema='public' AND table_name='invoices' AND column_name='amount'
   ) THEN
+    -- Les colonnes viennent d'etre creees avec NOT NULL DEFAULT 0 : les lignes legacy
+    -- valent 0, jamais NULL, donc COALESCE ne copierait jamais l'ancien montant.
     UPDATE public.invoices
-    SET amount_ht = COALESCE(amount_ht, amount::numeric),
-        amount_ttc = COALESCE(amount_ttc, amount::numeric)
-    WHERE amount IS NOT NULL;
+    SET amount_ht = amount::numeric,
+        amount_ttc = amount::numeric
+    WHERE amount IS NOT NULL
+      AND amount_ht = 0
+      AND amount_ttc = 0;
   END IF;
 END $$;
 
@@ -292,6 +302,12 @@ BEGIN
     END;
   END IF;
 END $$;
+
+-- Meme garde que pour clients.client_type : une table legacy sans colonne "type"
+-- laisse charge_type a NULL et ferait echouer le SET NOT NULL.
+UPDATE public.charges_schedule
+SET charge_type = 'other'::charge_type_enum
+WHERE charge_type IS NULL;
 
 ALTER TABLE public.charges_schedule
   ALTER COLUMN charge_type SET NOT NULL;

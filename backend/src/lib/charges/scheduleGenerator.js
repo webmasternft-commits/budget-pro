@@ -8,12 +8,10 @@ const LEGAL_STATUS_SOCIAL_RATE = {
 const round2 = (value) => Math.round(Number(value || 0) * 100) / 100;
 
 const toUtcDate = (year, monthIndex, day) => {
-  const date = new Date(Date.UTC(year, monthIndex, day, 9, 0, 0));
-  const maxDay = new Date(Date.UTC(year, monthIndex + 1, 0, 9, 0, 0)).getUTCDate();
-  if (day > maxDay) {
-    date.setUTCDate(maxDay);
-  }
-  return date;
+  // Clamper le jour AVANT de construire la date, sinon Date.UTC déborde sur le mois suivant
+  // (ex: 30 février -> 2 mars) et le clamp s'applique au mauvais mois.
+  const maxDay = new Date(Date.UTC(year, monthIndex + 1, 0)).getUTCDate();
+  return new Date(Date.UTC(year, monthIndex, Math.min(day, maxDay), 9, 0, 0));
 };
 
 const monthKey = (date) => `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, '0')}`;

@@ -4,9 +4,14 @@ import bcrypt from 'bcryptjs';
 const prisma = new PrismaClient();
 
 async function main() {
-  const email = 'poucebleu75@gmail.com';
-  const plainPassword = '***SECRET-SUPPRIME***';
-  
+  const email = process.env.SEED_ACCOUNT_EMAIL;
+  const plainPassword = process.env.SEED_ACCOUNT_PASSWORD;
+
+  if (!email || !plainPassword) {
+    console.error('❌ Définissez SEED_ACCOUNT_EMAIL et SEED_ACCOUNT_PASSWORD avant de lancer ce script.');
+    process.exit(1);
+  }
+
   console.log('🔧 Mise à jour du mot de passe...\n');
   
   // Hash du nouveau mot de passe
@@ -19,12 +24,7 @@ async function main() {
   });
   
   console.log('✅ Mot de passe mis à jour avec succès !');
-  console.log('\n========================================');
-  console.log('🏢 COMPTE ENTREPRISE');
-  console.log('========================================');
   console.log(`   Email: ${email}`);
-  console.log(`   Mot de passe: ${plainPassword}`);
-  console.log('========================================\n');
   
   // Vérification
   const user = await prisma.user.findUnique({ where: { email } });

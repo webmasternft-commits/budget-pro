@@ -45,7 +45,7 @@ const getLlmConfig = () => {
   return {
     provider,
     apiKey: process.env.COACH_LLM_API_KEY || process.env.OPENAI_API_KEY || '',
-    model: process.env.COACH_LLM_MODEL || (provider === 'anthropic' ? 'claude-sonnet-4-20250514' : 'gpt-4o-mini'),
+    model: process.env.COACH_LLM_MODEL || (provider === 'anthropic' ? 'claude-sonnet-5' : 'gpt-4o-mini'),
     max_tokens: 2000,
     temperature: 0.3,
     timeout_ms: 15000,

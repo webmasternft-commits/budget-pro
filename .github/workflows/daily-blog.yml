@@ -11,26 +11,26 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Generate daily blog article
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
         run: |
           echo "🚀 Lancement de la génération d'article..."
           RESPONSE=$(curl -s -w "\n%{http_code}" --max-time 120 \
-            "https://budgetpro-api.vercel.app/api/blog/cron/generate?secret=${{ secrets.CRON_SECRET }}")
-          
+            -H "x-cron-secret: $CRON_SECRET" \
+            "https://budgetpro-api.vercel.app/api/blog/cron/generate")
+
           HTTP_CODE=$(echo "$RESPONSE" | tail -n1)
           BODY=$(echo "$RESPONSE" | head -n -1)
-          
+
           echo "📡 Status: $HTTP_CODE"
           echo "📄 Response: $BODY"
-          
+
           if [ "$HTTP_CODE" -eq 200 ]; then
             echo "✅ Article généré avec succès !"
           else
             echo "❌ Erreur lors de la génération (HTTP $HTTP_CODE)"
             exit 1
           fi
-
-      - name: Wait 2 minutes before sitemap update
-        run: sleep 120
 
       - name: Notify success
         if: success()

@@ -424,8 +424,9 @@ async function handleSubscriptionUpdate(subscription) {
     stripeProductId: subscriptionItem.price.product,
     status: subscription.status,
     plan: normalizedPlan,
-    currentPeriodStart: new Date(subscription.current_period_start * 1000),
-    currentPeriodEnd: new Date(subscription.current_period_end * 1000),
+    // API Stripe >= 2025-03-31 : les périodes vivent sur l'item, plus sur la subscription
+    currentPeriodStart: new Date((subscription.current_period_start ?? subscriptionItem.current_period_start) * 1000),
+    currentPeriodEnd: new Date((subscription.current_period_end ?? subscriptionItem.current_period_end) * 1000),
     cancelAtPeriodEnd: subscription.cancel_at_period_end,
   };
 

@@ -4,9 +4,14 @@ import bcrypt from 'bcryptjs';
 const prisma = new PrismaClient();
 
 async function main() {
-  const email = 'poucebleu75@gmail.com';
-  const plainPassword = '***SECRET-SUPPRIME***';
-  
+  const email = process.env.SEED_ACCOUNT_EMAIL;
+  const plainPassword = process.env.SEED_ACCOUNT_PASSWORD;
+
+  if (!email) {
+    console.error('❌ Définissez SEED_ACCOUNT_EMAIL avant de lancer ce script.');
+    process.exit(1);
+  }
+
   console.log('🔍 Vérification du compte...\n');
   
   const user = await prisma.user.findUnique({
@@ -25,9 +30,11 @@ async function main() {
   console.log('   Prénom:', user.firstName);
   console.log('   Nom:', user.lastName);
   
-  // Vérifier le mot de passe
-  const passwordMatch = await bcrypt.compare(plainPassword, user.password);
-  console.log('\n🔐 Vérification mot de passe:', passwordMatch ? '✅ OK' : '❌ INCORRECT');
+  // Vérifier le mot de passe (optionnel)
+  if (plainPassword) {
+    const passwordMatch = await bcrypt.compare(plainPassword, user.password);
+    console.log('\n🔐 Vérification mot de passe:', passwordMatch ? '✅ OK' : '❌ INCORRECT');
+  }
   
   if (user.subscription) {
     console.log('\n📋 Subscription:');

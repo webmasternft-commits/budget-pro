@@ -173,7 +173,7 @@ export const submitToIndexNow = async (req, res) => {
     });
   } catch (error) {
     console.error('IndexNow submit error:', error);
-    res.status(500).json({ success: false, error: error.message });
+    res.status(500).json({ success: false, error: process.env.NODE_ENV === 'development' ? error.message : undefined });
   }
 };
 
@@ -753,7 +753,7 @@ export const getAllPosts = async (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Erreur lors de la récupération des articles',
-      error: error.message
+      error: process.env.NODE_ENV === 'development' ? error.message : undefined
     });
   }
 };
@@ -789,7 +789,7 @@ export const getPostBySlug = async (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Erreur lors de la récupération de l\'article',
-      error: error.message
+      error: process.env.NODE_ENV === 'development' ? error.message : undefined
     });
   }
 };
@@ -841,7 +841,7 @@ export const getPostsByCategory = async (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Erreur lors de la récupération des articles',
-      error: error.message
+      error: process.env.NODE_ENV === 'development' ? error.message : undefined
     });
   }
 };
@@ -997,7 +997,7 @@ export const getCategories = async (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Erreur lors de la récupération des catégories',
-      error: error.message
+      error: process.env.NODE_ENV === 'development' ? error.message : undefined
     });
   }
 };
@@ -1056,7 +1056,7 @@ export const getFeaturedPosts = async (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Erreur',
-      error: error.message
+      error: process.env.NODE_ENV === 'development' ? error.message : undefined
     });
   }
 };
@@ -1136,7 +1136,7 @@ export const getBlogStats = async (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Erreur',
-      error: error.message
+      error: process.env.NODE_ENV === 'development' ? error.message : undefined
     });
   }
 };
@@ -1195,7 +1195,7 @@ export const addMissingImages = async (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Erreur',
-      error: error.message
+      error: process.env.NODE_ENV === 'development' ? error.message : undefined
     });
   }
 };

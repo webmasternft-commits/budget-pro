@@ -1,5 +1,6 @@
 import crypto from 'crypto';
 import prisma from '../lib/prisma.js';
+import { isCronRequestAuthorized } from '../lib/cronAuth.js';
 
 // S'inscrire à la newsletter
 export const subscribe = async (req, res) => {
@@ -54,7 +55,7 @@ export const subscribe = async (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Erreur lors de l\'inscription',
-      error: error.message
+      error: process.env.NODE_ENV === 'development' ? error.message : undefined
     });
   }
 };
@@ -102,8 +103,7 @@ export const unsubscribe = async (req, res) => {
 // Astuce du Jour - Newsletter quotidienne (CRON)
 export const sendDailyTip = async (req, res) => {
   try {
-    const cronSecret = req.headers['x-cron-secret'] || req.query.secret;
-    if (cronSecret !== process.env.CRON_SECRET) {
+    if (!isCronRequestAuthorized(req)) {
       return res.status(401).json({ success: false, message: 'Non autorisé' });
     }
 
@@ -142,15 +142,14 @@ export const sendDailyTip = async (req, res) => {
     });
   } catch (error) {
     console.error('Daily tip error:', error);
-    res.status(500).json({ success: false, error: error.message });
+    res.status(500).json({ success: false, error: process.env.NODE_ENV === 'development' ? error.message : undefined });
   }
 };
 
 // Stats newsletter (admin)
 export const getStats = async (req, res) => {
   try {
-    const cronSecret = req.headers['x-cron-secret'] || req.query.secret;
-    if (cronSecret !== process.env.CRON_SECRET) {
+    if (!isCronRequestAuthorized(req)) {
       return res.status(401).json({ success: false, message: 'Non autorisé' });
     }
 
@@ -172,6 +171,6 @@ export const getStats = async (req, res) => {
     });
   } catch (error) {
     console.error('Newsletter stats error:', error);
-    res.status(500).json({ success: false, error: error.message });
+    res.status(500).json({ success: false, error: process.env.NODE_ENV === 'development' ? error.message : undefined });
   }
 };

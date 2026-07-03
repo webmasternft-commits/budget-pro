@@ -1,3 +1,6 @@
+import prisma from '../lib/prisma.js';
+import { isCronRequestAuthorized } from '../lib/cronAuth.js';
+
 // Configuration Metricool (à remplir avec tes identifiants)
 const METRICOOL_CONFIG = {
   baseUrl: 'https://app.metricool.com/api',
@@ -171,8 +174,7 @@ const publishToMetricool = async (caption, hashtags, imageUrl, scheduledTime = n
 export const generateAndPublishPost = async (req, res) => {
   try {
     // Vérifier le secret CRON
-    const secret = req.query.secret;
-    if (secret !== process.env.CRON_SECRET) {
+    if (!isCronRequestAuthorized(req)) {
       return res.status(401).json({ success: false, message: 'Non autorisé' });
     }
 
@@ -181,11 +183,8 @@ export const generateAndPublishPost = async (req, res) => {
 
     // Si un articleId est fourni, récupérer l'article
     if (articleId) {
-      const { PrismaClient } = await import('@prisma/client');
-      const prisma = new PrismaClient();
       const article = await prisma.blogPost.findUnique({ where: { id: articleId } });
-      await prisma.$disconnect();
-      
+
       if (article) {
         articleData = {
           title: article.title,
@@ -239,21 +238,15 @@ export const generateAndPublishPost = async (req, res) => {
 // Endpoint: Publier automatiquement un article de blog sur les réseaux
 export const publishBlogToSocial = async (req, res) => {
   try {
-    const secret = req.query.secret;
-    if (secret !== process.env.CRON_SECRET) {
+    if (!isCronRequestAuthorized(req)) {
       return res.status(401).json({ success: false, message: 'Non autorisé' });
     }
 
     // Récupérer le dernier article publié
-    const { PrismaClient } = await import('@prisma/client');
-    const prisma = new PrismaClient();
-    
     const latestArticle = await prisma.blogPost.findFirst({
       where: { published: true },
       orderBy: { publishedAt: 'desc' }
     });
-    
-    await prisma.$disconnect();
 
     if (!latestArticle) {
       return res.json({ success: true, message: 'Aucun article à publier' });

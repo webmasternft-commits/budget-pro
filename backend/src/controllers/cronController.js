@@ -57,9 +57,24 @@ export const processTrialReminders = async (req, res) => {
       }
     });
 
+    // Les helpers d'email retournent false (sans throw) en cas d'échec : si l'envoi
+    // rate, on rétablit le compteur pour que le prochain cron retente, sinon
+    // l'utilisateur ne recevrait jamais ce rappel.
+    const sendOrRollback = async (user, previousCount, sendFn) => {
+      const sent = await sendFn(user);
+      if (!sent) {
+        await prisma.user.updateMany({
+          where: { id: user.id },
+          data: { trialEmailsSent: previousCount }
+        });
+        results.errors.push({ userId: user.id, error: 'email_send_failed' });
+      }
+      return sent;
+    };
+
     for (const user of usersInTrial) {
       // Si l'utilisateur a un abonnement payant actif, on skip
-      if (user.subscription && 
+      if (user.subscription &&
           ['essential', 'pro', 'enterprise'].includes(user.subscription.plan) &&
           ['active', 'trialing'].includes(user.subscription.status)) {
         continue;
@@ -76,8 +91,7 @@ export const processTrialReminders = async (req, res) => {
             where: { id: user.id, trialEmailsSent: { lt: 1 } },
             data: { trialEmailsSent: 1 }
           });
-          if (updated.count > 0) {
-            await sendTrialReminder7Days(user);
+          if (updated.count > 0 && await sendOrRollback(user, user.trialEmailsSent, sendTrialReminder7Days)) {
             results.reminder7Days++;
           }
         }
@@ -87,8 +101,7 @@ export const processTrialReminders = async (req, res) => {
             where: { id: user.id, trialEmailsSent: { lt: 2 } },
             data: { trialEmailsSent: 2 }
           });
-          if (updated.count > 0) {
-            await sendTrialReminder3Days(user);
+          if (updated.count > 0 && await sendOrRollback(user, user.trialEmailsSent, sendTrialReminder3Days)) {
             results.reminder3Days++;
           }
         }
@@ -98,8 +111,7 @@ export const processTrialReminders = async (req, res) => {
             where: { id: user.id, trialEmailsSent: { lt: 3 } },
             data: { trialEmailsSent: 3 }
           });
-          if (updated.count > 0) {
-            await sendTrialReminderLastDay(user);
+          if (updated.count > 0 && await sendOrRollback(user, user.trialEmailsSent, sendTrialReminderLastDay)) {
             results.reminderLastDay++;
           }
         }
@@ -109,8 +121,7 @@ export const processTrialReminders = async (req, res) => {
             where: { id: user.id, trialEmailsSent: { lt: 4 } },
             data: { trialEmailsSent: 4 }
           });
-          if (updated.count > 0) {
-            await sendTrialExpiredEmail(user);
+          if (updated.count > 0 && await sendOrRollback(user, user.trialEmailsSent, sendTrialExpiredEmail)) {
             results.expired++;
           }
         }
@@ -234,7 +245,8 @@ export const processChargeReminders = async (req, res) => {
     for (const item of candidates) {
       const due = new Date(item.dueDate);
       const days = Math.ceil((due.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
-      if (days === 15 && !item.reminder15SentAt) {
+      // Fenêtres (et non égalité stricte) : un cron manqué ne doit pas perdre le rappel
+      if (days <= 15 && days > 3 && !item.reminder15SentAt) {
         reminders.push({
           scheduleId: item.id,
           userId: item.userId,
@@ -244,10 +256,11 @@ export const processChargeReminders = async (req, res) => {
           label: item.label,
           amountEstimated: Number(item.amountEstimated || 0),
           dueDate: item.dueDate,
-          daysRemaining: 15,
+          daysRemaining: days,
+          reminderKind: 15,
         });
       }
-      if (days === 3 && !item.reminder3SentAt) {
+      if (days <= 3 && days >= 0 && !item.reminder3SentAt) {
         reminders.push({
           scheduleId: item.id,
           userId: item.userId,
@@ -257,7 +270,8 @@ export const processChargeReminders = async (req, res) => {
           label: item.label,
           amountEstimated: Number(item.amountEstimated || 0),
           dueDate: item.dueDate,
-          daysRemaining: 3,
+          daysRemaining: days,
+          reminderKind: 3,
         });
       }
     }
@@ -267,7 +281,7 @@ export const processChargeReminders = async (req, res) => {
       for (const item of reminders) {
         await prisma.chargeSchedule.update({
           where: { id: item.scheduleId },
-          data: item.daysRemaining === 15
+          data: item.reminderKind === 15
             ? { reminder15SentAt: new Date() }
             : { reminder3SentAt: new Date() },
         });

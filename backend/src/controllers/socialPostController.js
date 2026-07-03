@@ -1,5 +1,6 @@
 import prisma from '../lib/prisma.js';
 import nodemailer from 'nodemailer';
+import { isCronRequestAuthorized } from '../lib/cronAuth.js';
 
 /**
  * Génère les posts sociaux (Instagram + Facebook) à partir d'un article de blog
@@ -333,8 +334,7 @@ export const generateSocialPosts = async (req, res) => {
   console.log('[CRON] social-generate: started');
 
   try {
-    const cronSecret = req.query.secret || req.headers['x-cron-secret'];
-    if (cronSecret !== process.env.CRON_SECRET) {
+    if (!isCronRequestAuthorized(req)) {
       return res.status(401).json({ success: false, message: 'Non autorisé' });
     }
 

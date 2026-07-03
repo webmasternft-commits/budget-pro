@@ -38,20 +38,21 @@ Génère un rapport de coaching complet au format JSON strict demandé, RIEN d'a
 export const callCoachLLM = async (input, config) => {
   const userPrompt = buildUserPrompt(input);
   const functionUrl = process.env.SUPABASE_AI_COACH_URL;
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  // Secret partagé dédié : ne jamais transmettre la clé service-role comme jeton applicatif
+  const functionSecret = process.env.COACH_FUNCTION_SECRET;
 
-  if (functionUrl && serviceKey) {
+  if (functionUrl && functionSecret) {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), config.timeout_ms || 15000);
     const response = await fetch(functionUrl, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${serviceKey}`,
+        Authorization: `Bearer ${functionSecret}`,
       },
       body: JSON.stringify({
         mode: 'report',
-        model: config.model || 'claude-sonnet-4-20250514',
+        model: config.model || 'claude-sonnet-5',
         systemPrompt: COACH_SYSTEM_PROMPT,
         userContext: userPrompt,
       }),
@@ -81,9 +82,9 @@ export const callCoachLLM = async (input, config) => {
         'anthropic-version': '2023-06-01',
       },
       body: JSON.stringify({
-        model: config.model || 'claude-sonnet-4-20250514',
+        // claude-sonnet-5 rejette les paramètres d'échantillonnage non-défaut (temperature)
+        model: config.model || 'claude-sonnet-5',
         max_tokens: config.max_tokens || 2000,
-        temperature: config.temperature ?? 0.3,
         system: COACH_SYSTEM_PROMPT,
         messages: [{ role: 'user', content: userPrompt }],
       }),
@@ -129,11 +130,11 @@ export const callCoachLLM = async (input, config) => {
   };
 };
 
-export const callCoachChatLLM = async ({ systemPrompt, userContext, message, model = 'claude-sonnet-4-20250514' }) => {
+export const callCoachChatLLM = async ({ systemPrompt, userContext, message, model = 'claude-sonnet-5' }) => {
   const functionUrl = process.env.SUPABASE_AI_COACH_URL;
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!functionUrl || !serviceKey) {
-    throw new Error('SUPABASE_AI_COACH_URL ou SUPABASE_SERVICE_ROLE_KEY manquant');
+  const functionSecret = process.env.COACH_FUNCTION_SECRET;
+  if (!functionUrl || !functionSecret) {
+    throw new Error('SUPABASE_AI_COACH_URL ou COACH_FUNCTION_SECRET manquant');
   }
 
   const controller = new AbortController();
@@ -142,7 +143,7 @@ export const callCoachChatLLM = async ({ systemPrompt, userContext, message, mod
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      Authorization: `Bearer ${serviceKey}`,
+      Authorization: `Bearer ${functionSecret}`,
     },
     body: JSON.stringify({
       mode: 'chat',

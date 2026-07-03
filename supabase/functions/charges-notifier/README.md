@@ -22,8 +22,15 @@ Edge Function Supabase pour envoyer les rappels d'echeances fiscales `J-15` et `
 }
 ```
 
+## Auth
+
+Envoyer `Authorization: Bearer <secret>`.
+Le secret est verifie contre `NOTIFIER_FUNCTION_SECRET` (obligatoire — la fonction refuse
+tout appel si la variable n'est pas configurée).
+
 ## Variables d'environnement
 
+- `NOTIFIER_FUNCTION_SECRET` (obligatoire, secret partagé avec le backend)
 - `RESEND_API_KEY` (optionnel, pour email)
 - `REMINDER_FROM_EMAIL` (optionnel, ex `BudgetPro <no-reply@budgetpro.fr>`)
 - `PUSH_WEBHOOK_URL` (optionnel, pour push via webhook interne)
@@ -37,4 +44,4 @@ supabase functions deploy charges-notifier
 Puis configurer dans le backend:
 
 - `SUPABASE_CHARGES_NOTIFIER_URL` (URL publique de la function)
-- `SUPABASE_SERVICE_ROLE_KEY` (ou `SUPABASE_ANON_KEY`)
+- `NOTIFIER_FUNCTION_SECRET` (le même secret que la function)

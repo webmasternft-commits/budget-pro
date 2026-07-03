@@ -338,6 +338,13 @@ export const deleteBudget = async (req, res) => {
       message: 'Budget deleted successfully'
     });
   } catch (error) {
+    // P2025 : le budget n'existe pas (ou plus) — 404 plutôt que 500
+    if (error.code === 'P2025') {
+      return res.status(404).json({
+        success: false,
+        message: 'Budget introuvable'
+      });
+    }
     console.error('Delete budget error:', error);
     res.status(500).json({
       success: false,

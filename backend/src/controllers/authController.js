@@ -329,7 +329,7 @@ export const verifyEmail = async (req, res) => {
     res.status(500).json({
       success: false,
       message: "Erreur lors de la vérification de l'email",
-      error: error.message
+      error: process.env.NODE_ENV === 'development' ? error.message : undefined
     });
   }
 };
@@ -393,7 +393,7 @@ export const resendVerificationEmail = async (req, res) => {
     res.status(500).json({
       success: false,
       message: "Erreur lors de l'envoi de l'email",
-      error: error.message
+      error: process.env.NODE_ENV === 'development' ? error.message : undefined
     });
   }
 };

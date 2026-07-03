@@ -12,7 +12,12 @@ export const sendChargeReminderBatch = async (reminders = []) => {
     return { success: true, sent: 0, skipped: reminders.length };
   }
 
-  const secret = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY || '';
+  // Secret partagé dédié : ne jamais transmettre la clé service-role comme jeton applicatif
+  const secret = process.env.NOTIFIER_FUNCTION_SECRET || '';
+  if (!secret) {
+    console.warn('[charges-notifier] NOTIFIER_FUNCTION_SECRET non configuré, envoi ignoré.');
+    return { success: false, sent: 0, skipped: reminders.length };
+  }
   const response = await fetch(notifierUrl, {
     method: 'POST',
     headers: {

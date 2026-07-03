@@ -6,8 +6,13 @@ const prisma = new PrismaClient();
 async function main() {
   console.log('🏢 Création du compte Entreprise...\n');
   
-  const email = 'poucebleu75@gmail.com';
-  const plainPassword = '***SECRET-SUPPRIME***';
+  const email = process.env.SEED_ACCOUNT_EMAIL;
+  const plainPassword = process.env.SEED_ACCOUNT_PASSWORD;
+
+  if (!email || !plainPassword) {
+    console.error('❌ Définissez SEED_ACCOUNT_EMAIL et SEED_ACCOUNT_PASSWORD avant de lancer ce script.');
+    process.exit(1);
+  }
   
   // Vérifier si le compte existe déjà
   const existingUser = await prisma.user.findUnique({
@@ -99,7 +104,7 @@ async function main() {
   console.log('🏢 COMPTE ENTREPRISE');
   console.log('========================================');
   console.log(`   Email: ${email}`);
-  console.log(`   Mot de passe: ${plainPassword}`);
+  console.log('   Mot de passe: (celui fourni via SEED_ACCOUNT_PASSWORD)');
   console.log('   Plan: Entreprise (actif 1 an)');
   console.log('   Accès: Toutes les fonctionnalités Pro + Entreprise');
   console.log('========================================');

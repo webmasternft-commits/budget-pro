@@ -113,10 +113,12 @@ export const getChargesOverview = async (req, res) => {
     const now = new Date();
     await refreshOverdueStatuses(userId, now);
 
-    const from = req.query.from ? new Date(req.query.from) : now;
-    const to = req.query.to
-      ? new Date(req.query.to)
-      : new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 6, 1, 0, 0, 0));
+    // Valider les dates de query : une valeur invalide ferait échouer Prisma en 500
+    const fromRaw = req.query.from ? new Date(req.query.from) : now;
+    const from = Number.isNaN(fromRaw.getTime()) ? now : fromRaw;
+    const toDefault = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 6, 1, 0, 0, 0));
+    const toRaw = req.query.to ? new Date(req.query.to) : toDefault;
+    const to = Number.isNaN(toRaw.getTime()) ? toDefault : toRaw;
 
     const [schedule, profile] = await Promise.all([
       prisma.chargeSchedule.findMany({

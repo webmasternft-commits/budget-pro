@@ -75,16 +75,14 @@ const parseWeek = (week) => {
   return { year: Number(match[1]), week: Number(match[2]) };
 };
 
-const weekToComparable = (week) => {
-  const parsed = parseWeek(week);
-  if (!parsed) return null;
-  return parsed.year * 53 + parsed.week;
-};
-
 const previousWeek = (week) => {
   const parsed = parseWeek(week);
   if (!parsed) return null;
-  const date = new Date(Date.UTC(parsed.year, 0, 1 + (parsed.week - 1) * 7));
+  // Lundi de la semaine ISO demandée : le 4 janvier est toujours en semaine 1.
+  const jan4 = new Date(Date.UTC(parsed.year, 0, 4));
+  const jan4Day = jan4.getUTCDay() || 7;
+  const date = new Date(jan4);
+  date.setUTCDate(jan4.getUTCDate() - (jan4Day - 1) + (parsed.week - 1) * 7);
   date.setUTCDate(date.getUTCDate() - 7);
   const day = date.getUTCDay() || 7;
   date.setUTCDate(date.getUTCDate() + 4 - day);
@@ -93,11 +91,11 @@ const previousWeek = (week) => {
   return `${date.getUTCFullYear()}-W${pad(weekNo)}`;
 };
 
-const isConsecutiveWeek = (currentWeek, previousWeekValue) => {
-  const current = weekToComparable(currentWeek);
-  const previousValue = weekToComparable(previousWeekValue);
-  if (current == null || previousValue == null) return false;
-  return previousValue - current === 1;
+// olderWeek est consécutive à newerWeek si elle est exactement la semaine ISO précédente
+// (comparaison par date, fiable au passage d'année et pour les années à 53 semaines).
+const isConsecutiveWeek = (olderWeek, newerWeek) => {
+  if (!parseWeek(olderWeek) || !parseWeek(newerWeek)) return false;
+  return previousWeek(newerWeek) === olderWeek;
 };
 
 const nextMilestone = (milestones, value) => milestones.find((entry) => entry > value) || null;
@@ -126,9 +124,11 @@ const weeklyFromMissions = async (prisma, userId, currentWeek) => {
     else running = 1;
     best = Math.max(best, running);
   }
-  const currentCompleted = weeks.includes(currentWeek);
+  // Le streak n'est "courant" que si la chaîne est ancrée sur la semaine en cours
+  // ou la semaine précédente (sinon il est rompu et vaut 0).
+  const anchored = weeks[0] === currentWeek || weeks[0] === previousWeek(currentWeek);
   return {
-    current: currentCompleted ? current : current,
+    current: anchored ? current : 0,
     best,
     lastWeek: weeks[0] || null,
   };

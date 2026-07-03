@@ -4,6 +4,11 @@ set -euo pipefail
 BASE_URL="${1:-http://localhost:3000}"
 AUTH_TOKEN="${2:-}"
 
+# URL du site public : retire un suffixe /api ou transforme le sous-domaine api. en domaine nu.
+# (l'ancienne substitution ${BASE_URL/\/api/} cassait https://api.budgetpro.fr -> https:/.budgetpro.fr)
+SITE_BASE="${BASE_URL%/api}"
+SITE_BASE="${SITE_BASE/:\/\/api./:\/\/}"
+
 if ! command -v curl >/dev/null 2>&1; then
   echo "curl est requis."
   exit 1
@@ -33,10 +38,10 @@ test_endpoint() {
   if [ "$method" = "POST" ] && [ -n "$body" ]; then
     status=$(curl -s -o /dev/null -w "%{http_code}" -X POST "$url" \
       -H "Content-Type: application/json" \
-      "${auth_header[@]}" \
+      ${auth_header[@]+"${auth_header[@]}"} \
       -d "$body")
   else
-    status=$(curl -s -o /dev/null -w "%{http_code}" "$url" "${auth_header[@]}")
+    status=$(curl -s -o /dev/null -w "%{http_code}" "$url" ${auth_header[@]+"${auth_header[@]}"})
   fi
 
   if [ "$status" = "$expected_status" ]; then
@@ -72,13 +77,13 @@ test_endpoint "Score current" GET "$BASE_URL/api/score/current" 200
 test_endpoint "Score recompute" POST "$BASE_URL/api/score/recompute" 200 "{}"
 test_endpoint "Score history" GET "$BASE_URL/api/score/history?months=3" 200
 
-response=$(curl -s "$BASE_URL/api/score/current" "${auth_header[@]}")
+response=$(curl -s "$BASE_URL/api/score/current" ${auth_header[@]+"${auth_header[@]}"})
 echo "$response" | jq -e '.score.subscores.cashflow' >/dev/null && echo "✅ Score - has subscores" || { echo "❌ Score - missing subscores"; FAIL=$((FAIL + 1)); }
 echo "$response" | jq -e '.gap' >/dev/null && echo "✅ Score - has gap" || { echo "❌ Score - missing gap"; FAIL=$((FAIL + 1)); }
 
 echo "--- Badges ---"
 test_endpoint "Badges list" GET "$BASE_URL/api/badges" 200
-response=$(curl -s "$BASE_URL/api/badges" "${auth_header[@]}")
+response=$(curl -s "$BASE_URL/api/badges" ${auth_header[@]+"${auth_header[@]}"})
 badge_count=$(echo "$response" | jq '.stats.total // 0')
 if [ "$badge_count" -ge 15 ]; then
   echo "✅ Badges - count >= 15 ($badge_count)"
@@ -97,12 +102,12 @@ test_endpoint "Streak current" GET "$BASE_URL/api/streaks/current" 200
 test_endpoint "Streak mark daily" POST "$BASE_URL/api/streaks/mark-daily" 200 "{}"
 test_endpoint "Streak mark daily idempotent" POST "$BASE_URL/api/streaks/mark-daily" 200 "{}"
 
-r1=$(curl -s "$BASE_URL/api/streaks/current" "${auth_header[@]}" | jq '.streak.daily.current // .streak.dailyCurrent // 0')
+r1=$(curl -s "$BASE_URL/api/streaks/current" ${auth_header[@]+"${auth_header[@]}"} | jq '.streak.daily.current // .streak.dailyCurrent // 0')
 echo "ℹ️  Daily streak current: $r1 (attendu: stable après second appel)"
 
 echo "--- Coach (fallback mode) ---"
 test_endpoint "Coach generate (fallback)" POST "$BASE_URL/api/coach/generate" 200 "{}"
-response=$(curl -s -X POST "$BASE_URL/api/coach/generate" "${auth_header[@]}")
+response=$(curl -s -X POST "$BASE_URL/api/coach/generate" ${auth_header[@]+"${auth_header[@]}"})
 source=$(echo "$response" | jq -r '.meta.source // empty')
 [ "$source" = "fallback" ] && echo "✅ Coach - source is fallback" || { echo "❌ Coach - source is '$source' (expected fallback)"; FAIL=$((FAIL + 1)); }
 echo "$response" | jq -e '.report.summary' >/dev/null && echo "✅ Coach - has summary" || { echo "❌ Coach - missing summary"; FAIL=$((FAIL + 1)); }
@@ -111,23 +116,22 @@ echo "$response" | jq -e '.report.tiger_line' >/dev/null && echo "✅ Coach - ha
 test_endpoint "Coach latest" GET "$BASE_URL/api/coach/latest" 200
 
 echo "--- Share ---"
-share_response=$(curl -s -X POST "$BASE_URL/api/share/generate" "${auth_header[@]}")
+share_response=$(curl -s -X POST "$BASE_URL/api/share/generate" ${auth_header[@]+"${auth_header[@]}"})
 token=$(echo "$share_response" | jq -r '.token // empty')
 if [ -n "$token" ] && [ "$token" != "null" ]; then
   echo "✅ Share - token generated"
   PASS=$((PASS + 1))
-  test_endpoint "Share page" GET "${BASE_URL/\/api/}/share/$token" 200
-  share_html=$(curl -s "${BASE_URL/\/api/}/share/$token")
+  test_endpoint "Share page" GET "$SITE_BASE/share/$token" 200
+  share_html=$(curl -s "$SITE_BASE/share/$token")
   echo "$share_html" | grep -q "og:title" && echo "✅ Share - has og:title" || { echo "❌ Share - missing og:title"; FAIL=$((FAIL + 1)); }
   echo "$share_html" | grep -q "og:image" && echo "✅ Share - has og:image" || { echo "❌ Share - missing og:image"; FAIL=$((FAIL + 1)); }
-  test_endpoint "Share invalid token" GET "${BASE_URL/\/api/}/share/invalid-token-xyz" 200
+  test_endpoint "Share invalid token" GET "$SITE_BASE/share/invalid-token-xyz" 200
 else
   echo "❌ Share - token generation failed"
   FAIL=$((FAIL + 1))
 fi
 
 echo "--- SEO Tools ---"
-SITE_BASE="${BASE_URL/\/api/}"
 test_endpoint "Hub /outils" GET "$SITE_BASE/outils" 200
 test_endpoint "Simulateur budget" GET "$SITE_BASE/outils/simulateur-budget" 200
 test_endpoint "Simulateur épargne" GET "$SITE_BASE/outils/simulateur-epargne" 200

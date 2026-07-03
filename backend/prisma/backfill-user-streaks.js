@@ -8,17 +8,28 @@ const parseWeek = (week) => {
   return { year: Number(match[1]), week: Number(match[2]) };
 };
 
-const weekValue = (week) => {
+const pad = (value) => String(value).padStart(2, '0');
+
+const previousWeek = (week) => {
   const parsed = parseWeek(week);
   if (!parsed) return null;
-  return parsed.year * 53 + parsed.week;
+  // Lundi de la semaine ISO demandée : le 4 janvier est toujours en semaine 1.
+  const jan4 = new Date(Date.UTC(parsed.year, 0, 4));
+  const jan4Day = jan4.getUTCDay() || 7;
+  const date = new Date(jan4);
+  date.setUTCDate(jan4.getUTCDate() - (jan4Day - 1) + (parsed.week - 1) * 7);
+  date.setUTCDate(date.getUTCDate() - 7);
+  const day = date.getUTCDay() || 7;
+  date.setUTCDate(date.getUTCDate() + 4 - day);
+  const yearStart = new Date(Date.UTC(date.getUTCFullYear(), 0, 1));
+  const weekNo = Math.ceil((((date - yearStart) / 86400000) + 1) / 7);
+  return `${date.getUTCFullYear()}-W${pad(weekNo)}`;
 };
 
+// Comparaison par date, fiable au passage d'année et pour les années à 53 semaines.
 const isConsecutive = (older, newer) => {
-  const a = weekValue(older);
-  const b = weekValue(newer);
-  if (a == null || b == null) return false;
-  return b - a === 1;
+  if (!parseWeek(older) || !parseWeek(newer)) return false;
+  return previousWeek(newer) === older;
 };
 
 const computeWeekly = (weeksDesc) => {
