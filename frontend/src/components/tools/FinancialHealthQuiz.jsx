@@ -41,11 +41,19 @@ const FinancialHealthQuiz = () => {
     trackToolEvent('quiz_started', { tool_slug: 'test-sante-financiere' });
   }, []);
 
+  // L'événement "abandon" ne doit partir qu'au démontage réel du composant :
+  // avec [completed, index] en deps, le cleanup tournait à chaque réponse et à la
+  // complétion, émettant ~1 faux quiz_abandoned par question.
+  const quizStateRef = useRef({ completed, index });
+  quizStateRef.current = { completed, index };
   useEffect(() => () => {
-    if (!completed) {
-      trackToolEvent('quiz_abandoned', { tool_slug: 'test-sante-financiere', last_question: index + 1 });
+    if (!quizStateRef.current.completed) {
+      trackToolEvent('quiz_abandoned', {
+        tool_slug: 'test-sante-financiere',
+        last_question: quizStateRef.current.index + 1,
+      });
     }
-  }, [completed, index]);
+  }, []);
 
   const answer = (value) => {
     const next = [...answers, value];

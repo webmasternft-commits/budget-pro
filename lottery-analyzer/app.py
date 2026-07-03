@@ -127,6 +127,9 @@ st.warning(DISCLAIMER)
 
 if err and not use_local_csv:
     st.error(f"Erreur lors du téléchargement : {err}")
+elif use_local_csv and err and "Veuillez" not in err:
+    # Erreur réelle de traitement du CSV local (format invalide, normalisation...)
+    st.error(f"Erreur : {err}")
 elif use_local_csv and not uploaded_file:
     st.info("Activez « Utiliser un CSV local » et uploadez un fichier pour analyser vos données.")
 else:

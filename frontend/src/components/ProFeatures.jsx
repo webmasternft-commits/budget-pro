@@ -29,17 +29,21 @@ export const SavingsGoals = ({ budgetData, allBudgets = [] }) => {
     }, 0);
   }, [budgetData, allBudgets]);
 
-  // Répartir l'épargne entre les objectifs
+  // Répartir l'épargne entre les objectifs.
+  // goals.length dans les deps (et non goals, qui boucherait sur sa propre écriture) :
+  // un objectif ajouté/supprimé doit redéclencher la répartition, sinon il reste à 0.
   useEffect(() => {
     if (totalSavings > 0) {
-      const totalTarget = goals.reduce((sum, g) => sum + g.target, 0);
-      const updatedGoals = goals.map(goal => ({
-        ...goal,
-        current: Math.min(goal.target, Math.round((goal.target / totalTarget) * totalSavings))
-      }));
-      setGoals(updatedGoals);
+      setGoals(prevGoals => {
+        const totalTarget = prevGoals.reduce((sum, g) => sum + g.target, 0);
+        if (totalTarget <= 0) return prevGoals;
+        return prevGoals.map(goal => ({
+          ...goal,
+          current: Math.min(goal.target, Math.round((goal.target / totalTarget) * totalSavings))
+        }));
+      });
     }
-  }, [totalSavings]);
+  }, [totalSavings, goals.length]);
 
   // Sauvegarder les objectifs
   useEffect(() => {
@@ -888,6 +892,12 @@ export const CSVImport = ({ onImport }) => {
     reader.onload = (event) => {
       const text = event.target.result;
       const lines = text.split('\n').filter(l => l.trim());
+      // Fichier vide ou sans lignes de données : ne pas crasher sur lines[0]
+      if (lines.length < 2) {
+        setCsvData(null);
+        setPreview([]);
+        return;
+      }
       const headers = lines[0].split(/[,;]/).map(h => h.trim().toLowerCase());
       
       const data = lines.slice(1).map(line => {
@@ -984,31 +994,43 @@ export const ExpenseCalendar = ({ budgetData, allBudgets = [] }) => {
 
   const months = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
 
-  // Analyser les dépenses du budget actuel
+  // Données du mois affiché : suivre la navigation (sinon l'en-tête change de mois
+  // mais les chiffres restent ceux du mois courant)
+  const shownBudgetData = useMemo(() => {
+    const fromAll = allBudgets.find(
+      b => b.month === months[currentMonthIndex] && b.year === currentYear
+    )?.data;
+    if (fromAll) return fromAll;
+    const now = new Date();
+    const isCurrentMonth = currentMonthIndex === now.getMonth() && currentYear === now.getFullYear();
+    return isCurrentMonth ? budgetData : null;
+  }, [allBudgets, budgetData, currentMonthIndex, currentYear]);
+
+  // Analyser les dépenses du mois affiché
   const expenseSummary = useMemo(() => {
-    if (!budgetData) return { fixes: [], variables: [], totalFixes: 0, totalVariables: 0 };
-    
-    const fixes = (budgetData.depensesFixes || []).map(d => ({
+    if (!shownBudgetData) return { fixes: [], variables: [], totalFixes: 0, totalVariables: 0, totalPrevu: 0, totalReel: 0 };
+
+    const fixes = (shownBudgetData.depensesFixes || []).map(d => ({
       name: d.facture || 'Dépense fixe',
       prevu: parseFloat(d.prevu || 0),
       reel: parseFloat(d.reel || 0),
       ecart: parseFloat(d.reel || 0) - parseFloat(d.prevu || 0)
     }));
-    
-    const variables = (budgetData.depensesVariables || []).map(d => ({
+
+    const variables = (shownBudgetData.depensesVariables || []).map(d => ({
       name: d.achat || 'Dépense variable',
       prevu: parseFloat(d.prevu || 0),
       reel: parseFloat(d.reel || 0),
       ecart: parseFloat(d.reel || 0) - parseFloat(d.prevu || 0)
     }));
-    
+
     const totalFixes = fixes.reduce((sum, d) => sum + d.reel, 0);
     const totalVariables = variables.reduce((sum, d) => sum + d.reel, 0);
     const totalPrevu = fixes.reduce((sum, d) => sum + d.prevu, 0) + variables.reduce((sum, d) => sum + d.prevu, 0);
     const totalReel = totalFixes + totalVariables;
-    
+
     return { fixes, variables, totalFixes, totalVariables, totalPrevu, totalReel };
-  }, [budgetData]);
+  }, [shownBudgetData]);
 
   // Historique des dépenses sur les derniers mois
   const monthlyHistory = useMemo(() => {

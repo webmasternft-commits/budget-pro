@@ -296,6 +296,9 @@ const Dashboard = () => {
       setSaving(true);
       setSaveStatus('saving');
       const response = await budgetService.saveBudget(MONTHS[currentMonth], currentYear, budgetData, activePortfolio);
+      // Marquer comme sauvegardé seulement après succès : sinon un save ignoré
+      // (throttle/pause) serait considéré comme persisté et jamais retenté.
+      lastSavedDataRef.current = JSON.stringify(budgetData);
       setSaveStatus('saved');
       errorCountRef.current = 0; // Reset le compteur d'erreurs
       const milestone = response?.data?.data?.streak?.milestone_reached;
@@ -390,7 +393,9 @@ const Dashboard = () => {
       console.error('Erreur copie budget:', err);
       toast.error(i18n.language === 'en' ? 'Unable to copy budget' : `Impossible de copier le budget`);
     }
-  }, [currentMonth, currentYear, toast]);
+    // activePortfolio dans les deps : sinon la copie lit le portefeuille actif
+    // au moment de la création du callback (données du mauvais portefeuille)
+  }, [currentMonth, currentYear, activePortfolio, toast, t, getMonthDisplay, i18n.language]);
 
   // Réinitialiser le mois à zéro
   const resetCurrentMonth = useCallback(() => {
@@ -460,7 +465,6 @@ const Dashboard = () => {
       }
       
       const timer = setTimeout(() => {
-        lastSavedDataRef.current = currentDataStr;
         saveBudget(data);
       }, 1500);
       return () => clearTimeout(timer);

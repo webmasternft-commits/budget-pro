@@ -1,5 +1,5 @@
 import { useSubscription, useFeature, useLimit } from '../context/SubscriptionContext';
-import { getPlanDisplayName, getUpgradePlan, PRICING } from '../config/subscriptionConfig';
+import { getPlanDisplayName, getUpgradePlan, getPlanPricing } from '../config/subscriptionConfig';
 import { Link } from 'react-router-dom';
 import { trackFeatureLockedClick } from '../lib/analytics';
 import './FeatureGate.css';
@@ -118,7 +118,7 @@ const FeatureLoading = () => (
  */
 const UpgradePrompt = ({ upgradePlan, feature }) => {
   const planName = getPlanDisplayName(upgradePlan);
-  const pricing = PRICING[upgradePlan];
+  const pricing = getPlanPricing(upgradePlan);
 
   return (
     <div className="upgrade-prompt">
@@ -130,9 +130,11 @@ const UpgradePrompt = ({ upgradePlan, feature }) => {
         <p>
           Cette fonctionnalité est disponible avec le plan <strong>{planName}</strong>.
         </p>
-        <div className="upgrade-prompt-price">
-          À partir de <strong>{formatEuroPerMonth(pricing.monthly)}</strong>
-        </div>
+        {pricing && (
+          <div className="upgrade-prompt-price">
+            À partir de <strong>{formatEuroPerMonth(pricing.monthly)}</strong>
+          </div>
+        )}
         <Link
           to="/pricing"
           className="upgrade-prompt-btn"
@@ -157,7 +159,7 @@ const UpgradePrompt = ({ upgradePlan, feature }) => {
  */
 const LimitReachedPrompt = ({ upgradePlan, limit, limitKey }) => {
   const planName = getPlanDisplayName(upgradePlan);
-  const pricing = PRICING[upgradePlan];
+  const pricing = getPlanPricing(upgradePlan);
 
   const limitLabels = {
     maxBudgets: 'budgets',
@@ -175,9 +177,11 @@ const LimitReachedPrompt = ({ upgradePlan, limit, limitKey }) => {
         <p>
           Vous avez atteint la limite de <strong>{limit} {limitLabels[limitKey] || limitKey}</strong> de votre plan actuel.
         </p>
-        <div className="upgrade-prompt-price">
-          Passez au plan <strong>{planName}</strong> à partir de <strong>{formatEuroPerMonth(pricing.monthly)}</strong>
-        </div>
+        {pricing && (
+          <div className="upgrade-prompt-price">
+            Passez au plan <strong>{planName}</strong> à partir de <strong>{formatEuroPerMonth(pricing.monthly)}</strong>
+          </div>
+        )}
         <Link
           to="/pricing"
           className="upgrade-prompt-btn"

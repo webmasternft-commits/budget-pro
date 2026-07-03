@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useSubscription } from '../context/SubscriptionContext';
-import { getPlanDisplayName, PRICING } from '../config/subscriptionConfig';
+import { getPlanDisplayName, getPlanPricing } from '../config/subscriptionConfig';
 import './SubscriptionStatus.css';
 
 /**
@@ -140,7 +140,7 @@ export const SubscriptionCard = () => {
     );
   }
 
-  const pricing = PRICING[plan] || null;
+  const pricing = getPlanPricing(plan);
 
   return (
     <div className={`subscription-card plan-${plan || 'inactive'}`}>
@@ -211,7 +211,9 @@ export const UpgradeCard = ({ compact = false }) => {
 
   if (!canUpgrade) return null;
 
-  const nextPlan = PRICING[upgradePlan];
+  // getPlanPricing résout les plans canoniques ('essential'/'pro') vers la grille tarifaire;
+  // PRICING[upgradePlan] direct crashait pour tout utilisateur sans plan (upgradePlan='essential')
+  const nextPlan = getPlanPricing(upgradePlan);
   const nextPlanName = getPlanDisplayName(upgradePlan);
 
   if (compact) {
@@ -233,9 +235,11 @@ export const UpgradeCard = ({ compact = false }) => {
       <p>
         Débloquez les budgets illimités, graphiques avancés, exports complets et plus encore !
       </p>
-      <div className="upgrade-price">
-        À partir de <strong>{nextPlan.monthly}€/mois</strong>
-      </div>
+      {nextPlan && (
+        <div className="upgrade-price">
+          À partir de <strong>{nextPlan.monthly}€/mois</strong>
+        </div>
+      )}
       <Link to="/pricing" className="btn-upgrade-primary">
         <i className="fas fa-rocket"></i>
         Passer au plan {nextPlanName}

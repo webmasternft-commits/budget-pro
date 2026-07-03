@@ -1,4 +1,4 @@
-import { useState, useEffect, createContext, useContext, useCallback } from 'react';
+import { useState, useEffect, createContext, useContext, useCallback, useMemo } from 'react';
 import './Toast.css';
 
 // Context pour les toasts
@@ -88,12 +88,15 @@ export const ToastProvider = ({ children }) => {
     setToasts((prev) => prev.filter((toast) => toast.id !== id));
   }, []);
 
-  const toast = {
+  // Mémoïsé : une identité stable évite de re-déclencher les effets des consommateurs
+  // qui mettent `toast` dans leurs dépendances (sinon chaque toast affiché relançait
+  // leurs fetchs — boucle infinie en cas d'erreur réseau).
+  const toast = useMemo(() => ({
     success: (message) => addToast('success', message),
     error: (message) => addToast('error', message),
     warning: (message) => addToast('warning', message),
     info: (message) => addToast('info', message)
-  };
+  }), [addToast]);
 
   return (
     <ToastContext.Provider value={toast}>

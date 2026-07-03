@@ -33,6 +33,9 @@ const Blog = () => {
   const [offset, setOffset] = useState(0);
   const offsetRef = useRef(0);
   const requestIdRef = useRef(0);
+  // Id de l'article en vedette via ref : le mettre dans les deps de loadPosts
+  // relançait un second fetch identique (et un scroll haut) après chaque premier chargement
+  const featuredIdRef = useRef(null);
   const [newsletterEmail, setNewsletterEmail] = useState('');
   const [newsletterStatus, setNewsletterStatus] = useState('idle');
   const [newsletterMessage, setNewsletterMessage] = useState('');
@@ -94,6 +97,7 @@ const Blog = () => {
       if (response?.success) {
         if (reset) {
           if (postsPayload.length === 0) {
+            featuredIdRef.current = null;
             setFeaturedPost(null);
             setPosts([]);
             setHasMore(false);
@@ -102,6 +106,7 @@ const Blog = () => {
           }
           const newPosts = postsPayload;
           const featured = newPosts.find(p => p.featured) || newPosts[0];
+          featuredIdRef.current = featured.id;
           setFeaturedPost(featured);
           setPosts(newPosts.filter(p => p.id !== featured.id));
           const nextOffset = newPosts.length;
@@ -115,7 +120,7 @@ const Blog = () => {
           }
           setPosts((prev) => {
             const seen = new Set(prev.map((item) => item.id));
-            const featuredId = featuredPost?.id;
+            const featuredId = featuredIdRef.current;
             const nextItems = postsPayload.filter((item) => item.id !== featuredId && !seen.has(item.id));
             return [...prev, ...nextItems];
           });
@@ -130,6 +135,7 @@ const Blog = () => {
           return;
         }
         const staticFeatured = staticArticles.find(a => a.featured) || staticArticles[0];
+        featuredIdRef.current = staticFeatured.id;
         setFeaturedPost(staticFeatured);
         setPosts(staticArticles.filter(a => a.id !== staticFeatured.id));
         setHasMore(false);
@@ -138,6 +144,7 @@ const Blog = () => {
       if (requestId !== requestIdRef.current) return;
       console.error('Erreur chargement articles:', error);
       const staticFeatured = staticArticles.find(a => a.featured) || staticArticles[0];
+      featuredIdRef.current = staticFeatured.id;
       setFeaturedPost(staticFeatured);
       setPosts(staticArticles.filter(a => a.id !== staticFeatured.id));
       setHasMore(false);
@@ -146,7 +153,7 @@ const Blog = () => {
       setLoading(false);
       setLoadingMore(false);
     }
-  }, [debouncedSearchQuery, featuredPost?.id, selectedCategory]);
+  }, [debouncedSearchQuery, selectedCategory]);
 
   useEffect(() => {
     const categoryFromQuery = normalizeCategory(searchParams.get('category'));

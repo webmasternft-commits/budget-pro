@@ -356,13 +356,17 @@ const Demo = () => {
       <div className="tabs-container">
         <div className="tabs-scroll">
           {MONTHS.map((month, index) => (
-            <button
-              key={month}
-              className={`tab ${currentMonth === index ? 'active' : ''}`}
-              onClick={() => handleMonthChange(index)}
-            >
-              {month}
-            </button>
+            // N'afficher que les mois disposant de données démo : un onglet sans
+            // données changeait l'en-tête sans changer les tableaux affichés
+            DEMO_DATA_BY_MONTH[index] ? (
+              <button
+                key={month}
+                className={`tab ${currentMonth === index ? 'active' : ''}`}
+                onClick={() => handleMonthChange(index)}
+              >
+                {month}
+              </button>
+            ) : null
           ))}
         </div>
       </div>

@@ -401,10 +401,28 @@ export const getUpgradePlan = (currentPlan) => {
 export const getPlanDisplayName = (plan) => {
   const names = {
     [PLANS.FREE]: 'Gratuit',
+    essential: 'Essentiel',
     [PLANS.PRO]: 'Pro',
     [PLANS.ENTERPRISE]: 'Business (Freelance)',
   };
   return names[plan] || 'Pro';
+};
+
+/**
+ * Grille tarifaire par plan canonique (post-pivot freelance) :
+ * 'essential' (9,90) reprend l'ancienne grille Pro,
+ * 'pro' (19,90) reprend l'ancienne grille Enterprise.
+ * @param {string} plan - Plan canonique ('essential' | 'pro') ou clé legacy
+ * @returns {object|null}
+ */
+const CANONICAL_PLAN_TO_PRICING_KEY = {
+  essential: PLANS.PRO,
+  pro: PLANS.ENTERPRISE,
+};
+
+export const getPlanPricing = (plan) => {
+  if (!plan) return null;
+  return PRICING[CANONICAL_PLAN_TO_PRICING_KEY[plan]] || PRICING[plan] || null;
 };
 
 /**

@@ -13,11 +13,13 @@ import './styles/tokens.css'
 import './index.css'
 
 // Handle Vite CSS preload errors (CDN/deployment race condition)
+// Valeur horodatée : un flag permanent n'autorisait qu'un seul reload par onglet,
+// laissant l'utilisateur bloqué sur un chunk mort après un déploiement ultérieur.
 window.addEventListener('vite:preloadError', (e) => {
   e.preventDefault()
-  const reloaded = sessionStorage.getItem('vite-preload-retry')
-  if (!reloaded) {
-    sessionStorage.setItem('vite-preload-retry', '1')
+  const lastRetry = Number(sessionStorage.getItem('vite-preload-retry') || 0)
+  if (Date.now() - lastRetry > 60_000) {
+    sessionStorage.setItem('vite-preload-retry', String(Date.now()))
     window.location.reload()
   }
 })

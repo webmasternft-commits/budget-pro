@@ -1,8 +1,9 @@
 import { useState, useEffect, useMemo } from 'react';
-import { 
-  PROFESSIONAL_STATUS, 
-  PROFESSIONAL_STATUS_LABELS, 
-  calculateURSSAF 
+import {
+  PROFESSIONAL_STATUS,
+  PROFESSIONAL_STATUS_LABELS,
+  URSSAF_RATES,
+  calculateURSSAF
 } from '../config/subscriptionConfig';
 import './EnterpriseFeatures.css';
 
@@ -505,7 +506,10 @@ export const InvoiceTracker = () => {
 // ============================================
 export const TaxCalculator = () => {
   const [status, setStatus] = useState(() => {
-    return localStorage.getItem('budgetpro_pro_status') || PROFESSIONAL_STATUS.MICRO_BNC;
+    // Ne proposer que les statuts pour lesquels un barème existe : les autres
+    // afficheraient "0 € de charges", une estimation financière fausse.
+    const saved = localStorage.getItem('budgetpro_pro_status');
+    return saved && URSSAF_RATES[saved] ? saved : PROFESSIONAL_STATUS.MICRO_BNC;
   });
   const [activityType, setActivityType] = useState('services');
   const [revenue, setRevenue] = useState('');
@@ -542,9 +546,11 @@ export const TaxCalculator = () => {
         <div className="form-group">
           <label>Statut juridique</label>
           <select value={status} onChange={e => setStatus(e.target.value)}>
-            {Object.entries(PROFESSIONAL_STATUS_LABELS).map(([key, label]) => (
-              <option key={key} value={key}>{label}</option>
-            ))}
+            {Object.entries(PROFESSIONAL_STATUS_LABELS)
+              .filter(([key]) => Boolean(URSSAF_RATES[key]))
+              .map(([key, label]) => (
+                <option key={key} value={key}>{label}</option>
+              ))}
           </select>
         </div>
 

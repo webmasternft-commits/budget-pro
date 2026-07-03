@@ -6,10 +6,12 @@ const InstallPWA = () => {
   const [showBanner, setShowBanner] = useState(false);
 
   useEffect(() => {
+    let bannerTimer = null;
+
     const handler = (e) => {
       e.preventDefault();
       setDeferredPrompt(e);
-      
+
       // Ne pas montrer si déjà installé ou si l'utilisateur a refusé récemment
       const dismissed = localStorage.getItem('pwa-install-dismissed');
       if (dismissed) {
@@ -17,14 +19,17 @@ const InstallPWA = () => {
         // Ne pas re-montrer pendant 7 jours
         if (Date.now() - dismissedTime < 7 * 24 * 60 * 60 * 1000) return;
       }
-      
+
       // Afficher après 30 secondes de navigation
-      setTimeout(() => setShowBanner(true), 30000);
+      bannerTimer = setTimeout(() => setShowBanner(true), 30000);
     };
 
     window.addEventListener('beforeinstallprompt', handler);
 
-    return () => window.removeEventListener('beforeinstallprompt', handler);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', handler);
+      if (bannerTimer) clearTimeout(bannerTimer);
+    };
   }, []);
 
   const handleInstall = async () => {

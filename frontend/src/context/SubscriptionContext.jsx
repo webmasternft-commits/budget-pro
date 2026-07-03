@@ -13,9 +13,11 @@ import {
 
 const SubscriptionContext = createContext(null);
 const ACTIVE_STATUSES = ['active', 'trialing'];
+// Le backend normalise déjà les plans en noms canoniques ('essential' | 'pro');
+// seul 'enterprise' (legacy) doit encore être replié sur 'pro'.
 const LEGACY_PLAN_TO_CANONICAL = {
   essential: 'essential',
-  pro: 'essential',
+  pro: 'pro',
   enterprise: 'pro',
 };
 const CANONICAL_TO_LEGACY_FEATURE_PLAN = {
@@ -141,9 +143,20 @@ export const SubscriptionProvider = ({ children }) => {
     await fetchSubscription();
   }, [fetchTrialStatus, fetchSubscription]);
 
-  // Plan actuel de l'utilisateur
+  // L'intercepteur API émet 'trialExpired' sur un 403 TRIAL_EXPIRED :
+  // rafraîchir l'état pour que le modal d'expiration s'affiche sans recharger la page.
+  useEffect(() => {
+    const onTrialExpired = () => {
+      refreshTrialStatus();
+    };
+    window.addEventListener('trialExpired', onTrialExpired);
+    return () => window.removeEventListener('trialExpired', onTrialExpired);
+  }, [refreshTrialStatus]);
+
+  // Plan actuel de l'utilisateur (déjà canonique après le mapping ci-dessus:
+  // ne surtout pas ré-appliquer le mapping, sinon 'pro' devient inatteignable)
   const currentPlan = LEGACY_PLAN_TO_CANONICAL[subscription?.plan] || null;
-  const canonicalPlan = LEGACY_PLAN_TO_CANONICAL[currentPlan] || null;
+  const canonicalPlan = currentPlan;
   
   // Statut de l'abonnement
   const subscriptionStatus = normalizeStatus(subscription?.status);
