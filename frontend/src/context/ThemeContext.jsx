@@ -11,15 +11,15 @@ export const useTheme = () => {
 };
 
 export const ThemeProvider = ({ children }) => {
-  // Aurora Premium: Default to dark mode for the best visual experience
+  // Aurora Premium : le sombre est le seul thème complet (les variables globales
+  // n'ont pas de déclinaison claire). Démarrer en clair selon la préférence système
+  // produisait des pages hybrides (fond clair sur certaines pages, sombre ailleurs).
   const [isDark, setIsDark] = useState(() => {
     const saved = localStorage.getItem('theme');
     if (saved) {
       return saved === 'dark';
     }
-    // Aurora theme defaults to dark mode, but respect system preference if set to light
-    const prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
-    return !prefersLight; // Default to dark (Aurora mode)
+    return true; // Défaut : Aurora dark
   });
 
   // Detect reduced motion preference
@@ -43,19 +43,8 @@ export const ThemeProvider = ({ children }) => {
     localStorage.setItem('theme', isDark ? 'dark' : 'light');
   }, [isDark]);
 
-  // Écouter les changements de préférence système
-  useEffect(() => {
-    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-    const handleChange = (e) => {
-      // Ne changer que si l'utilisateur n'a pas de préférence sauvegardée
-      if (!localStorage.getItem('theme')) {
-        setIsDark(e.matches);
-      }
-    };
-
-    mediaQuery.addEventListener('change', handleChange);
-    return () => mediaQuery.removeEventListener('change', handleChange);
-  }, []);
+  // Note : pas d'écoute de prefers-color-scheme tant qu'un vrai thème clair
+  // n'existe pas — le basculement automatique cassait la cohérence visuelle.
 
   // Listen to reduced motion preference changes
   useEffect(() => {

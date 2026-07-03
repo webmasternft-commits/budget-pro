@@ -12,6 +12,8 @@
   --aurora-electric-blue: #0080FF;
   --aurora-electric-blue-rgb: 0, 128, 255;
   --aurora-electric-blue-light: #3399FF;
+  /* Liens/hover sur fonds sombres : 4,5:1 minimum sur les surfaces (#1E293B) */
+  --aurora-electric-blue-lighter: #66B2FF;
   --aurora-electric-blue-dark: #0066CC;
 
   /* Magenta - Accents, highlights */
@@ -63,7 +65,8 @@
   --aurora-text-primary: #F8FAFC;
   --aurora-text-secondary: #CBD5E1;
   --aurora-text-tertiary: #94A3B8;
-  --aurora-text-muted: #64748B;
+  /* #64748B ne passait pas le contraste AA (3,1:1) sur les surfaces #1E293B */
+  --aurora-text-muted: #8496AC;
   --aurora-text-inverse: #0F172A;
 
   /* ============================================
@@ -119,10 +122,11 @@
     var(--aurora-electric-blue) 50%,
     var(--aurora-purple) 100%);
 
-  /* CTA gradient (Purple → Magenta) */
+  /* CTA gradient (Purple → Magenta), teintes profondes :
+     le blanc passe AA (>= 4,5:1) sur toute la largeur du bouton */
   --aurora-gradient-cta: linear-gradient(135deg,
-    var(--aurora-purple) 0%,
-    var(--aurora-magenta) 100%);
+    var(--aurora-purple-dark) 0%,
+    var(--aurora-magenta-dark) 100%);
 
   /* Mesh gradient for backgrounds */
   --aurora-gradient-mesh: radial-gradient(ellipse at 20% 30%,

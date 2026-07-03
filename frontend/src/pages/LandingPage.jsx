@@ -5,28 +5,28 @@ import { useTheme } from '../context/ThemeContext';
 import './LandingPage.css';
 
 const NAV_LINKS = [
-  { id: 'solution', label: 'Fonctionnalites' },
+  { id: 'solution', label: 'Fonctionnalités' },
   { id: 'simulateur', label: 'Simulateur' },
-  { id: 'temoignages', label: 'Temoignages' },
+  { id: 'temoignages', label: 'Témoignages' },
   { id: 'pricing', label: 'Tarifs' },
   { id: 'faq', label: 'FAQ' },
 ];
 
 const PROBLEM_CARDS = [
   {
-    emoji: '💸',
-    title: 'Tu factures 5 000 EUR mais il te reste combien ?',
-    description: 'CA ne veut pas dire revenu net. Charges sociales, impot, TVA: la realite est souvent tres differente.',
+    icon: 'fa-money-bill-wave',
+    title: 'Tu factures 5 000 € mais il te reste combien ?',
+    description: 'CA ne veut pas dire revenu net. Charges sociales, impôt, TVA : la réalité est souvent très différente.',
   },
   {
-    emoji: '😰',
-    title: 'URSSAF, TVA, CFE, IR: tu provisionnes assez ?',
-    description: 'Le stress vient surtout des echeances qui tombent au pire moment. BudgetPro les rend previsibles.',
+    icon: 'fa-file-invoice-dollar',
+    title: 'URSSAF, TVA, CFE, IR : tu provisionnes assez ?',
+    description: 'Le stress vient surtout des échéances qui tombent au pire moment. BudgetPro les rend prévisibles.',
   },
   {
-    emoji: '📊',
-    title: 'Tu geres ton budget sur un tableur (ou pas du tout)',
-    description: 'Les outils generiques ne sont pas faits pour la vie freelance francaise.',
+    icon: 'fa-table',
+    title: 'Tu gères ton budget sur un tableur (ou pas du tout)',
+    description: 'Les outils génériques ne sont pas faits pour la vie freelance française.',
   },
 ];
 
@@ -34,41 +34,41 @@ const SOLUTION_CARDS = [
   {
     icon: 'fa-chart-line',
     title: 'Dashboard de pilotage',
-    description: 'CA, charges, treso, tout en un coup d oeil.',
+    description: 'CA, charges, tréso : tout en un coup d’œil.',
   },
   {
     icon: 'fa-calculator',
     title: 'Simulateur de revenu net',
-    description: 'Compare micro, EURL, SASU et visualise ce qu il te reste vraiment.',
+    description: 'Compare micro, EURL, SASU et visualise ce qu’il te reste vraiment.',
   },
   {
     icon: 'fa-calendar-check',
     title: 'Calendrier des charges',
-    description: 'Rappels URSSAF / TVA / CFE pour ne plus etre pris de court.',
+    description: 'Rappels URSSAF / TVA / CFE pour ne plus être pris de court.',
   },
   {
-    icon: 'fa-sparkles',
+    icon: 'fa-robot',
     title: 'Coach IA',
-    description: 'Des conseils actionnables selon tes chiffres reels.',
+    description: 'Des conseils actionnables selon tes chiffres réels.',
   },
 ];
 
 const TESTIMONIALS = [
   {
     quote:
-      'Avant BudgetPro, je decouvrais mes charges URSSAF au dernier moment. Maintenant, je provisionne sereinement.',
+      'Avant BudgetPro, je découvrais mes charges URSSAF au dernier moment. Maintenant, je provisionne sereinement.',
     author: 'Thomas L.',
-    role: 'Developpeur freelance',
+    role: 'Développeur freelance',
   },
   {
     quote:
-      'Le simulateur de revenu net m a ouvert les yeux. Je facturais bien, mais je pilotais mal.',
+      'Le simulateur de revenu net m’a ouvert les yeux. Je facturais bien, mais je pilotais mal.',
     author: 'Marie D.',
     role: 'Designer freelance',
   },
   {
     quote:
-      'Le coach IA m a aide a corriger mes habitudes de tresorerie. L outil est vite rentabilise.',
+      'Le coach IA m’a aidé à corriger mes habitudes de trésorerie. L’outil est vite rentabilisé.',
     author: 'Julien R.',
     role: 'Consultant freelance',
   },
@@ -85,9 +85,9 @@ const PLANS = [
   {
     key: 'essential',
     name: 'Essentiel',
-    monthlyPrice: '4,90EUR',
-    yearlyPrice: '3,90EUR',
-    yearlyTotal: '46,80EUR/an',
+    monthlyPrice: '4,90 €',
+    yearlyPrice: '3,90 €',
+    yearlyTotal: '46,80 €/an',
     features: [
       'Dashboard complet',
       'Simulateur de revenu net',
@@ -96,21 +96,21 @@ const PLANS = [
       'Budget Health Score',
       'Support email',
     ],
-    locked: ['Clients illimites', 'Coach IA illimite', 'Gamification complete', 'Export CSV/PDF'],
+    locked: ['Clients illimités', 'Coach IA illimité', 'Gamification complète', 'Export CSV/PDF'],
     highlight: false,
   },
   {
     key: 'pro',
     name: 'Pro',
-    monthlyPrice: '9,90EUR',
-    yearlyPrice: '7,90EUR',
-    yearlyTotal: '94,80EUR/an',
+    monthlyPrice: '9,90 €',
+    yearlyPrice: '7,90 €',
+    yearlyTotal: '94,80 €/an',
     features: [
       'Tout Essentiel +',
-      'Clients illimites',
-      'Coach IA personnalise',
-      'Gamification complete',
-      'Alertes avancees',
+      'Clients illimités',
+      'Coach IA personnalisé',
+      'Gamification complète',
+      'Alertes avancées',
       'Export CSV/PDF',
       'Support prioritaire',
     ],
@@ -123,22 +123,22 @@ const FAQ_ITEMS = [
   {
     question: 'BudgetPro remplace-t-il mon comptable ?',
     answer:
-      'Non. BudgetPro est un outil de pilotage quotidien. Ton comptable reste indispensable pour les obligations fiscales et legales.',
+      'Non. BudgetPro est un outil de pilotage quotidien. Ton comptable reste indispensable pour les obligations fiscales et légales.',
   },
   {
-    question: 'Est-ce adapte a la micro-entreprise ?',
+    question: 'Est-ce adapté à la micro-entreprise ?',
     answer:
-      'Oui, BudgetPro est pense pour micro-entreprise, EURL, SASU et portage salarial.',
+      'Oui, BudgetPro est pensé pour micro-entreprise, EURL, SASU et portage salarial.',
   },
   {
-    question: 'Mes donnees sont-elles securisees ?',
+    question: 'Mes données sont-elles sécurisées ?',
     answer:
-      'Oui. Les donnees sont protegees et les paiements sont geres de maniere securisee via Stripe.',
+      'Oui. Les données sont protégées et les paiements sont gérés de manière sécurisée via Stripe.',
   },
   {
     question: 'Je peux annuler quand je veux ?',
     answer:
-      'Oui, sans engagement. Tu peux arreter ton abonnement depuis ton espace.',
+      'Oui, sans engagement. Tu peux arrêter ton abonnement depuis ton espace.',
   },
 ];
 
@@ -189,7 +189,7 @@ const LandingPage = () => {
         applicationCategory: 'BusinessApplication',
         operatingSystem: 'Web',
         url: 'https://budgetpro.fr',
-        description: 'BudgetPro aide les freelances a piloter leur tresorerie, leurs charges et leur revenu net.',
+        description: 'BudgetPro aide les freelances à piloter leur trésorerie, leurs charges et leur revenu net.',
       },
     ],
     []
@@ -209,7 +209,7 @@ const LandingPage = () => {
     <div className="landing-v2">
       <SEOHead
         title="BudgetPro | Freelance, sais-tu vraiment combien tu gagnes ?"
-        description="Pilote ton activite freelance avec une vision claire du revenu net, des charges et de la tresorerie."
+        description="Pilote ton activité freelance avec une vision claire du revenu net, des charges et de la trésorerie."
         path="/"
         jsonLd={jsonLd}
       />
@@ -228,7 +228,7 @@ const LandingPage = () => {
               </a>
             ))}
             <Link to="/blog">Blog</Link>
-            <Link to="/demo">Demo</Link>
+            <Link to="/demo">Démo</Link>
             <Link to="/login">Connexion</Link>
           </nav>
 
@@ -242,7 +242,7 @@ const LandingPage = () => {
               <i className={`fas ${isDark ? 'fa-sun' : 'fa-moon'}`}></i>
             </button>
             <Link className="cta cta-primary" to="/register">
-              S inscrire
+              S’inscrire
             </Link>
             <button
               type="button"
@@ -266,13 +266,13 @@ const LandingPage = () => {
           Blog
         </Link>
         <Link to="/demo" onClick={() => setMobileMenuOpen(false)}>
-          Demo
+          Démo
         </Link>
         <Link to="/login" onClick={() => setMobileMenuOpen(false)}>
           Connexion
         </Link>
         <Link className="cta cta-primary" to="/register" onClick={() => setMobileMenuOpen(false)}>
-          S inscrire
+          S’inscrire
         </Link>
       </div>
 
@@ -280,29 +280,29 @@ const LandingPage = () => {
         <section className="hero-v2">
           <div className="landing-v2-container hero-grid-v2">
             <div className="reveal">
-              <p className="hero-badge-v2">Nouveau: Coach IA integre</p>
+              <p className="hero-badge-v2">Nouveau : Coach IA intégré</p>
               <h1>
                 Freelance, sais-tu vraiment <span>combien tu gagnes</span> ?
               </h1>
               <p className="hero-copy-v2">
-                BudgetPro t aide a calculer ton vrai revenu net, anticiper tes charges et piloter ta tresorerie.
+                BudgetPro t’aide à calculer ton vrai revenu net, anticiper tes charges et piloter ta trésorerie.
               </p>
               <div className="hero-cta-v2">
                 <Link className="cta cta-accent" to="/register">
                   Commencer maintenant
                 </Link>
                 <Link className="cta cta-secondary" to="/demo">
-                  Voir la demo
+                  Voir la démo
                 </Link>
               </div>
             </div>
             <div className="hero-visual-v2 reveal">
               <div className="dashboard-mock">
                 <h3>Vue BudgetPro</h3>
-                <p>+2 340 EUR net ce mois</p>
+                <p>+2 340 € net ce mois</p>
                 <ul>
-                  <li>Charges anticipees</li>
-                  <li>Score de sante: 72/100</li>
+                  <li>Charges anticipées</li>
+                  <li>Score de santé : 72/100</li>
                   <li>Alertes clients actives</li>
                 </ul>
               </div>
@@ -314,12 +314,12 @@ const LandingPage = () => {
           <div className="landing-v2-container">
             <div className="section-head-v2 reveal">
               <h2>Le flou financier du freelance</h2>
-              <p>Tu n es pas seul: la plupart des independants naviguent a vue.</p>
+              <p>Tu n’es pas seul : la plupart des indépendants naviguent à vue.</p>
             </div>
             <div className="card-grid-v2 three">
               {PROBLEM_CARDS.map((card) => (
                 <article className="info-card-v2 reveal" key={card.title}>
-                  <span className="emoji">{card.emoji}</span>
+                  <span className="info-card-icon-v2"><i className={`fas ${card.icon}`}></i></span>
                   <h3>{card.title}</h3>
                   <p>{card.description}</p>
                 </article>
@@ -331,23 +331,23 @@ const LandingPage = () => {
         <section className="section-v2" id="solution">
           <div className="landing-v2-container">
             <div className="section-head-v2 reveal">
-              <h2>Tout ce qu il te faut pour piloter ton budget freelance</h2>
+              <h2>Tout ce qu’il te faut pour piloter ton budget freelance</h2>
             </div>
             <div className="dashboard-preview-v2 reveal">
-              <h3>Apercu du dashboard BudgetPro</h3>
+              <h3>Aperçu du dashboard BudgetPro</h3>
               {!dashboardImageError ? (
                 <img
                   src="/landing/dashboard-preview.png"
-                  alt="Capture d ecran du dashboard BudgetPro"
+                  alt="Capture d’écran du dashboard BudgetPro"
                   loading="lazy"
                   onError={() => setDashboardImageError(true)}
                 />
               ) : (
                 <div className="dashboard-mock">
                   <h3>Vue Dashboard</h3>
-                  <p>Revenu net projete + tresorerie</p>
+                  <p>Revenu net projeté + trésorerie</p>
                   <ul>
-                    <li>Charges anticipees</li>
+                    <li>Charges anticipées</li>
                     <li>Suivi clients et alertes</li>
                     <li>Objectifs mensuels</li>
                   </ul>
@@ -370,7 +370,7 @@ const LandingPage = () => {
           <div className="landing-v2-container reveal">
             <div className="simulator-box-v2">
               <h2>Simule ton revenu net en 30 secondes</h2>
-              <p>Teste le module revenu pour comparer les statuts et estimer ton net reel.</p>
+              <p>Teste le module revenu pour comparer les statuts et estimer ton net réel.</p>
               <Link className="cta cta-primary" to="/outils/simulateur-revenu-net">
                 Ouvrir le simulateur
               </Link>
@@ -381,7 +381,7 @@ const LandingPage = () => {
         <section className="section-v2" id="temoignages">
           <div className="landing-v2-container">
             <div className="section-head-v2 reveal">
-              <h2>Ils pilotent deja leur budget avec BudgetPro</h2>
+              <h2>Ils pilotent déjà leur budget avec BudgetPro</h2>
             </div>
             <div className="card-grid-v2 three">
               {TESTIMONIALS.map((item) => (
@@ -404,7 +404,7 @@ const LandingPage = () => {
               <table>
                 <thead>
                   <tr>
-                    <th>Critere</th>
+                    <th>Critère</th>
                     <th>BudgetPro</th>
                     <th>Excel</th>
                     <th>Sans outil</th>
@@ -441,7 +441,7 @@ const LandingPage = () => {
                 <span></span>
               </button>
               <span className={isAnnual ? 'active' : ''}>Annuel</span>
-              <small>Economise 20%</small>
+              <small>Économise 20 %</small>
             </div>
 
             <div className="card-grid-v2 two">
@@ -453,7 +453,7 @@ const LandingPage = () => {
                     <strong>{isAnnual ? plan.yearlyPrice : plan.monthlyPrice}</strong>
                     <span>/mois</span>
                   </div>
-                  <p className="price-note">{isAnnual ? `Facture ${plan.yearlyTotal}` : `ou ${plan.yearlyPrice}/mois en annuel`}</p>
+                  <p className="price-note">{isAnnual ? `Facturé ${plan.yearlyTotal}` : `ou ${plan.yearlyPrice}/mois en annuel`}</p>
 
                   <ul className="feature-list-v2">
                     {plan.features.map((item) => (
@@ -473,7 +473,7 @@ const LandingPage = () => {
                   <Link className={`cta ${plan.highlight ? 'cta-accent' : 'cta-primary'}`} to={`/register?plan=${plan.key}`}>
                     Choisir ce plan
                   </Link>
-                  <p className="price-reassure">Sans engagement · Annulable en 1 clic · Paiement securise</p>
+                  <p className="price-reassure">Sans engagement · Annulable en 1 clic · Paiement sécurisé</p>
                 </article>
               ))}
             </div>
@@ -483,7 +483,7 @@ const LandingPage = () => {
         <section className="section-v2" id="faq">
           <div className="landing-v2-container">
             <div className="section-head-v2 reveal">
-              <h2>Questions frequentes</h2>
+              <h2>Questions fréquentes</h2>
             </div>
             <div className="faq-v2 reveal">
               {FAQ_ITEMS.map((item, index) => {
@@ -506,14 +506,14 @@ const LandingPage = () => {
 
         <section className="section-v2 footer-cta-v2">
           <div className="landing-v2-container reveal">
-            <h2>Pret a savoir combien tu gagnes vraiment ?</h2>
-            <p>Rejoins les freelances qui reprennent le controle de leurs finances.</p>
+            <h2>Prêt à savoir combien tu gagnes vraiment ?</h2>
+            <p>Rejoins les freelances qui reprennent le contrôle de leurs finances.</p>
             <div className="hero-cta-v2">
               <Link className="cta cta-accent" to="/register">
-                Demarrer maintenant
+                Démarrer maintenant
               </Link>
               <Link className="cta cta-secondary" to="/demo">
-                Voir la demo
+                Voir la démo
               </Link>
             </div>
           </div>
@@ -527,14 +527,14 @@ const LandingPage = () => {
               <span className="brand-mark">B</span>
               <span className="brand-text">BudgetPro</span>
             </Link>
-            <p>Le copilote budgetaire des freelances francais.</p>
+            <p>Le copilote budgétaire des freelances français.</p>
           </div>
 
           <div className="footer-links-col-v2">
             <h3>Produit</h3>
-            <a href="#solution" onClick={handleAnchorClick('solution')}>Fonctionnalites</a>
+            <a href="#solution" onClick={handleAnchorClick('solution')}>Fonctionnalités</a>
             <a href="#pricing" onClick={handleAnchorClick('pricing')}>Tarifs</a>
-            <Link to="/demo">Demo</Link>
+            <Link to="/demo">Démo</Link>
             <Link to="/outils/simulateur-revenu-net">Simulateur net</Link>
           </div>
 
@@ -547,15 +547,15 @@ const LandingPage = () => {
           </div>
 
           <div className="footer-links-col-v2">
-            <h3>Legal</h3>
-            <Link to="/privacy">Confidentialite</Link>
+            <h3>Légal</h3>
+            <Link to="/privacy">Confidentialité</Link>
             <Link to="/terms">Conditions</Link>
             <Link to="/cookies">Cookies</Link>
-            <Link to="/legal">Mentions legales</Link>
+            <Link to="/legal">Mentions légales</Link>
           </div>
         </div>
         <div className="landing-v2-footer-bottom">
-          <p>© 2026 BudgetPro. Tous droits reserves.</p>
+          <p>© 2026 BudgetPro. Tous droits réservés.</p>
         </div>
       </footer>
     </div>

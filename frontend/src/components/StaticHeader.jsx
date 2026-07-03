@@ -29,10 +29,10 @@ const StaticHeader = () => {
               <img src={BRAND_LOGO} alt="Logo BudgetPro" className="brand-logo" />
             </Link>
             <nav className="nav-menu">
-              <Link to="/#features">{isEn ? 'Features' : 'Fonctionnalites'}</Link>
+              <Link to="/#features">{isEn ? 'Features' : 'Fonctionnalités'}</Link>
               <Link to="/pricing" className={isActive('/pricing') ? 'active' : ''}>{isEn ? 'Pricing' : 'Tarifs'}</Link>
               <Link to="/demo" className={isActive('/demo') ? 'active' : ''}>{isEn ? 'Demo' : 'Démo'}</Link>
-              <Link to="/about" className={isActive('/about') ? 'active' : ''}>{isEn ? 'About' : 'A propos'}</Link>
+              <Link to="/about" className={isActive('/about') ? 'active' : ''}>{isEn ? 'About' : 'À propos'}</Link>
               <Link to="/contact" className={isActive('/contact') ? 'active' : ''}>{isEn ? 'Contact' : 'Contact'}</Link>
             </nav>
             <div className="header-actions">
@@ -66,10 +66,10 @@ const StaticHeader = () => {
             </button>
           </div>
           <nav className="static-mobile-nav-links">
-            <Link to="/#features" onClick={closeMobileMenu}>{isEn ? 'Features' : 'Fonctionnalites'}</Link>
+            <Link to="/#features" onClick={closeMobileMenu}>{isEn ? 'Features' : 'Fonctionnalités'}</Link>
             <Link to="/pricing" className={isActive('/pricing') ? 'active' : ''} onClick={closeMobileMenu}>{isEn ? 'Pricing' : 'Tarifs'}</Link>
             <Link to="/demo" className={isActive('/demo') ? 'active' : ''} onClick={closeMobileMenu}>{isEn ? 'Demo' : 'Démo'}</Link>
-            <Link to="/about" className={isActive('/about') ? 'active' : ''} onClick={closeMobileMenu}>{isEn ? 'About' : 'A propos'}</Link>
+            <Link to="/about" className={isActive('/about') ? 'active' : ''} onClick={closeMobileMenu}>{isEn ? 'About' : 'À propos'}</Link>
             <Link to="/contact" className={isActive('/contact') ? 'active' : ''} onClick={closeMobileMenu}>{isEn ? 'Contact' : 'Contact'}</Link>
             <Link to="/blog" className={isActive('/blog') ? 'active' : ''} onClick={closeMobileMenu}>Blog</Link>
             <Link to="/support" className={isActive('/support') ? 'active' : ''} onClick={closeMobileMenu}>{isEn ? 'Support' : 'Support'}</Link>

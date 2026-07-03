@@ -43,3 +43,6 @@ files.zip
 files/
 
 .vercel
+
+__pycache__/
+*.pyc

@@ -235,14 +235,15 @@ p {
   margin-bottom: 1em;
 }
 
+/* Liens : teinte claire pour tenir 4,5:1 sur les surfaces sombres (#1E293B) */
 a {
-  color: var(--primary);
+  color: var(--primary-light);
   text-decoration: none;
   transition: color var(--transition-fast);
 }
 
 a:hover {
-  color: var(--primary-light);
+  color: var(--aurora-electric-blue-lighter);
 }
 
 strong, b {

@@ -250,8 +250,17 @@
   padding: 1rem;
 }
 
-.info-card-v2 .emoji {
-  font-size: 1.4rem;
+.info-card-v2 .info-card-icon-v2 {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: rgba(0, 128, 255, 0.12);
+  border: 1px solid rgba(0, 128, 255, 0.25);
+  color: #60a5fa;
+  font-size: 1.15rem;
 }
 
 .info-card-v2 h3,
