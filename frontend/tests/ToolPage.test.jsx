@@ -43,6 +43,6 @@ describe('ToolPage', () => {
 
     expect(screen.getByText('Top éditorial')).toBeTruthy();
     expect(screen.getByText('Bottom éditorial')).toBeTruthy();
-    expect(screen.getByText('Widget bientôt disponible.')).toBeTruthy();
+    expect(screen.getByText('Le simulateur est temporairement indisponible.')).toBeTruthy();
   });
 });
